@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { BUSINESS } from "@/lib/site";
+import { trackWhatsAppClick } from "@/lib/analytics";
 
 export function FloatingActions() {
   const [isVisible, setIsVisible] = useState(false);
@@ -32,7 +34,7 @@ export function FloatingActions() {
   return (
     <aside
       aria-label="Floating quick actions"
-      className="fixed bottom-6 right-6 z-40 flex flex-col items-center gap-3"
+      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:right-4 2xl:right-6 z-45 flex flex-col items-center gap-2.5"
     >
       {/* Go To Top Button (Positioned directly near and above WhatsApp button) */}
       <AnimatePresence>
@@ -40,13 +42,13 @@ export function FloatingActions() {
           <motion.button
             type="button"
             onClick={scrollToTop}
-            initial={{ opacity: 0, scale: 0.75, y: 12 }}
+            initial={{ opacity: 0, scale: 0.92, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.75, y: 12 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
+            exit={{ opacity: 0, scale: 0.92, y: 8 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
             aria-label="Scroll to top of page"
             title="Go to top"
-            className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full bg-white/95 hover:bg-brand-red text-brand-navy hover:text-white border border-brand-navy/15 hover:border-brand-red shadow-[0_4px_16px_rgba(1,13,59,0.14)] hover:shadow-[0_6px_20px_rgba(222,3,2,0.32)] backdrop-blur-md transition-all duration-200 hover:scale-108 active:scale-95 cursor-pointer"
+            className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full bg-white/95 hover:bg-brand-red text-brand-navy hover:text-white border border-brand-navy/15 hover:border-brand-red shadow-[0_4px_16px_rgba(1,13,59,0.14)] hover:shadow-[0_6px_20px_rgba(222,3,2,0.32)] backdrop-blur-md transition-[transform,background-color,border-color,color,box-shadow] duration-160 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:scale-105 active:scale-95 cursor-pointer"
           >
             <ArrowUp className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[2.25]" />
           </motion.button>
@@ -55,12 +57,13 @@ export function FloatingActions() {
 
       {/* Floating WhatsApp Action Button */}
       <a
-        href="https://wa.me/919003009353?text=Hello%20SASH%20Broadband%2C%20I%20would%20like%20to%20enquire%20about%20a%20fibre%20internet%20connection."
+        href={BUSINESS.whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={trackWhatsAppClick}
         aria-label="Chat with SASH Broadband on WhatsApp"
         title="Chat on WhatsApp"
-        className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white shadow-[0_4px_16px_rgba(37,211,102,0.35)] transition-transform duration-200 hover:scale-105 active:scale-95"
+        className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white shadow-[0_4px_16px_rgba(37,211,102,0.35)] transition-[transform,background-color] duration-160 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:scale-105 active:scale-95"
       >
         <svg
           className="w-8 h-8 sm:w-9 sm:h-9 shrink-0"

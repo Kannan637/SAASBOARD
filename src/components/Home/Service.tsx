@@ -183,36 +183,37 @@ function ServiceCard({ service }: { service: (typeof SERVICES_LIST)[number] }) {
   return (
     <Link
       href={service.href}
+      prefetch={false}
       data-apple-manual="true"
-      className="group relative w-full min-h-[290px] sm:min-h-[300px] h-full rounded-[22px] bg-[#F4F3F1] border border-black/[0.04] p-5 sm:p-5.5 flex flex-col justify-between overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_28px_rgba(222,3,2,0.18)] cursor-pointer select-none"
+      className="group relative w-full min-h-[290px] sm:min-h-[300px] h-full rounded-[22px] bg-[#F4F3F1] border border-black/[0.04] p-5 sm:p-5.5 flex flex-col justify-between overflow-hidden transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_12px_28px_rgba(222,3,2,0.18)] active:scale-[0.98] cursor-pointer select-none"
     >
       {/* SASH Brand Gradient on Hover */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#FDEBEB_0%,#DE0302_52%,#B80201_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-400 ease-out z-0"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#FDEBEB_0%,#DE0302_52%,#B80201_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-250 ease-[var(--ease-out)] z-0"
       />
 
       {/* Top: Icon in rounded badge */}
-      <div className="relative z-10 text-brand-navy group-hover:text-white transition-colors duration-300">
-        <div className="w-9 h-9 rounded-full bg-white group-hover:bg-white/20 flex items-center justify-center shadow-xs transition-colors duration-300">
-          <IconComponent className="w-4.5 h-4.5 stroke-[2] text-brand-navy group-hover:text-white transition-colors duration-300" />
+      <div className="relative z-10 text-brand-navy group-hover:text-white transition-colors duration-200">
+        <div className="w-9 h-9 rounded-full bg-white group-hover:bg-white/20 flex items-center justify-center shadow-xs transition-colors duration-200">
+          <IconComponent className="w-4.5 h-4.5 stroke-[2] text-brand-navy group-hover:text-white transition-colors duration-200" />
         </div>
       </div>
 
       {/* Bottom: Title, Description, and Read More Button */}
       <div className="relative z-10 mt-auto flex flex-col pt-4">
-        <h3 className="text-brand-navy font-semibold text-sm min-[400px]:text-[15px] sm:text-base tracking-tight mb-1.5 group-hover:text-white transition-colors duration-300">
+        <h3 className="text-brand-navy font-semibold text-sm min-[400px]:text-[15px] sm:text-base tracking-tight mb-1.5 group-hover:text-white transition-colors duration-200">
           {service.title}
         </h3>
-        <p className="text-neutral-500 text-[11px] min-[400px]:text-xs sm:text-[12.5px] leading-snug line-clamp-3 mb-4 group-hover:text-white/95 transition-colors duration-300">
+        <p className="text-neutral-600 text-[11px] min-[400px]:text-xs sm:text-[12.5px] leading-snug line-clamp-3 mb-4 group-hover:text-white/95 transition-colors duration-200">
           {service.description}
         </p>
 
         {/* Read More Button */}
         <div className="pt-1">
-          <span className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-white text-brand-navy border border-black/[0.08] px-3.5 text-xs font-medium shadow-xs group-hover:bg-white group-hover:text-brand-red group-hover:border-transparent transition-all duration-200">
+          <span className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-white text-brand-navy border border-black/[0.08] px-3.5 text-xs font-medium shadow-xs group-hover:bg-white group-hover:text-brand-red group-hover:border-transparent transition-[background-color,color,border-color] duration-200">
             <span>Read more</span>
-            <ChevronRight className="size-3.5 stroke-[2.5] text-brand-red transition-transform duration-200 group-hover:translate-x-0.5" />
+            <ChevronRight className="size-3.5 stroke-[2.5] text-brand-red transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-0.5" />
           </span>
         </div>
       </div>
@@ -276,7 +277,7 @@ export default function Service() {
           {/* Header */}
           <div className="max-w-2xl mb-10 sm:mb-14">
             <AppleReveal>
-              <p className="eyebrow-label text-brand-red mb-3">
+              <p className="eyebrow-label text-brand-red-hover mb-3">
                 Complete Network Portfolio
               </p>
               <h2
@@ -315,24 +316,28 @@ export default function Service() {
 
               {/* Position indicator dots without control buttons */}
               <div
-                className="mt-4 flex items-center justify-center gap-1.5"
-                role="tablist"
+                className="mt-4 flex items-center justify-center gap-0.5"
+                role="group"
                 aria-label="Connectivity service slide indicators"
               >
                 {SERVICES_LIST.map((service, idx) => (
                   <button
                     key={service.title}
                     type="button"
-                    role="tab"
-                    aria-selected={activeServiceSlide === idx}
+                    aria-current={activeServiceSlide === idx ? "true" : undefined}
                     aria-label={`Go to slide ${idx + 1}: ${service.title}`}
                     onClick={() => servicesApi?.scrollTo(idx)}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      activeServiceSlide === idx
-                        ? "w-6 bg-brand-red"
-                        : "w-1.5 bg-neutral-300 hover:bg-neutral-400"
-                    }`}
-                  />
+                    className="min-w-6 min-h-6 flex items-center justify-center cursor-pointer"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ease-[var(--ease-out)] ${
+                        activeServiceSlide === idx
+                          ? "w-6 bg-brand-red"
+                          : "w-1.5 bg-neutral-300 hover:bg-neutral-400"
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             </Carousel>
@@ -365,6 +370,7 @@ export default function Service() {
             src="/Service/lifestyle-bg.jpg"
             alt=""
             fill
+            quality={100}
             sizes="100vw"
             className="object-cover object-center select-none"
           />
@@ -413,23 +419,27 @@ export default function Service() {
                 </div>
 
                 <div
-                  className="flex items-center gap-2"
-                  role="tablist"
+                  className="flex items-center gap-0.5"
+                  role="group"
                   aria-label="Lifestyle card slides"
                 >
                   {CONNECTION_USE_CASES.map((item, idx) => (
                     <button
                       key={item.label}
                       type="button"
-                      role="tab"
-                      aria-selected={activeSlide === idx}
+                      aria-current={activeSlide === idx ? "true" : undefined}
                       aria-label={`Show ${item.label}: ${item.title}`}
                       onClick={() => lifestyleApi?.scrollTo(idx)}
-                      className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${activeSlide === idx
-                          ? "w-6 bg-brand-red"
-                          : "w-2 bg-white/35 hover:bg-white/60"
-                        }`}
-                    />
+                      className="min-w-6 min-h-6 flex items-center justify-center cursor-pointer"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 rounded-full transition-all duration-200 ${activeSlide === idx
+                            ? "w-6 bg-brand-red"
+                            : "w-2 bg-white/35 hover:bg-white/60"
+                          }`}
+                      />
+                    </button>
                   ))}
                 </div>
               </div>
@@ -482,16 +492,17 @@ export default function Service() {
                 <div className="flex flex-wrap items-center gap-3.5 sm:gap-4 w-full sm:w-auto">
                   <Link
                     href="#contact"
+                    prefetch={false}
                     className="group/cta btn-pill bg-linear-to-b from-brand-navy to-navy-80 text-white outline-2 -outline-offset-2 outline-white/20 hover:from-navy-80 hover:to-navy-80 w-full sm:w-auto font-medium"
                   >
                     <span>Check availability</span>
-                    <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-200 ease-out group-hover/cta:translate-x-0.5" />
+                    <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
                   </Link>
                   <a
                     href="https://wa.me/919003009353?text=Hi%20SASH%20Broadband%2C%20I%20would%20like%20to%20check%20fibre%20availability%20at%20my%20location."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group/wa btn-pill bg-white text-brand-navy hover:bg-neutral-50 border border-white w-full sm:w-auto font-semibold flex items-center justify-center gap-2.5 transition-all hover:scale-[1.02]"
+                    className="group/wa btn-pill bg-white text-brand-navy hover:bg-neutral-100 border border-white w-full sm:w-auto font-semibold flex items-center justify-center gap-2.5 motion-reduce:transition-none"
                   >
                     <svg
                       className="w-5 h-5 text-[#25D366] fill-current shrink-0"
@@ -501,7 +512,7 @@ export default function Service() {
                       <path d="M16.004 3.2c-7.068 0-12.8 5.732-12.8 12.8 0 2.257.589 4.46 1.708 6.404L3.092 28.8l6.556-1.72c1.883 1.028 4.004 1.57 6.356 1.57h.006c7.066 0 12.796-5.732 12.796-12.8 0-3.42-1.332-6.636-3.75-9.054C22.638 4.532 19.422 3.2 16.004 3.2zm0 23.29h-.005c-1.994 0-3.95-.536-5.656-1.548l-.406-.24-4.212 1.105 1.124-4.106-.264-.42c-1.112-1.768-1.7-3.812-1.7-5.914 0-5.876 4.782-10.658 10.664-10.658 2.848 0 5.524 1.11 7.538 3.124 2.012 2.014 3.12 4.692 3.12 7.54 0 5.878-4.782 10.66-10.203 10.66zm5.848-7.984c-.32-.16-1.896-.936-2.19-1.042-.294-.108-.508-.16-.722.16-.214.32-.828 1.042-1.016 1.256-.186.214-.374.24-.694.08-.32-.16-1.352-.498-2.576-1.59-.952-.848-1.594-1.898-1.782-2.218-.186-.32-.02-.494.14-.654.144-.144.32-.374.48-.562.16-.186.214-.32.32-.534.108-.214.054-.4-.026-.56-.08-.16-.722-1.738-.988-2.38-.26-.624-.526-.54-.722-.55-.186-.008-.4-.01-.614-.01-.214 0-.562.08-.856.4-.294.32-1.122 1.096-1.122 2.674s1.15 3.102 1.31 3.316c.16.214 2.262 3.454 5.48 4.844.766.33 1.364.528 1.83.676.768.244 1.468.21 2.02.128.616-.092 1.896-.776 2.164-1.524.268-.748.268-1.39.188-1.524-.08-.134-.294-.214-.614-.374z" />
                     </svg>
                     <span>Chat on WhatsApp</span>
-                    <ChevronRight className="size-4 stroke-[2.5] text-brand-navy/60 transition-transform duration-200 ease-out group-hover/wa:translate-x-0.5" />
+                    <ChevronRight className="size-4 stroke-[2.5] text-brand-navy/60 transition-transform duration-150 ease-[var(--ease-out)] group-hover/wa:translate-x-0.5 motion-reduce:transition-none" />
                   </a>
                 </div>
               </div>

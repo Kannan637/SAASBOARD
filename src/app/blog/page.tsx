@@ -3,9 +3,14 @@ import React from "react";
 import BlogListingClient from "@/components/Blog/BlogListingClient";
 import Contactus from "@/components/Home/Contactus";
 import { BLOG_POSTS } from "@/data/blog-posts";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbSchema } from "@/lib/schema";
+import { BUSINESS, SITE_URL } from "@/lib/site";
+
+const PER_PAGE = 8;
 
 export const metadata: Metadata = {
-  title: "Blog & Network Guides | SASH Broadband Tamil Nadu",
+  title: "Fibre Broadband, Leased Line & Network Engineering Blog",
   description:
     "Read technical guides and practical insights on FTTH fibre broadband, 1:1 enterprise leased lines, dual-band Wi-Fi optimization, and IP CCTV security from SASH Broadband engineers.",
   alternates: {
@@ -14,46 +19,33 @@ export const metadata: Metadata = {
   },
 };
 
-const blogJsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: "https://www.sashbroadband.com/",
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Blog",
-          item: "https://www.sashbroadband.com/blog",
-        },
-      ],
+const blogPageJsonLd = [
+  breadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Blog", path: "/blog" },
+  ]),
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "SASH Broadband Engineering & Connectivity Blog",
+    url: `${SITE_URL}/blog`,
+    publisher: {
+      "@type": "Organization",
+      name: BUSINESS.legalName,
+      url: SITE_URL,
     },
-    {
-      "@type": "Blog",
-      name: "SASH Broadband Engineering & Connectivity Blog",
-      url: "https://www.sashbroadband.com/blog",
-      publisher: {
-        "@type": "Organization",
-        name: "SASH Broadband Private Limited",
-      },
-    },
-  ],
-};
+  },
+];
 
 export default function BlogPage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
+      <JsonLd data={blogPageJsonLd} />
+      <BlogListingClient
+        posts={BLOG_POSTS}
+        currentPage={1}
+        perPage={PER_PAGE}
       />
-      <BlogListingClient posts={BLOG_POSTS} />
       <Contactus />
     </>
   );

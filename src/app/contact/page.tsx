@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Contactus from "@/components/Home/Contactus";
+import { BUSINESS, getPrimaryGbpOffice } from "@/lib/site";
+
+const primaryOffice = getPrimaryGbpOffice();
 
 export const metadata: Metadata = {
-  title: "Contact SASH Broadband | Kondancheri, Tiruvallur District - 631402",
-  description:
-    "Contact Sash Broadband Pvt Ltd at No. 1/401, Kondancheri Post, Perambakkam (Via Tiruvallur District - 631 402 Kadambattur, Block, Kondancheri, Kondanjerry, Tamil Nadu 631402). Call +91 90030 09353.",
+  title: "Contact Us: Thiruvallur Support & Fibre Enquiries",
+  description: `Contact ${BUSINESS.legalName} at ${primaryOffice.fullFormatted} Call ${BUSINESS.phoneDisplay}.`,
   alternates: {
     canonical: "/contact",
     languages: { "en-IN": "/contact" },
@@ -14,4 +16,3 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return <Contactus />;
 }
-

@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export interface ThreeDMarqueeProps {
@@ -25,7 +25,10 @@ export const ThreeDMarquee = ({
   stageClassName,
   speedMultiplier = 1,
 }: ThreeDMarqueeProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef, { amount: 0.1 });
   const shouldReduceMotion = useReducedMotion();
+  const isAnimating = isInView && !shouldReduceMotion;
 
   // Use provided columnsData (for custom randomized placement) or chunk the images array
   const numCols = columnsData ? columnsData.length : Math.max(1, columns);
@@ -41,6 +44,7 @@ export const ThreeDMarquee = ({
 
   return (
     <div
+      ref={containerRef}
       className={cn(
         "mx-auto block h-full w-full overflow-hidden select-none",
         className,
@@ -73,23 +77,19 @@ export const ThreeDMarquee = ({
               const rawDuration =
                 baseDurations[colIndex % baseDurations.length] || 7.0;
               const duration = Math.max(2.5, rawDuration / (speedMultiplier || 1));
-              const travelDistance = 75;
 
               return (
-                <motion.div
-                  animate={
-                    shouldReduceMotion
-                      ? { y: 0 }
-                      : { y: colIndex % 2 === 0 ? travelDistance : -travelDistance }
-                  }
-                  transition={{
-                    duration,
-                    repeat: Infinity,
-                    repeatType: "reverse",
-                    ease: "easeInOut",
+                <div
+                  style={{
+                    animationName:
+                      colIndex % 2 === 0 ? "marquee-3d-down" : "marquee-3d-up",
+                    animationDuration: `${duration * 2}s`,
+                    animationTimingFunction: "ease-in-out",
+                    animationIterationCount: "infinite",
+                    animationPlayState: isAnimating ? "running" : "paused",
                   }}
                   key={colIndex + "marquee"}
-                  className="flex flex-col items-center gap-3.5 sm:gap-4 md:gap-5"
+                  className="flex flex-col items-center gap-3.5 sm:gap-4 md:gap-5 will-change-transform"
                 >
                   <GridLineVertical className="-left-2 sm:-left-2.5" offset="60px" />
                   {subarray.map((image, imageIndex) => (
@@ -117,7 +117,7 @@ export const ThreeDMarquee = ({
                     />
                   </div>
                 ))}
-              </motion.div>
+              </div>
             );
           })}
           </div>

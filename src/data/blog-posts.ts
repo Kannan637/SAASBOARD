@@ -18,535 +18,295 @@ export interface BlogPost {
   imageAlt: string;
   keyTakeaways: string[];
   sections: BlogArticleSection[];
+  relatedService?: {
+    href: string;
+    label: string;
+  };
 }
 
 export const BLOG_POSTS: BlogPost[] = [
   {
     id: "post-01",
-    slug: "pure-ftth-optical-fibre-vs-copper-broadband",
+    slug: "pure-ftth-fibre-vs-5g-airfiber-copper-broadband-tamil-nadu",
     category: "Fibre Infrastructure",
-    title: "Pure FTTH Optical Fibre vs Legacy Copper Broadband: What Changes at Home?",
+    title:
+      "Pure FTTH Optical Fibre vs 5G AirFiber & Copper Broadband: What Actually Holds Up in Tamil Nadu?",
     description:
-      "Discover why running single-mode glass optical fibre directly into your living room eliminates monsoon dropouts, evening speed throttling, and high video-call latency.",
+      "An engineering comparison of single-mode FTTH glass fibre, 5G Fixed Wireless Access (AirFiber), and legacy copper-coax lines across latency, symmetrical uploads, FUP caps, and North-East monsoon reliability.",
     publisherName: "SASH Network Engineering",
-    publisherRole: "Optical Core Team",
-    publishedDate: "Nov 24, 2026",
-    isoDate: "2026-11-24",
-    readTime: "5 min read",
-    imageSrc: "/hero-broadband.jpg",
-    imageAlt: "Pure FTTH optical fibre home broadband router and high-speed connection",
+    publisherRole: "Optical Core & GPON Team",
+    publishedDate: "Dec 01, 2026",
+    isoDate: "2026-12-01",
+    readTime: "6 min read",
+    imageSrc: "/Blog/ftth-fibre-vs-airfiber.jpg",
+    imageAlt:
+      "Pure FTTH single-mode optical fibre broadband versus 5G AirFiber wireless and legacy copper cables in Tamil Nadu homes",
+    relatedService: {
+      href: "/broadband-services",
+      label: "Explore Unlimited FTTH Fibre Broadband Plans",
+    },
     keyTakeaways: [
-      "100% single-mode glass fibre is immune to lightning, rain, and electromagnetic interference.",
-      "Symmetrical upload and download speeds keep Zoom, Teams, and cloud backups smooth.",
-      "Sub-5ms local latency outperforms hybrid coaxial-copper last-mile cables.",
+      "Pure FTTH delivers dedicated light signals over single-mode glass directly into your home ONT—completely immune to rain fade, lightning surges, and radio interference.",
+      "5G AirFiber (FWA) shares cellular tower spectrum across every subscriber in a sector, causing evening ping spikes (25–50 ms), asymmetric upload limits, and strict 1 TB FUP caps.",
+      "Legacy copper and hybrid coaxial last-mile lines oxidize in humid coastal air and lose signal integrity during heavy Tamil Nadu monsoons.",
+      "True GPON FTTH with local Chennai peering delivers sub-5 ms latency and 1:1 symmetrical uploads for uninterrupted WFH calls, 4K OTT, and cloud backups.",
     ],
     sections: [
       {
-        heading: "Why Last-Mile Cabling Determines Your Real Speed",
+        heading: "Why Last-Mile Physics Matters More Than Speed-Test Ads",
         paragraphs: [
-          "Many traditional broadband connections advertise fibre speeds but terminate optical lines at a street cabinet, completing the final 100 to 300 metres over legacy copper or coaxial cable. That copper bottleneck introduces signal attenuation, packet loss during heavy rain, and asymmetric upload limits.",
-          "With true Fibre-to-the-Home (FTTH), SASH Broadband splices single-mode optical glass directly into the Optical Network Terminal (ONT) inside your home or office. Light pulses carry your data end-to-end without electrical interference.",
+          "Across Thiruvallur, Avadi, Ambattur, and Poonamallee, homeowners are routinely pitched three very different technologies under the same 'high-speed broadband' label: legacy hybrid coaxial-copper lines, 5G Fixed Wireless Access (marketed as AirFiber), and true Fibre-to-the-Home (FTTH). On a quiet Tuesday morning, a quick speed test can make all three look acceptable. The real difference shows up at 8:30 PM during a live cricket match, a monsoon squall, or a multi-person Microsoft Teams call.",
+          "With pure FTTH, SASH Broadband fusion-splices a hair-thin strand of single-mode optical glass directly from our battery-backed OLT distribution ring into the Optical Network Terminal (ONT) inside your living room. Because data travels as infrared light pulses inside sealed dielectric glass rather than electrical voltage on copper or radio waves through open air, there is zero electromagnetic interference and negligible attenuation over kilometres.",
         ],
       },
       {
-        heading: "Symmetrical Bandwidth for Modern Households",
+        heading: "The Hidden Bottlenecks of 5G AirFiber (FWA) in Residential Clusters",
         paragraphs: [
-          "Today's households don't just download streams—they upload 4K video calls, push large design files to cloud drives, and stream live gameplay. Pure GPON FTTH delivers 1:1 symmetrical throughput so uploads never choke simultaneous 4K TV playback.",
+          "5G AirFiber works by mounting an outdoor wireless receiver on your terrace or balcony that talks to a neighbourhood telecom tower. While it avoids pulling a cable where fibre has not reached, it inherits every constraint of shared cellular radio spectrum. As more apartments and houses in the same tower sector stream 4K video in the evening, tower scheduling congestion drives packet jitter up and throttles real-world throughput.",
+          "Two practical limitations catch most AirFiber buyers off guard: upload speeds and data ceilings. Most 5G FWA plans deliver heavily asymmetric uploads—often capped at a fraction of the advertised download tier—and enforce a 1,000 GB (1 TB) monthly Fair Usage Policy before dropping speeds to unusable post-FUP tiers. For a four-member household running 4K TVs, WFH cloud syncs, and CCTV uploads, 1 TB disappears in under three weeks.",
+        ],
+      },
+      {
+        heading: "Monsoon Immunity: Optical Glass vs Corroded Copper & Rain Fade",
+        paragraphs: [
+          "Tamil Nadu's North-East monsoon is the ultimate stress test for residential internet. Legacy cable-broadband operators still terminate fibre at a street cabinet and run the final 150 to 300 metres over copper or coaxial cable. Water ingress in outdoor tap boxes, oxidized RJ45/coax connectors, and power cuts at unbacked street amplifiers cause frequent packet drops and multi-day outages.",
+          "High-frequency 5G wireless signals also suffer from rain fade and foliage obstruction when wet trees or heavy downpours sit between your terrace CPE and the tower. By contrast, passive optical GPON distribution needs zero powered street amplifiers between our central NOC and your home—pairing your home ONT with a compact ₹999 router mini-UPS keeps your Wi-Fi online even during local TANGEDCO power cuts.",
+        ],
+      },
+      {
+        heading: "Symmetrical Bandwidth & Sub-5ms Local Peering",
+        paragraphs: [
+          "Modern home networks upload almost as heavily as they download: HD video calls, large Figma or CAD commits, Google Drive photo backups, and smart security cameras all depend on clean upstream capacity. Pure FTTH delivers 1:1 symmetrical upload and download speeds so an outgoing backup never stalls a 4K stream in the next room.",
+          "By peering directly with major domestic content caches and Tier-1 gateways in Chennai, SASH Broadband keeps round-trip latency under 5 ms locally and eliminates unnecessary routing detours—giving Tamil Nadu families consistent, price-locked fibre performance without fine-print FUP traps.",
         ],
       },
     ],
   },
   {
     id: "post-02",
-    slug: "sme-broadband-vs-dedicated-internet-leased-line",
+    slug: "internet-leased-line-vs-sme-broadband-tamil-nadu-businesses",
     category: "Enterprise & SME",
-    title: "SME Business Broadband vs 1:1 Dedicated Leased Line: Which Does Your Office Need?",
+    title:
+      "1:1 Dedicated Internet Leased Line vs SME Broadband: A Technical Buyer's Guide for Tamil Nadu Businesses",
     description:
-      "A practical engineering breakdown comparing contention ratios, BGP routing, static IP blocks, and SLA uptime guarantees for growing Tamil Nadu businesses.",
+      "Compare contention ratios, static IPv4 blocks, BGP routing, and 4-hour SLA MTTR to decide when your office, clinic, or factory in Sriperumbudur, Ambattur, or Thiruvallur needs a dedicated leased line.",
     publisherName: "Karthik Sundaram",
     publisherRole: "Enterprise Solutions Architect",
-    publishedDate: "Nov 21, 2026",
-    isoDate: "2026-11-21",
-    readTime: "6 min read",
-    imageSrc: "/Business/enterprise-leased-line.png",
-    imageAlt: "Enterprise 1:1 dedicated internet leased line optical connectivity",
+    publishedDate: "Nov 26, 2026",
+    isoDate: "2026-11-26",
+    readTime: "7 min read",
+    imageSrc: "/Blog/leased-line-vs-sme-office.jpg",
+    imageAlt:
+      "Enterprise 1:1 dedicated internet leased line versus SME business broadband network rack for Tamil Nadu offices and factories",
+    relatedService: {
+      href: "/lease-line",
+      label: "Explore 1:1 Dedicated Internet Leased Lines",
+    },
     keyTakeaways: [
-      "SME Broadband is ideal for retail counters, clinics, and 5–25 person offices.",
-      "1:1 Dedicated Leased Lines guarantee uncontended bandwidth 24/7 with 99.99% SLA.",
-      "Dedicated subnet static IPs simplify self-hosted ERP, VPNs, and firewall peering.",
+      "SME Business Broadband uses low-contention GPON rings with priority QoS—ideal for retail outlets, clinics, and 5–25 seat offices needing economical high burst speeds.",
+      "A 1:1 Dedicated Internet Leased Line (ILL) reserves uncontended symmetrical bandwidth exclusively for your premise, backed by a contractual 99.5%+ uptime SLA.",
+      "Dedicated /30 or /29 public IPv4 blocks and BGP routing support mission-critical SAP/Tally servers, IPsec site-to-site VPNs, and multi-channel VoIP/SIP trunks.",
+      "Local NOC optical dBm monitoring and Thiruvallur-stationed splicing teams deliver faster Mean Time to Repair (MTTR) than multi-tier national call centres.",
     ],
     sections: [
       {
-        heading: "Understanding Contention Ratios in Commercial Links",
+        heading: "Contention Ratio: The Single Spec That Separates Broadband from ILL",
         paragraphs: [
-          "High-grade SME business broadband uses low-contention GPON rings with business QoS prioritization—giving small offices rapid burst speeds at an economical monthly tariff.",
-          "However, factories, hospitals, financial branches, and software teams running real-time cloud ERPs require guaranteed throughput every second of the day. A 1:1 Internet Leased Line (ILL) reserves dedicated capacity exclusively for your premise from our core switch to Tier-1 upstream gateways.",
+          "When national telcos pitch 'Business Broadband' plans at 300 Mbps or 1 Gbps for a low monthly fee, they rarely highlight the contention ratio. Standard commercial broadband runs over shared GPON optical splitters—meaning your office shares upstream OLT port capacity with neighbouring commercial subscribers. For a 15-person sales office, clinic, or retail showroom running GST billing and cloud email, a well-engineered SME Fibre line with low contention and business QoS is smart and cost-effective.",
+          "A 1:1 Dedicated Internet Leased Line (ILL) is architecturally different. Capacity is provisioned exclusively for your circuit end-to-end from your premise firewall to our core aggregation router and Tier-1 upstream transit. Whether it is 11:00 AM during month-end payroll or peak evening load, 100 Mbps ILL delivers 100 Mbps down and 100 Mbps up with zero contention.",
         ],
       },
       {
-        heading: "When to Upgrade to a 1:1 Leased Line",
+        heading: "Static IPv4 Subnets, BGP Routing & Real-Time Enterprise Workloads",
         paragraphs: [
-          "If your operations host on-premise servers, connect 30+ concurrent VoIP/SIP channels, or transfer multi-gigabyte CAD and medical imaging datasets across branches, a dedicated 1:1 leased line pays for itself in zero-downtime productivity.",
+          "Growing manufacturing plants and logistics hubs across Sriperumbudur, Ambattur Industrial Estate, Avadi, Perambakkam, and Thiruvallur rarely fail because of slow web browsing—they fail when real-time sessions drop. Cloud ERP platforms (SAP, Oracle, Tally Prime Server), biometric attendance syncs, IP-whitelisted corporate banking portals, and 20+ concurrent VoIP/SIP voice channels break immediately under Carrier-Grade NAT (CGNAT) or rotating dynamic IPs.",
+          "SASH 1:1 Leased Lines include dedicated public IPv4 allocations (/30 or /29 subnets) with clean reverse DNS and optional BGP multi-homing. Your IT team can terminate encrypted IPsec VPN tunnels cleanly between factories, warehouses, and head offices without third-party DDNS workarounds.",
+        ],
+      },
+      {
+        heading: "Why Contractual SLA & Local 4-Hour MTTR Beat Paper Promises",
+        paragraphs: [
+          "Every enterprise brochure promises '99.5% uptime,' yet many IT managers in industrial belts outside central Chennai wait 24 to 48 hours for a national carrier to assign a franchise technician after a roadside JCB fibre cut. Uptime percentages only matter when paired with enforceable Mean Time to Repair (MTTR) and local field presence.",
+          "As a DoT-licensed Class-B ISP with our own 24/7 NOC and fusion-splicing fleet stationed directly in the Thiruvallur corridor, SASH Broadband monitors enterprise CPE optical receive power (dBm) continuously via SNMP. If roadwork bends a duct and light levels degrade past -24 dBm, our engineers dispatch proactively—often before your team notices a single dropped packet.",
+        ],
+      },
+      {
+        heading: "Choosing the Right Architecture: SME Fibre, 1:1 ILL, or Dual-WAN",
+        paragraphs: [
+          "Use a simple decision rule: if your office has under 25 users, relies primarily on SaaS apps, and can tolerate brief scheduled maintenance windows, start with SASH Commercial SME Fibre with a single static IP add-on. If you host on-premise servers, run 30+ concurrent staff, operate shift-based manufacturing, or lose revenue during every minute of downtime, deploy a 1:1 Dedicated Leased Line.",
+          "For zero-downtime facilities, many Tamil Nadu enterprises run a dual-WAN firewall pairing a ring-protected 1:1 ILL as the primary link with an SME Fibre line as automated failover—balancing enterprise resilience with predictable monthly OPEX.",
         ],
       },
     ],
   },
   {
     id: "post-03",
-    slug: "dual-band-wifi-router-placement-guide-tamil-nadu-homes",
-    category: "Home Wi-Fi Tips",
-    title: "Where to Place Your Dual-Band Wi-Fi Router for Full-Home Coverage Through Concrete Walls",
+    slug: "eliminate-wifi-dead-zones-concrete-homes-dual-band-mesh-guide",
+    category: "Home Wi-Fi & Speed",
+    title:
+      "How to Eliminate Wi-Fi Dead Zones in Indian Concrete Homes: Dual-Band Placement & Mesh Guide",
     description:
-      "Reinforced concrete slabs and brick walls in Indian homes absorb 5 GHz signals rapidly. Use these 5 field-tested placement rules to eliminate dead zones.",
+      "Reinforced concrete slabs and 9-inch brick walls absorb 5 GHz Wi-Fi rapidly. Follow these field-tested router placement, band-steering, and wired Cat6 backhaul rules for G+1 and G+2 homes.",
     publisherName: "Praveen Raj",
-    publisherRole: "Lead Field Splicing Engineer",
-    publishedDate: "Nov 18, 2026",
-    isoDate: "2026-11-18",
-    readTime: "4 min read",
-    imageSrc: "/Service/lifestyle-bg.jpg",
-    imageAlt: "Family enjoying seamless full-home dual-band Wi-Fi coverage",
+    publisherRole: "Lead Field Splicing & Wi-Fi Engineer",
+    publishedDate: "Nov 20, 2026",
+    isoDate: "2026-11-20",
+    readTime: "6 min read",
+    imageSrc: "/Blog/wifi-dead-zones-concrete-home.jpg",
+    imageAlt:
+      "Dual-band Wi-Fi 6 coverage diagram eliminating dead zones through concrete walls in a multi-storey Indian home",
+    relatedService: {
+      href: "/broadband-services",
+      label: "Explore Dual-Band Wi-Fi & FTTH Plans",
+    },
     keyTakeaways: [
-      "Mount your dual-band router centrally at 4 to 5 feet elevation—never inside closed wooden TV cabinets.",
-      "Use 5 GHz for 4K TVs, laptops, and gaming in nearby rooms; use 2.4 GHz for distant bedrooms and smart plugs.",
-      "For duplexes or G+2 houses, add a wired Ethernet access point rather than wireless repeaters.",
+      "A single 9-inch brick wall or RCC ceiling slab with steel rebar can drop 5 GHz Wi-Fi signal strength by 12–18 dB—cutting usable speed by over 60%.",
+      "Mount your primary dual-band ONT router centrally at 4–5 feet height in an open hall—never inside closed wooden TV cabinets, metal DB boxes, or corner bedrooms.",
+      "Avoid cheap single-radio wireless repeaters; they cut throughput in half by receiving and rebroadcasting on the same Wi-Fi channel.",
+      "For G+1 and G+2 independent homes, a single concealed Cat6 Ethernet cable linking the ground-floor ONT to an upstairs Wi-Fi 6 access point or mesh node preserves 100% of your fibre speed.",
     ],
     sections: [
       {
-        heading: "How RCC Walls Affect 2.4 GHz and 5 GHz Bands",
+        heading: "Why Indian RCC Construction Punishes 5 GHz Wi-Fi Signals",
         paragraphs: [
-          "Dual-band gigabit routers broadcast two distinct radio frequencies. The 5 GHz band delivers ultra-fast gigabit throughput with minimal neighbour interference, while the 2.4 GHz band bends more easily around thick masonry walls.",
-          "Tucking an ONT router behind a television panel or inside a shoe rack can cut wireless signal strength by more than 60% before it even leaves the hall.",
+          "Most router coverage ratings ('up to 2,500 sq. ft.') are measured in open-plan timber-and-drywall Western homes. Indian independent houses and apartments across Chennai suburbs and Thiruvallur are built with dense 9-inch burnt-brick or AAC block walls, steel-reinforced concrete (RCC) floor slabs, tiled bathrooms, and large mirrored wardrobes—all of which aggressively absorb or reflect 5 GHz radio waves.",
+          "Dual-band routers broadcast on two complementary frequencies. The 5 GHz band offers wide 80 MHz channels and clean, interference-free throughput capable of 300–800 Mbps in the same room or one light wall away. The 2.4 GHz band travels farther around masonry corners and through slabs, making it ideal for distant bedrooms and smart plugs—even though its real-world speed typically plateaus at 40–70 Mbps in crowded apartment blocks.",
         ],
       },
       {
-        heading: "Wired Ethernet Backhaul for Multi-Floor Homes",
+        heading: "Five Field-Tested Placement Rules That Fix 80% of Slow Wi-Fi Complaints",
         paragraphs: [
-          "In two-storey homes across Thiruvallur and Chennai suburbs, running a single concealed Cat6 cable from the ground-floor ONT to an upper-floor access point preserves 100% of your fibre plan's speed upstairs.",
+          "Before spending money on new hardware, check where your fibre ONT sits today. In our field audits across Avadi, Poonamallee, and Ambattur, the single most common speed killer is stuffing the router behind a 55-inch LED TV panel, inside a closed plywood cabinet, or right next to a cordless phone base or microwave oven.",
+          "Move your router to a central hallway wall at 4 to 5 feet elevation with antennas oriented vertically for single-floor coverage. Keep it at least 2 feet away from large metallic appliances and aquariums. If your dual-band router supports separate SSIDs or clean band-steering, ensure laptops, 4K Smart TVs, and gaming consoles in the living room lock onto 5 GHz while legacy IoT bulbs stay on 2.4 GHz.",
+        ],
+      },
+      {
+        heading: "Wireless Repeaters vs Wi-Fi 6 Mesh vs Concealed Cat6 Wired Backhaul",
+        paragraphs: [
+          "When Wi-Fi drops in an upstairs bedroom, many families plug a ₹1,200 single-band wireless repeater into a corridor socket. Because a basic repeater must receive a weak signal from the main router and retransmit it on the same frequency, it halves available bandwidth and adds noticeable latency spikes during video calls.",
+          "A modern Wi-Fi 6 mesh system handles seamless roaming across a single network name, but even tri-band mesh struggles when forced to bounce wirelessly through a thick RCC ceiling slab. The gold standard for Indian G+1 and G+2 homes is wired Ethernet backhaul: running one concealed Cat6 cable from the ground-floor SASH ONT to an upstairs mesh node or ceiling access point. Wired backhaul delivers full gigabit link speed to every floor with zero wireless hop loss.",
+        ],
+      },
+      {
+        heading: "Channel Hygiene & Pre-Wiring Tips for Renovations",
+        paragraphs: [
+          "In dense apartment complexes where 15 neighbouring Wi-Fi networks overlap, leaving 2.4 GHz on 40 MHz width causes constant co-channel collisions. Locking 2.4 GHz to 20 MHz on non-overlapping channels (1, 6, or 11) and setting 5 GHz to 80 MHz immediately stabilizes ping and video-call clarity.",
+          "If you are constructing or renovating a home in Tamil Nadu, ask your electrician to pull a 20 mm PVC conduit from the main gate to a central ventilated utility point, plus Cat6 star-drops to every TV wall and floor landing. SASH Broadband field engineers provide complimentary router placement optimization during every new FTTH installation.",
         ],
       },
     ],
   },
   {
     id: "post-04",
-    slug: "commercial-4k-ip-cctv-nvr-cloud-storage-guide",
+    slug: "4k-ip-cctv-surveillance-nvr-cloud-backup-symmetrical-fibre",
     category: "CCTV & Security",
-    title: "Planning Commercial 4K IP CCTV Surveillance: H.265+ NVR Storage & Mobile Alerts",
+    title:
+      "Why 4K IP CCTV Buffers on Ordinary Broadband: Upload Bitrate Math, NVR Retention & PoE Guide",
     description:
-      "How to calculate 30-to-60 day NVR retention, configure static IP port forwarding safely, and monitor warehouses or gated communities live from your smartphone.",
+      "Calculate exact H.265+ upload bandwidth and 30–60 day NVR hard-drive storage, avoid asymmetric broadband bottlenecks, and secure remote mobile viewing for shops, warehouses, and apartments.",
     publisherName: "SASH Security Desk",
     publisherRole: "Premises Surveillance Division",
     publishedDate: "Nov 14, 2026",
     isoDate: "2026-11-14",
-    readTime: "5 min read",
-    imageSrc: "/Business/cctv-surveillance.png",
-    imageAlt: "Commercial 4K IP CCTV surveillance console and NVR setup",
+    readTime: "6 min read",
+    imageSrc: "/Blog/cctv-nvr-symmetrical-fibre.jpg",
+    imageAlt:
+      "Commercial 4K IP CCTV surveillance NVR monitoring room powered by symmetrical optical fibre broadband",
+    relatedService: {
+      href: "/cctv",
+      label: "Explore HD & 4K IP CCTV Surveillance Solutions",
+    },
     keyTakeaways: [
-      "H.265+ smart compression cuts hard-drive storage consumption by up to 50% without losing plate-reading clarity.",
-      "PoE (Power over Ethernet) cabling carries both 48V power and gigabit video over a single Cat6 run.",
-      "Dedicated upload bandwidth ensures zero lag when viewing 8 to 32 live camera feeds remotely.",
+      "A single 8MP (4K) IP camera encoded in H.265+ consumes 4–6 Mbps continuously; an 8-to-16 camera site requires 32–96 Mbps of clean, sustained upload bandwidth for multi-view playback and off-site backup.",
+      "Ordinary asymmetric copper and 5G AirFiber links starve NVR uploads, causing frozen smartphone feeds and missed motion-alert clips during peak hours.",
+      "H.265+ smart compression cuts NVR storage consumption by up to 50% compared to H.264, stretching surveillance-grade drives to 30–60 days of retention.",
+      "Single-cable Cat6 PoE (IEEE 802.3af/at) paired with encrypted VPN or static IP access delivers cleaner installs and stronger cybersecurity than legacy coax or open port forwarding.",
     ],
     sections: [
       {
-        heading: "Sizing Your Surveillance Bandwidth & Storage",
+        heading: "The Upload Bitrate Math Most CCTV Installers Skip",
         paragraphs: [
-          "High-definition 4MP and 8MP (4K) IP cameras generate continuous video streams that rely on clean PoE switching and reliable NVR write speeds. Using H.265+ encoding dramatically extends retention from two weeks to over 60 days on surveillance-grade drives.",
-          "Pairing your NVR with symmetrical SASH Fibre ensures instant push notifications and zero-buffer live playback on iOS and Android apps from anywhere.",
+          "Business owners across Thiruvallur, Ambattur, Avadi, and Poonamallee frequently invest in crisp 4MP and 8MP (4K) IP cameras—only to watch their smartphone app spin endlessly when checking live feeds from outside the premise. The culprit is rarely the camera or the NVR; it is upload bandwidth starvation on asymmetric broadband.",
+          "Here is the straightforward math: a single 4K IP camera recording at 20 frames per second with H.265+ compression averages 4 to 6 Mbps (compared to 10–14 Mbps on older H.264). Viewing 8 cameras simultaneously in high resolution—or syncing motion clips to an off-site cloud backup—requires 32 to 48 Mbps of steady, unthrottled upload capacity. On a 16-camera warehouse or gated apartment, demand climbs past 65 Mbps. Symmetrical SASH FTTH Fibre gives your NVR full 1:1 upload headroom so live mobile playback opens instantaneously.",
+        ],
+      },
+      {
+        heading: "Sizing 30-to-60 Day NVR Storage Without Overpaying",
+        paragraphs: [
+          "Continuous 24/7 recording generates roughly 43 GB per day per 4K H.265+ camera (at ~4 Mbps average bitrate). That means an 8-camera commercial setup consumes approximately 344 GB per day—requiring a 10 TB surveillance-grade hard drive for 30 days of continuous retention, or two 10 TB drives in a multi-bay NVR for 60 days.",
+          "Always insist on purpose-built 24/7 surveillance drives (such as WD Purple or Seagate SkyHawk) rather than standard desktop hard disks, which fail rapidly under constant multi-stream write heat. Enabling smart motion-triggered high-bitrate recording during low-activity night hours can extend retention by an additional 35% to 45% without sacrificing licence-plate or facial clarity.",
+        ],
+      },
+      {
+        heading: "Clean PoE Cabling & Weatherproofing for Tamil Nadu Conditions",
+        paragraphs: [
+          "Legacy analog CCTV setups ran separate coaxial video cables and 12V DC power adapters to every camera—creating voltage drop over long warehouse spans and messy junction boxes that corrode in summer heat and monsoon rain. Modern IP CCTV uses Power over Ethernet (PoE), carrying both gigabit data and 48V regulated power over a single pure-copper Cat6 cable up to 100 metres.",
+          "For compound gates, loading bays, and exterior walls in Tamil Nadu, specify IP67 weatherproof housings with ColorVu warm-light or smart IR night vision, and match focal length to distance: 2.8 mm wide-angle domes for retail aisles and lobbies, and 4 mm or 6 mm bullet lenses at entry gates to read vehicle number plates cleanly.",
+        ],
+      },
+      {
+        heading: "Securing Remote Viewing: Static IP & VPN vs Risky Port Forwarding",
+        paragraphs: [
+          "Exposing an NVR directly to the public internet via raw port forwarding (such as opening port 8000 or 554 with default passwords) is one of the fastest ways commercial camera systems get compromised. Modern deployments should either run on an isolated CCTV VLAN behind a firewall with an encrypted WireGuard/IPsec VPN—using a SASH Static Public IP for zero-lag direct connection—or use hardened, two-factor-authenticated vendor cloud tunnels.",
+          "SASH Broadband's Premises Surveillance Division designs, cables, and commissions complete PoE IP CCTV and symmetrical fibre packages under one roof, with local AMC support so your cameras and internet never point fingers at each other.",
         ],
       },
     ],
   },
   {
     id: "post-05",
-    slug: "multi-branch-private-optical-intranet-wan-tamil-nadu",
-    category: "Private Intranet",
-    title: "Connecting Factories, Warehouses & Head Offices Over Private Optical Intranet",
+    slug: "how-to-choose-right-broadband-speed-wfh-4k-gaming-tamil-nadu",
+    category: "Speed & Plans",
+    title:
+      "50 Mbps vs 150 Mbps vs 1 Gbps: How to Choose the Right Fibre Plan for WFH, 4K OTT & Gaming",
     description:
-      "Why multi-site enterprises in industrial parks are replacing public VPN bottlenecks with Layer-2 optical VLANs and MPLS point-to-point circuits.",
-    publisherName: "Vigneshwaran M.",
-    publisherRole: "Core Routing & MPLS Lead",
-    publishedDate: "Nov 10, 2026",
-    isoDate: "2026-11-10",
-    readTime: "6 min read",
-    imageSrc: "/Business/private-intranet-wan.png",
-    imageAlt: "Private multi-site optical intranet connecting branches securely",
-    keyTakeaways: [
-      "Traffic between your branches travels over isolated private VLAN rings—never touching the public internet.",
-      "Sub-2ms inter-branch latency enables centralized Tally, SAP, and IP-PBX intercom dialing.",
-      "Hardware-level isolation eliminates public DDoS exposure on internal file servers.",
-    ],
-    sections: [
-      {
-        heading: "Zero Public Internet Exposure for Internal Data",
-        paragraphs: [
-          "When warehouses in Sriperumbudur or Thiruvallur sync inventory databases with a corporate office over public internet VPNs, encryption overhead and public congestion slow down transactions.",
-          "SASH Private Intranet provisions a dedicated Layer-2 / Layer-3 optical path directly between your locations—making remote branches behave as if they are plugged into the exact same local switch.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "post-06",
-    slug: "sub-5ms-latency-gaming-voip-cloud-erp",
-    category: "Network Performance",
-    title: "Mbps vs Milliseconds: Why Sub-5ms Ping Matters More Than Raw Bandwidth",
-    description:
-      "High download numbers mean little if packet jitter stalls your voice calls or competitive matches. Inside how direct Tier-1 peering keeps latency ultra-low.",
-    publisherName: "SASH Network Engineering",
-    publisherRole: "NOC Peering Team",
-    publishedDate: "Nov 06, 2026",
-    isoDate: "2026-11-06",
-    readTime: "4 min read",
-    imageSrc: "/hero-speed.jpg",
-    imageAlt: "Ultra-low latency gigabit optical fibre speed performance",
-    keyTakeaways: [
-      "Latency (ping) measures round-trip response time; jitter measures consistency between packets.",
-      "Direct domestic peering in Chennai cuts hops to AWS Mumbai, Google Cloud, and gaming servers.",
-      "Optical GPON framing avoids the RF scheduling delays common on mobile 4G/5G hotspots.",
-    ],
-    sections: [
-      {
-        heading: "Bandwidth Is Highway Width; Latency Is Travel Speed",
-        paragraphs: [
-          "Once a connection exceeds 100 Mbps, opening web apps, executing stock trades, speaking on Microsoft Teams, or playing Valorant depends primarily on round-trip latency and zero packet loss.",
-          "By peering directly with major content caches and Tier-1 transit providers in Tamil Nadu, SASH Broadband minimizes router hops so interactive applications respond instantaneously.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "post-07",
-    slug: "dual-ring-optical-redundancy-monsoon-uptime",
-    category: "Reliability & NOC",
-    title: "How Dual-Ring Optical Redundancy Keeps Your Internet Online During Monsoon Storms",
-    description:
-      "A behind-the-scenes look at how SASH Broadband engineers ring-protected fibre routes, battery-backed OLT nodes, and 2-hour local splicing dispatch.",
-    publisherName: "Arun Prakash",
-    publisherRole: "Head of Field Operations",
-    publishedDate: "Nov 02, 2026",
-    isoDate: "2026-11-02",
-    readTime: "5 min read",
-    imageSrc: "/Hero/leased-line-bg.jpg",
-    imageAlt: "Resilient optical fibre ring infrastructure managed 24/7",
-    keyTakeaways: [
-      "Ring topology automatically reroutes light traffic in the opposite direction if a roadside cable cut occurs.",
-      "Central OLT distribution nodes run on multi-hour UPS and generator backup during grid outages.",
-      "Adding a ₹999 mini router UPS at home keeps your Wi-Fi running seamlessly during local power cuts.",
-    ],
-    sections: [
-      {
-        heading: "Self-Healing Ring Architecture vs Linear Daisy Chains",
-        paragraphs: [
-          "Smaller cable operators often string linear point-to-point cables where a single fallen tree branch disconnects hundreds of homes downstream.",
-          "SASH Broadband builds closed optical rings across Thiruvallur corridors with automated BGP failover and continuous optical dBm monitoring from our 24/7 NOC.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "post-08",
-    slug: "scaling-sme-fibre-for-retail-clinics-offices",
-    category: "SME Growth",
-    title: "Future-Proofing Retail Stores, Clinics & Co-Working Spaces with Scalable SME Fibre",
-    description:
-      "From UPI POS terminals and cloud billing to guest Wi-Fi isolation, here is how modern SMEs set up resilient, zero-headache office internet.",
+      "Stop overpaying for bloated OTT bundles you never open. Use real concurrent-device bandwidth math to pick the right symmetrical fibre tier for Tamil Nadu homes and home offices.",
     publisherName: "Divya Narayanan",
-    publisherRole: "SME Account Specialist",
-    publishedDate: "Oct 28, 2026",
-    isoDate: "2026-10-28",
-    readTime: "5 min read",
-    imageSrc: "/Business/sme-business-fibre.png",
-    imageAlt: "Scalable SME business fibre connectivity for retail and clinics",
-    keyTakeaways: [
-      "Separate your billing POS and doctor/staff devices onto a private SSID away from guest Wi-Fi.",
-      "Tariff price-lock protects your monthly operational budget for up to 2 full years.",
-      "Instant bandwidth upgrades let you scale from 100 Mbps to 500 Mbps+ without changing hardware.",
-    ],
-    sections: [
-      {
-        heading: "Keeping Point-of-Sale & Cloud Billing Always Responsive",
-        paragraphs: [
-          "During weekend retail rushes or morning clinic hours, dozens of visitor phones connecting to open Wi-Fi can saturate a basic home router's NAT table.",
-          "Our SME Fibre plans pair commercial-grade routing with priority traffic queuing so GST billing, card machines, and tele-consultations never stall.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "post-09",
-    slug: "static-ip-routing-guide-for-cctv-vpn-servers",
-    category: "Network Engineering",
-    title: "When Do You Need a Static Public IP Address? Practical Use Cases Explained",
-    description:
-      "Learn how static IPv4 addressing simplifies remote NVR camera access, site-to-site IPsec VPNs, biometric attendance sync, and whitelisted banking portals.",
-    publisherName: "Karthik Sundaram",
-    publisherRole: "Enterprise Solutions Architect",
-    publishedDate: "Oct 24, 2026",
-    isoDate: "2026-10-24",
-    readTime: "4 min read",
-    imageSrc: "/Business/Protected Intranet Network Laptop.png",
-    imageAlt: "Static IP routing and secure remote office VPN access",
-    keyTakeaways: [
-      "Static IPs remain fixed permanently across router reboots—ideal for firewall whitelisting.",
-      "Eliminates third-party DDNS delays when accessing on-premise NVRs or file servers.",
-      "Available as single static IPs for SMEs or /29 and /30 subnets on Dedicated Leased Lines.",
-    ],
-    sections: [
-      {
-        heading: "Dynamic CGNAT vs Dedicated Static Public IPv4",
-        paragraphs: [
-          "Standard residential connections use dynamic addressing, which is great for everyday browsing and streaming. However, businesses connecting to IP-whitelisted corporate banks, government portals, or remote biometric servers require a permanent, verifiable public IP identity.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "post-10",
-    slug: "4k-ott-streaming-smart-tv-iptv-optimization",
-    category: "Home Entertainment",
-    title: "Getting Zero-Buffer 4K HDR Streaming on Smart TVs: OTT & IPTV Network Checklist",
-    description:
-      "Watching live cricket in 4K at 50fps alongside family devices? Follow these simple Smart TV networking tweaks for instant channel switching.",
-    publisherName: "SASH Customer Tech Desk",
-    publisherRole: "Residential Fibre Team",
-    publishedDate: "Oct 19, 2026",
-    isoDate: "2026-10-19",
-    readTime: "4 min read",
-    imageSrc: "/hero-sme.jpg",
-    imageAlt: "Ultra-smooth 4K Smart TV OTT and IPTV streaming over SASH fibre",
-    keyTakeaways: [
-      "A single 4K Dolby Vision stream requires 25–40 Mbps of steady, unthrottled throughput.",
-      "Connect wall-mounted Smart TVs via Ethernet or the 5 GHz Wi-Fi band for instant live sports.",
-      "Truly unlimited data plans mean zero mid-month FUP speed drops to 2 Mbps.",
-    ],
-    sections: [
-      {
-        heading: "Why Live 4K Sports Demand Consistent Throughput",
-        paragraphs: [
-          "Unlike pre-recorded movies that buffer minutes ahead, live 4K cricket and football broadcasts stream in real-time chunks with minimal buffer margin. SASH Broadband's local CDN caches deliver crisp 4K frames with zero resolution drops.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "post-11",
-    slug: "wpa3-wifi-security-and-guest-network-isolation",
-    category: "Cybersecurity",
-    title: "Securing Your Home & Office Wi-Fi: WPA3 Encryption, DNS Filtering & IoT Isolation",
-    description:
-      "Smart TVs, CCTV cameras, and IoT appliances shouldn't share the same network trust zone as your work laptop. Five 10-minute steps to lock down your router.",
-    publisherName: "SASH Security Desk",
-    publisherRole: "Network Security Team",
-    publishedDate: "Oct 15, 2026",
-    isoDate: "2026-10-15",
-    readTime: "5 min read",
-    imageSrc: "/Business/Wi-Fi Network Security Shield.png",
-    imageAlt: "Wi-Fi WPA3 network security shield protecting connected devices",
-    keyTakeaways: [
-      "Enable WPA2/WPA3 mixed or WPA3-Personal mode and disable legacy WPS PIN login immediately.",
-      "Place smart bulbs, plugs, and visitor phones on an isolated Guest SSID.",
-      "Change default router admin credentials during initial installation—our engineers do this free.",
-    ],
-    sections: [
-      {
-        heading: "Why WPS Should Always Be Turned Off",
-        paragraphs: [
-          "Wi-Fi Protected Setup (WPS) 8-digit PINs can be brute-forced in hours even if you have a strong Wi-Fi password. Disabling WPS and enabling WPA3 SAE handshake protection keeps unauthorized neighbours and scanners out of your LAN.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "post-12",
-    slug: "industrial-corridor-fibre-deployment-thiruvallur",
-    category: "Regional Infrastructure",
-    title: "Powering Thiruvallur & Perambakkam Industrial Corridors with Gigabit Optical Rings",
-    description:
-      "How SASH Broadband is expanding Class–B ISP underground and aerial optical infrastructure across manufacturing hubs, warehouses, and townships.",
-    publisherName: "SASH Leadership Team",
-    publisherRole: "Infrastructure Planning",
-    publishedDate: "Oct 10, 2026",
-    isoDate: "2026-10-10",
-    readTime: "5 min read",
-    imageSrc: "/About Us/about-hero-showcase.png",
-    imageAlt: "SASH Broadband optical infrastructure expansion across Tamil Nadu",
-    keyTakeaways: [
-      "Licensed DoT Class–B ISP operating local NOC and splicing teams right in Thiruvallur.",
-      "Rapid 24–48 hour feasibility & activation across Kadambattur, Perambakkam, and surrounding industrial estates.",
-      "Direct local accountability without third-party franchise middlemen.",
-    ],
-    sections: [
-      {
-        heading: "Bridging the Enterprise Connectivity Gap Beyond Metro Cores",
-        paragraphs: [
-          "Manufacturing units and logistics parks outside central Chennai historically faced slow microwave links or weeks-long ticket queues from national telcos. Our locally stationed Thiruvallur fusion splicing fleet delivers metro-grade gigabit SLA right to industrial gates.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "post-13",
-    slug: "sla-99-99-uptime-mttr-explained-for-it-managers",
-    category: "Enterprise SLA",
-    title: "Decoding ISP SLAs: What 99.9% vs 99.99% Uptime and 4-Hour MTTR Actually Guarantee",
-    description:
-      "Before signing an enterprise connectivity contract, check these 4 technical SLA clauses: packet loss ceilings, latency commitments, and local dispatch times.",
-    publisherName: "Vigneshwaran M.",
-    publisherRole: "Core Routing & MPLS Lead",
-    publishedDate: "Oct 05, 2026",
-    isoDate: "2026-10-05",
+    publisherRole: "Subscriber Advisory & Fibre Planning",
+    publishedDate: "Nov 08, 2026",
+    isoDate: "2026-11-08",
     readTime: "6 min read",
-    imageSrc: "/hero-leased-line.jpg",
-    imageAlt: "Enterprise SLA network uptime monitoring and NOC operations",
+    imageSrc: "/Blog/choose-fibre-speed-wfh-gaming.jpg",
+    imageAlt:
+      "Family choosing the right fibre broadband speed plan for WFH video calls, 4K OTT streaming, and low-ping gaming",
+    relatedService: {
+      href: "/sme-internet",
+      label: "Compare Home & Business Fibre Plans",
+    },
     keyTakeaways: [
-      "Mean Time to Repair (MTTR) matters just as much as annual uptime percentage.",
-      "Proactive SNMP optical power monitoring catches fibre bends before link loss occurs.",
-      "Direct NOC engineer escalation avoids multi-tier call-centre delays.",
+      "Real-world bandwidth is driven by concurrent heavy tasks: 4K HDR streaming uses 25–35 Mbps per TV, while HD Zoom/Teams calls need 4–5 Mbps symmetrical per caller.",
+      "Competitive online gaming (Valorant, CS2, BGMI) uses under 5 Mbps of bandwidth—what wins matches is sub-15 ms ping, zero packet loss, and low jitter, not a 1 Gbps label.",
+      "Bundled national ISP tariffs often add ₹300–₹600/month for 12+ OTT apps you rarely watch, alongside hidden 3.3 TB FUP ceilings and post-promo tariff hikes.",
+      "Match your plan to household concurrency: 50–100 Mbps for 1–3 users, 150–300 Mbps for 4–6 member WFH + 4K families, and 500 Mbps–1 Gbps for creators and multi-user home offices.",
     ],
     sections: [
       {
-        heading: "Proactive Optical Monitoring vs Reactive Ticketing",
+        heading: "What Your Devices Actually Consume (Real Bandwidth Math)",
         paragraphs: [
-          "Our NOC tracks optical receive power (dBm) across enterprise CPEs continuously. If roadwork bends a duct and attenuates light levels past -24 dBm, our field team is alerted before your office notices a single dropped packet.",
+          "Most broadband buyers either under-buy a 30 Mbps plan that chokes every evening, or get upsold into an expensive 500 Mbps–1 Gbps bundle packed with OTT subscriptions they already pay for separately. Sizing your connection accurately takes two minutes of simple addition based on simultaneous peak usage—not total device count.",
+          "Here are the real sustained numbers: a 4K HDR Dolby Vision stream on Netflix, Prime Video, or live 4K sports consumes 25–35 Mbps; a Full HD 1080p stream takes 5–8 Mbps; an HD Zoom, Google Meet, or Microsoft Teams video call with screen sharing uses 4–5 Mbps both down and up; and smart home speakers, WhatsApp, and web browsing use under 2 Mbps combined. Add your heaviest simultaneous evening activities and include a 30% headroom buffer for OS updates and cloud photo syncs.",
         ],
       },
-    ],
-  },
-  {
-    id: "post-14",
-    slug: "ip67-outdoor-bullet-vs-dome-cctv-cameras",
-    category: "CCTV & Security",
-    title: "Outdoor Bullet vs Indoor Dome IP Cameras: Choosing the Right Lens & Night Vision",
-    description:
-      "ColorVu warm-light sensors vs infrared night vision, 2.8mm wide-angle vs 6mm gate lenses, and IP67 weatherproofing for Tamil Nadu's summer heat and monsoons.",
-    publisherName: "SASH Security Desk",
-    publisherRole: "Premises Surveillance Division",
-    publishedDate: "Sep 29, 2026",
-    isoDate: "2026-09-29",
-    readTime: "5 min read",
-    imageSrc: "/Business/High-Tech CCTV Building Monitor.png",
-    imageAlt: "Outdoor IP67 bullet and dome CCTV surveillance monitoring",
-    keyTakeaways: [
-      "Use 2.8mm wide-angle dome cameras for lobbies, retail aisles, and living areas.",
-      "Use 4mm or 6mm IP67 bullet cameras at compound gates to capture crisp vehicle number plates.",
-      "Full-color night vision sensors retain vehicle and clothing colors in near-total darkness.",
-    ],
-    sections: [
       {
-        heading: "Matching Focal Length to Perimeter Distance",
+        heading: "50–100 Mbps vs 150–300 Mbps vs 500 Mbps–1 Gbps: Which Fits Your Home?",
         paragraphs: [
-          "Installing wide-angle 2.8mm cameras everywhere is the most common CCTV mistake—making faces and licence plates 15 metres away appear tiny. Combining wide overview domes with focused gate bullets gives complete forensic clarity.",
+          "50 to 100 Mbps (Couples, Students & Light WFH): Comfortably handles two simultaneous WFH video calls, one 4K Smart TV stream, and everyday mobile browsing across 6–10 connected devices. It is the smartest value tier for 1–3 member households in Thiruvallur and Chennai suburbs.",
+          "150 to 300 Mbps (4–6 Member Families & Hybrid Work Homes): The sweet spot for modern Tamil Nadu households running two 4K TVs, dual remote-work laptops pushing Git/Drive/VPN traffic, online tuition classes, and multi-gigabyte PS5 or PC game patches downloading in the background without anyone noticing a slowdown.",
+          "500 Mbps to 1 Gbps (Creators, Heavy Cloud Workflows & Home Studios): Built for video editors uploading 4K ProRes reels, software engineers pulling large Docker images, or multi-storey villas with 25+ active devices and wired Ethernet access points.",
         ],
       },
-    ],
-  },
-  {
-    id: "post-15",
-    slug: "tariff-price-lock-and-truly-unlimited-broadband",
-    category: "Subscriber Guide",
-    title: "Why Tariff Price-Lock & Zero FUP Throttling Save Families Thousands Each Year",
-    description:
-      "Many promotional broadband plans hike tariffs after 90 days or cap speeds at 3.3 TB. Here is how transparent price-locked plans work at SASH Broadband.",
-    publisherName: "Divya Narayanan",
-    publisherRole: "Customer Experience Lead",
-    publishedDate: "Sep 24, 2026",
-    isoDate: "2026-09-24",
-    readTime: "4 min read",
-    imageSrc: "/Business/Ascending Business Plan Cards.png",
-    imageAlt: "Transparent broadband tariff plans with price-lock guarantee",
-    keyTakeaways: [
-      "Personal Pack (₹650/mo) and Family Pack (₹799/mo) include ₹0 installation and router setup.",
-      "1-to-2 year tariff price lock shields subscribers from surprise mid-year bill hikes.",
-      "Zero hidden modem rentals or installation security deposits.",
-    ],
-    sections: [
       {
-        heading: "Predictable Monthly Bills Without Fine-Print Surprises",
+        heading: "Why Low-Ping Gaming Cares About Routing, Not Just Raw Mbps",
         paragraphs: [
-          "Internet connectivity is an essential household utility. Our straightforward monthly tariffs lock in your rate from day one, backed by free doorstep optical drop cabling and pre-configured router installation.",
+          "A common myth promoted in telecom ads is that you need a 300 Mbps or 1 Gbps plan to stop lag in Valorant, Counter-Strike 2, FIFA, or BGMI. Active gameplay itself transfers less than 3 Mbps. Rubber-banding and missed shots happen because of high latency (ping), packet jitter, and bufferbloat when another device saturates a weak upload pipe.",
+          "Pure FTTH optical fibre with direct Chennai peering and symmetrical upload bandwidth keeps gaming ping tightly locked with minimal jitter—even on a 100 Mbps plan—especially when your PC or console is connected over Cat6 Ethernet or clean 5 GHz Wi-Fi.",
         ],
       },
-    ],
-  },
-  {
-    id: "post-16",
-    slug: "campus-wifi-and-fibre-for-schools-colleges",
-    category: "Education & Institutions",
-    title: "Designing High-Density Campus Fibre for Schools, Colleges & Online Exam Labs",
-    description:
-      "How educational institutions support 200+ simultaneous CBT exam terminals, smart classrooms, and hostel Wi-Fi without network bottlenecks.",
-    publisherName: "Karthik Sundaram",
-    publisherRole: "Institutional Networks Team",
-    publishedDate: "Sep 18, 2026",
-    isoDate: "2026-09-18",
-    readTime: "5 min read",
-    imageSrc: "/Hero/intranet-bg.jpg",
-    imageAlt: "High-density campus optical fibre network for schools and colleges",
-    keyTakeaways: [
-      "Dedicated exam-lab VLANs reserve guaranteed bandwidth during university and competitive tests.",
-      "Content-filtering DNS policies help institutions maintain safe student browsing automatically.",
-      "Fibre backbone between academic blocks eliminates copper 100-metre distance limits.",
-    ],
-    sections: [
       {
-        heading: "Zero-Drop Connectivity for Computer-Based Testing (CBT)",
+        heading: "Spotting Hidden Costs: Bloated OTT Bundles, FUP Caps & Post-Promo Hikes",
         paragraphs: [
-          "Standardized online assessments require rock-solid session persistence and synchronized uploads when hundreds of students submit exams simultaneously. Our institutional leased lines and campus optical rings are stress-tested for peak concurrency.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "post-17",
-    slug: "understanding-ont-lights-pon-los-router-guide",
-    category: "Quick Troubleshooting",
-    title: "Understanding Your Fibre ONT Lights: What Power, PON, LOS & LAN Indicators Mean",
-    description:
-      "A 2-minute homeowner guide to reading your fibre router's LED status lights—and simple checks before calling our 24/7 Thiruvallur support desk.",
-    publisherName: "Praveen Raj",
-    publisherRole: "Lead Field Splicing Engineer",
-    publishedDate: "Sep 12, 2026",
-    isoDate: "2026-09-12",
-    readTime: "3 min read",
-    imageSrc: "/Service/sme-comparison-bg.jpg",
-    imageAlt: "Optical Network Terminal LED status guide and fibre troubleshooting",
-    keyTakeaways: [
-      "Solid green PON light means your optical laser link to the SASH OLT is healthy.",
-      "Blinking red LOS (Loss of Signal) indicates a pinched yellow patch cord or outdoor line issue.",
-      "Never bend the yellow optical patch cord at sharp 90-degree angles when cleaning behind furniture.",
-    ],
-    sections: [
-      {
-        heading: "Protecting the Yellow Optical Patch Cord",
-        paragraphs: [
-          "Inside the yellow patch cord entering your router is a hair-thin strand of glass. Keeping gentle loops rather than tight bends preserves optimal optical signal strength (-16 dBm to -22 dBm) for years of trouble-free gigabit speed.",
-        ],
-      },
-    ],
-  },
-  {
-    id: "post-18",
-    slug: "pre-wiring-new-home-or-office-for-concealed-fibre",
-    category: "Construction & Interiors",
-    title: "Building a New Home or Office? Pre-Wire Concealed Fibre & Cat6 Conduits Before Painting",
-    description:
-      "Architects and homeowners can hide every cable invisibly by planning a central network box, ceiling AP drops, and PoE camera conduits during electrical work.",
-    publisherName: "Arun Prakash",
-    publisherRole: "Head of Field Operations",
-    publishedDate: "Sep 05, 2026",
-    isoDate: "2026-09-05",
-    readTime: "5 min read",
-    imageSrc: "/hero-intranet.jpg",
-    imageAlt: "Clean concealed optical fibre and Cat6 network conduit planning",
-    keyTakeaways: [
-      "Run a dedicated 20mm smooth PVC conduit with sweeping bends from your gate/terrace box to a central DB.",
-      "Pull Cat6 drops to every TV wall, study desk, ceiling AP point, and exterior corner camera spot.",
-      "Contact SASH engineering during interior work for a complimentary pre-wiring site consultation.",
-    ],
-    sections: [
-      {
-        heading: "Sweeping Conduit Bends Make Fibre Pulling Effortless",
-        paragraphs: [
-          "Planning a ventilated utility cabinet with a 5A power socket and Cat6 star-wiring during construction means zero exposed wall clips, invisible ceiling Wi-Fi access points, and clean PoE CCTV cameras from day one.",
+          "Before locking into a big-brand quarterly or annual plan, check three fine-print items: whether the base rate jumps after a 90-day promotional period, whether 'unlimited' actually caps high-speed data at 3.3 TB (or 1 TB on AirFiber), and whether you are paying extra every month for a dozen regional OTT apps you never open.",
+          "SASH Broadband keeps residential and SME fibre straightforward: transparent monthly tariffs with 1-to-2 year tariff price-lock, ₹0 installation and dual-band router setup, truly unlimited symmetrical data, and instant speed upgrades whenever your household or business grows.",
         ],
       },
     ],

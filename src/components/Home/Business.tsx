@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   motion,
@@ -122,13 +122,15 @@ function computeSteppedSlideIndex(
   return numSlides - 1;
 }
 
-export default function Business({
-  slides = DEFAULT_BUSINESS_SLIDES,
-  scrollDistancePerSlide = 100,
-  holdAmount = 0.6,
-}: BusinessShowcaseProps) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion();
+function BusinessStickyScrollStage({
+  slides,
+  holdAmount,
+  wrapperRef,
+}: {
+  slides: ShowcaseSlide[];
+  holdAmount: number;
+  wrapperRef: React.RefObject<HTMLDivElement | null>;
+}) {
   const numSlides = slides.length;
 
   const { scrollYProgress } = useScroll({
@@ -155,14 +157,106 @@ export default function Business({
   });
 
   // Vertical strip translations ("0%" -> "-300%" for 4 slides)
-  const imageStripY = useTransform(
-    imageSpring,
-    (val) => `-${val * 100}%`
+  const imageStripY = useTransform(imageSpring, (val) => `-${val * 100}%`);
+  const textStripY = useTransform(textSpring, (val) => `-${val * 100}%`);
+
+  return (
+    <div className="sticky top-0 h-screen w-full flex items-center justify-center">
+      <div className="container-sash w-full h-[78vh] sm:h-[74vh] min-h-[500px] max-h-[680px] border-0 shadow-none overflow-hidden flex flex-col-reverse lg:grid lg:grid-cols-12 lg:grid-rows-1 gap-6 lg:gap-12 xl:gap-16 items-stretch relative select-none">
+        {/* Left Column (Desktop) / Bottom (Mobile): Clipped by the section container */}
+        <div className="w-full h-[42%] lg:h-full lg:col-span-5 overflow-hidden relative">
+          <motion.div
+            style={{ y: textStripY }}
+            className="w-full h-full flex flex-col will-change-transform"
+          >
+            {slides.map((slide) => (
+              <div
+                key={slide.id}
+                className="w-full h-full shrink-0 flex flex-col justify-center pr-2 lg:pr-4"
+              >
+                {slide.eyebrow && (
+                  <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-brand-red mb-3 sm:mb-4 block">
+                    {slide.eyebrow}
+                  </span>
+                )}
+
+                <h3 className="text-brand-navy font-semibold text-2xl sm:text-3xl lg:text-[40px] tracking-tight leading-[1.15] mb-3.5 sm:mb-5">
+                  {slide.title}
+                </h3>
+
+                <p className="text-neutral-600 text-sm sm:text-base lg:text-[17px] leading-relaxed max-w-md">
+                  {slide.description}
+                </p>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+
+        {/* Right Column (Desktop) / Top (Mobile): Fixed Rounded Image Frame */}
+        <div className="w-full h-[58%] lg:h-full lg:col-span-7 flex items-center justify-center">
+          {/* Fixed Rounded Overflow-Hidden Box */}
+          <div
+            className={`relative w-full h-full min-h-[240px] lg:min-h-[420px] rounded-[32px] overflow-hidden ${FRAME_GRADIENT}`}
+          >
+            {/* Vertical Strip of All Slide Images Sliding Upward */}
+            <motion.div
+              style={{ y: imageStripY }}
+              className="w-full h-full flex flex-col will-change-transform"
+            >
+              {slides.map((slide) => (
+                <div
+                  key={slide.id}
+                  className="relative w-full h-full shrink-0"
+                >
+                  <Image
+                    src={slide.imageSrc}
+                    alt={slide.imageAlt}
+                    fill
+                    quality={100}
+                    decoding="async"
+                    loading="lazy"
+                    sizes="(max-width: 1024px) 90vw, 55vw"
+                    className="object-cover object-center"
+                  />
+                </div>
+              ))}
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
-  const textStripY = useTransform(
-    textSpring,
-    (val) => `-${val * 100}%`
-  );
+}
+
+export default function Business({
+  slides = DEFAULT_BUSINESS_SLIDES,
+  scrollDistancePerSlide = 100,
+  holdAmount = 0.6,
+}: BusinessShowcaseProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [isNearViewport, setIsNearViewport] = useState(false);
+  const numSlides = slides.length;
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || isNearViewport) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setIsNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setIsNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "900px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isNearViewport]);
 
   return (
     <section
@@ -219,6 +313,8 @@ export default function Business({
                     src={slide.imageSrc}
                     alt={slide.imageAlt}
                     fill
+                    quality={100}
+                    decoding="async"
                     sizes="(max-width: 1024px) 90vw, 55vw"
                     className="object-cover object-center"
                   />
@@ -234,69 +330,22 @@ export default function Business({
           style={{ height: `${numSlides * scrollDistancePerSlide}vh` }}
           className="relative w-full"
         >
-          {/* Sticky Full-Screen Section Container */}
-          <div className="sticky top-0 h-screen w-full flex items-center justify-center">
-            <div className="container-sash w-full h-[78vh] sm:h-[74vh] min-h-[500px] max-h-[680px] border-0 shadow-none overflow-hidden flex flex-col-reverse lg:grid lg:grid-cols-12 lg:grid-rows-1 gap-6 lg:gap-12 xl:gap-16 items-stretch relative select-none">
-              {/* Left Column (Desktop) / Bottom (Mobile): Clipped by the section container */}
-              <div className="w-full h-[42%] lg:h-full lg:col-span-5 overflow-hidden relative">
-                <motion.div
-                  style={{ y: textStripY }}
-                  className="w-full h-full flex flex-col will-change-transform"
-                >
-                  {slides.map((slide) => (
-                    <div
-                      key={slide.id}
-                      className="w-full h-full shrink-0 flex flex-col justify-center pr-2 lg:pr-4"
-                    >
-                      {slide.eyebrow && (
-                        <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-brand-red mb-3 sm:mb-4 block">
-                          {slide.eyebrow}
-                        </span>
-                      )}
-
-                      <h3 className="text-brand-navy font-semibold text-2xl sm:text-3xl lg:text-[40px] tracking-tight leading-[1.15] mb-3.5 sm:mb-5">
-                        {slide.title}
-                      </h3>
-
-                      <p className="text-neutral-600 text-sm sm:text-base lg:text-[17px] leading-relaxed max-w-md">
-                        {slide.description}
-                      </p>
-                    </div>
-                  ))}
-                </motion.div>
-              </div>
-
-              {/* Right Column (Desktop) / Top (Mobile): Fixed Rounded Image Frame */}
-              <div className="w-full h-[58%] lg:h-full lg:col-span-7 flex items-center justify-center">
-                {/* Fixed Rounded Overflow-Hidden Box */}
-                <div
-                  className={`relative w-full h-full min-h-[240px] lg:min-h-[420px] rounded-[32px] overflow-hidden ${FRAME_GRADIENT}`}
-                >
-                  {/* Vertical Strip of All Slide Images Sliding Upward */}
-                  <motion.div
-                    style={{ y: imageStripY }}
-                    className="w-full h-full flex flex-col will-change-transform"
-                  >
-                    {slides.map((slide, idx) => (
-                      <div
-                        key={slide.id}
-                        className="relative w-full h-full shrink-0"
-                      >
-                        <Image
-                          src={slide.imageSrc}
-                          alt={slide.imageAlt}
-                          fill
-                          loading="lazy"
-                          sizes="(max-width: 1024px) 90vw, 55vw"
-                          className="object-cover object-center"
-                        />
-                      </div>
-                    ))}
-                  </motion.div>
-                </div>
-              </div>
+          {isNearViewport ? (
+            <BusinessStickyScrollStage
+              slides={slides}
+              holdAmount={holdAmount}
+              wrapperRef={wrapperRef}
+            />
+          ) : (
+            <div className="sr-only">
+              {slides.map((slide) => (
+                <article key={slide.id}>
+                  <h3>{slide.title}</h3>
+                  <p>{slide.description}</p>
+                </article>
+              ))}
             </div>
-          </div>
+          )}
         </div>
       )}
     </section>

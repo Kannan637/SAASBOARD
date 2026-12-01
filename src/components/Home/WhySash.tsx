@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -11,19 +12,12 @@ import {
   type Variants,
 } from "framer-motion";
 import {
-  ArrowRight,
   BatteryFull,
-  CheckCircle2,
-  ChevronRight,
   Globe,
   Headphones,
-  MessageSquare,
-  PhoneCall,
   RotateCcw,
   Router,
-  ShieldCheck,
   Signal,
-  Sparkles,
   Wifi,
   Zap,
 } from "lucide-react";
@@ -33,11 +27,20 @@ import {
   CardDescription,
   CardTitle,
 } from "@/components/ui/card";
-import { Gauge } from "@/components/charts/gauge";
 import {
   GlobeStickers,
   type StickerMarker,
 } from "@/components/ui/cobe-globe-stickers";
+
+const LazyGauge = dynamic(
+  () => import("@/components/charts/gauge").then((mod) => mod.Gauge),
+  { ssr: false }
+);
+import { OrbitingCircles } from "@/components/ui/orbiting-circles";
+import { HexagonPattern } from "@/components/ui/hexagon-pattern";
+import { DotPattern } from "@/components/ui/dot-pattern";
+import { InteractiveGridPattern } from "@/components/ui/interactive-grid-pattern";
+import { StripedPattern } from "@/components/magicui/striped-pattern";
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -70,7 +73,7 @@ export const FEATURE_CARD_THEMES: Record<string, FeatureCardTheme> = {
       "linear-gradient(180deg, #FFF0F3 0%, #FFF5F7 60%, #FFFFFF 100%)",
     titleAreaInnerShadow:
       "inset 0 -8px 18px rgba(225, 29, 72, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8)",
-    eyebrowColor: "text-rose-600",
+    eyebrowColor: "text-rose-700",
   },
   // Card 2: Minimal Pastel Sky-Blue + Soft Cobalt Inner Shadow
   router: {
@@ -88,7 +91,7 @@ export const FEATURE_CARD_THEMES: Record<string, FeatureCardTheme> = {
       "linear-gradient(180deg, #F0F9FF 0%, #F5FAFF 60%, #FFFFFF 100%)",
     titleAreaInnerShadow:
       "inset 0 -8px 18px rgba(2, 132, 199, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8)",
-    eyebrowColor: "text-sky-600",
+    eyebrowColor: "text-sky-700",
   },
   // Card 3: Minimal Pastel Lavender-Violet + Soft Amethyst Inner Shadow
   isp: {
@@ -106,7 +109,7 @@ export const FEATURE_CARD_THEMES: Record<string, FeatureCardTheme> = {
       "linear-gradient(180deg, #FAF5FF 0%, #FCF9FF 60%, #FFFFFF 100%)",
     titleAreaInnerShadow:
       "inset 0 -8px 18px rgba(124, 58, 237, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8)",
-    eyebrowColor: "text-purple-600",
+    eyebrowColor: "text-purple-700",
   },
   // Card 4: Minimal Pastel Peach-Amber + Soft Tangerine Inner Shadow
   support: {
@@ -124,7 +127,7 @@ export const FEATURE_CARD_THEMES: Record<string, FeatureCardTheme> = {
       "linear-gradient(180deg, #FFF7ED 0%, #FFFAF5 60%, #FFFFFF 100%)",
     titleAreaInnerShadow:
       "inset 0 -8px 18px rgba(234, 88, 12, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8)",
-    eyebrowColor: "text-orange-600",
+    eyebrowColor: "text-orange-700",
   },
 };
 
@@ -178,22 +181,36 @@ export function FlippableFeatureCard({
   theme,
 }: FlippableFeatureCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(cardRef, { once: true, amount: 0.35 });
   const [isFlipped, setIsFlipped] = useState(false);
   const hasUserInteracted = useRef(false);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (!autoFlip || hasUserInteracted.current) return;
-    if (isInView) {
-      const timer = setTimeout(() => {
-        if (!hasUserInteracted.current) {
-          setIsFlipped(true);
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    let flipTimer: ReturnType<typeof setTimeout> | null = null;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          observer.disconnect();
+          flipTimer = setTimeout(() => {
+            if (!hasUserInteracted.current) {
+              setIsFlipped(true);
+            }
+          }, 500);
         }
-      }, 500);
-      return () => clearTimeout(timer);
-    }
-  }, [isInView, autoFlip]);
+      },
+      { threshold: 0.35 }
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      if (flipTimer) clearTimeout(flipTimer);
+    };
+  }, [autoFlip]);
 
   const handleCardClick = (e: React.MouseEvent) => {
     // If the click originated from an interactive link or CTA inside, let it navigate
@@ -224,7 +241,7 @@ export function FlippableFeatureCard({
       aria-label={ariaLabel}
     >
       <div
-        className="relative w-full h-full transition-transform duration-700 ease-out"
+        className="relative w-full h-full transition-transform duration-450 ease-[var(--ease-out)]"
         style={{
           transformStyle: "preserve-3d",
           transform: isFlipped && !shouldReduceMotion ? "rotateY(180deg)" : "rotateY(0deg)",
@@ -304,7 +321,11 @@ const SPEED_ANIMATION_STEPS = [
  */
 export function FibreSpeedCard() {
   const gaugeRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(gaugeRef, { once: false, amount: 0.3 });
+  const isInView = useInView(gaugeRef, { once: false, amount: 0.2 });
+  const hasEnteredGauge = useInView(gaugeRef, {
+    once: true,
+    margin: "200px 0px",
+  });
   const shouldReduceMotion = useReducedMotion();
   const [stepIndex, setStepIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -324,7 +345,7 @@ export function FibreSpeedCard() {
 
   return (
     <FlippableFeatureCard
-      autoFlip={true}
+      autoFlip={false}
       ariaLabel="100% Optical Fibre — Up to 1 Gbps"
       className="col-span-12 md:col-span-6"
       theme={theme}
@@ -340,6 +361,13 @@ export function FibreSpeedCard() {
             className="relative w-full flex-1 min-h-[260px] min-[360px]:min-h-[285px] sm:min-h-[310px] overflow-hidden pt-3 min-[360px]:pt-4 sm:pt-6 px-3 flex flex-col justify-end items-center"
             style={{ background: theme.mediaGradient }}
           >
+            {/* Magic UI HexagonPattern in Existing Rose-Pink Color */}
+            <HexagonPattern
+              radius={26}
+              gap={2}
+              className="z-0 stroke-rose-500/20 fill-rose-500/10"
+            />
+
             {/* Colored Inner Shadow Overlay */}
             <div
               aria-hidden="true"
@@ -376,28 +404,39 @@ export function FibreSpeedCard() {
 
                     {/* Bklit Studio Gauge Chart Aligned in Top Center of Phone Screen */}
                     <div className="w-full flex items-center justify-center pt-0.5 sm:pt-1 px-3 min-[360px]:px-4 sm:px-6">
-                      <div className="w-full max-w-[205px] min-[360px]:max-w-[230px] sm:max-w-[270px] mx-auto flex items-center justify-center">
-                        <Gauge
-                          value={gaugeValue}
-                          centerValue={gaugeCenterValue}
-                          defaultLabel="Peak FTTH Speed"
-                          suffix=" Mbps"
-                          startAngle={135}
-                          endAngle={405}
-                          totalNotches={40}
-                          spacing={25}
-                          notchCornerRadius={0}
-                          notchLengthPercent={100}
-                          useGradient={false}
-                          inactiveFillOpacity={0.4}
-                          activeFillOpacity={1}
-                          enterTransition={{
-                            type: "tween",
-                            duration: 1.1,
-                            ease: [0.85, 0, 0.15, 1],
-                          }}
-                          enterStaggerScale={1.0}
-                        />
+                      <div className="w-full aspect-square max-w-[205px] min-[360px]:max-w-[230px] sm:max-w-[270px] mx-auto flex items-center justify-center">
+                        {hasEnteredGauge ? (
+                          <LazyGauge
+                            value={gaugeValue}
+                            centerValue={gaugeCenterValue}
+                            defaultLabel="Peak FTTH Speed"
+                            suffix=" Mbps"
+                            startAngle={135}
+                            endAngle={405}
+                            totalNotches={40}
+                            spacing={25}
+                            notchCornerRadius={0}
+                            notchLengthPercent={100}
+                            useGradient={false}
+                            inactiveFillOpacity={0.4}
+                            activeFillOpacity={1}
+                            enterTransition={{
+                              type: "tween",
+                              duration: 1.1,
+                              ease: [0.85, 0, 0.15, 1],
+                            }}
+                            enterStaggerScale={1.0}
+                          />
+                        ) : (
+                          <div className="flex flex-col items-center justify-center text-center select-none">
+                            <span className="text-2xl sm:text-3xl font-semibold tabular-nums text-brand-navy">
+                              780 Mbps
+                            </span>
+                            <span className="mt-1 text-xs font-medium text-neutral-600">
+                              Peak FTTH Speed
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -405,11 +444,14 @@ export function FibreSpeedCard() {
                   {/* Hardware iPhone Frame Overlay (/Frame/Iphone Frame.png) */}
                   <Image
                     src="/Frame/Iphone%20Frame.png"
-                    alt="iPhone Frame"
+                    alt=""
                     aria-hidden="true"
                     width={484}
                     height={876}
+                    sizes="(max-width: 640px) 640px, 1080px"
+                    quality={100}
                     loading="lazy"
+                    decoding="async"
                     className="pointer-events-none select-none absolute left-[-126.45%] top-[-3.2%] w-[352.48%] h-[105.25%] max-w-none z-20"
                   />
                 </div>
@@ -435,7 +477,7 @@ export function FibreSpeedCard() {
             </div>
             <svg
               data-flip-trigger="true"
-              aria-label="View card details"
+              aria-hidden="true"
               className="size-9 sm:size-10 shrink-0 cursor-pointer select-none"
               viewBox="0 0 40 40"
               fill="none"
@@ -467,7 +509,7 @@ export function FibreSpeedCard() {
               <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-white/90 border border-brand-red/25 text-brand-red flex items-center justify-center shrink-0 shadow-xs">
                 <Zap className="size-6 sm:size-7" />
               </div>
-              <span className="text-neutral-500 hover:text-brand-navy text-xs font-medium inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 hover:bg-white border border-black/5 transition-colors">
+              <span className="text-neutral-600 hover:text-brand-navy text-xs font-medium inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 hover:bg-white border border-black/5 transition-colors">
                 <RotateCcw className="size-3" />
                 <span className="hidden min-[400px]:inline">Flip back</span>
               </span>
@@ -515,6 +557,14 @@ export function RouterSetupCard() {
             className="relative w-full flex-1 min-h-[260px] min-[360px]:min-h-[285px] sm:min-h-[310px] overflow-hidden flex flex-col justify-between p-3 min-[360px]:p-3.5 sm:p-4 select-none group/router"
             style={{ background: theme.mediaGradient }}
           >
+            {/* Magic UI DotPattern in Existing Sky-Blue Color */}
+            <DotPattern
+              width={18}
+              height={18}
+              cr={1.25}
+              className="z-0 text-sky-600/25"
+            />
+
             {/* Colored Inner Shadow Overlay */}
             <div
               aria-hidden="true"
@@ -543,9 +593,12 @@ export function RouterSetupCard() {
                 <Image
                   src="/Service/BroadBand.webp"
                   alt="Pre-configured dual-band Wi-Fi router"
-                  width={220}
-                  height={220}
+                  width={208}
+                  height={208}
+                  sizes="(max-width: 640px) 176px, 208px"
+                  quality={100}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain select-none"
                 />
               </div>
@@ -570,7 +623,7 @@ export function RouterSetupCard() {
             </div>
             <svg
               data-flip-trigger="true"
-              aria-label="View card details"
+              aria-hidden="true"
               className="size-9 sm:size-10 shrink-0 cursor-pointer select-none"
               viewBox="0 0 40 40"
               fill="none"
@@ -602,7 +655,7 @@ export function RouterSetupCard() {
               <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-white/90 border border-sky-400/25 text-sky-600 flex items-center justify-center shrink-0 shadow-xs">
                 <Router className="size-6 sm:size-7" />
               </div>
-              <span className="text-neutral-500 hover:text-brand-navy text-xs font-medium inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 hover:bg-white border border-black/5 transition-colors">
+              <span className="text-neutral-600 hover:text-brand-navy text-xs font-medium inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 hover:bg-white border border-black/5 transition-colors">
                 <RotateCcw className="size-3" />
                 <span className="hidden min-[400px]:inline">Flip back</span>
               </span>
@@ -656,6 +709,8 @@ const TAMIL_NADU_ONLY_MARKER: StickerMarker[] = [
  * Top features a dramatic 45% close-up 3D Cobe Globe highlighting Tamil Nadu alone.
  */
 export function LicensedISPCARD() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(stageRef, { once: false, amount: 0.2 });
   const shouldReduceMotion = useReducedMotion();
   const theme = FEATURE_CARD_THEMES.isp;
 
@@ -668,9 +723,23 @@ export function LicensedISPCARD() {
         <CardContent className="relative z-10 p-0 flex-1 flex flex-col justify-between overflow-hidden h-full">
           {/* Top Globe Visual Stage: Tamil Nadu Clearly Visible on Pastel Gradient (Edge-to-Edge) */}
           <div
-            className="relative w-full flex-1 min-h-[260px] min-[360px]:min-h-[285px] sm:min-h-[310px] overflow-hidden flex flex-col justify-between p-3 min-[360px]:p-3.5 sm:p-4 select-none group/globe"
+            ref={stageRef}
+            className={`relative w-full flex-1 min-h-[260px] min-[360px]:min-h-[285px] sm:min-h-[310px] overflow-hidden flex flex-col justify-between p-3 min-[360px]:p-3.5 sm:p-4 select-none group/globe ${
+              !isInView || shouldReduceMotion
+                ? "[&_.animate-ping]:[animation-play-state:paused] [&_.animate-pulse]:[animation-play-state:paused]"
+                : ""
+            }`}
             style={{ background: theme.mediaGradient }}
           >
+            {/* Magic UI InteractiveGridPattern in Existing Lavender-Purple Color */}
+            <InteractiveGridPattern
+              width={32}
+              height={32}
+              squares={[24, 14]}
+              className="z-0 text-purple-500/20"
+              squaresClassName="stroke-purple-500/20 hover:fill-purple-500/15"
+            />
+
             {/* Colored Inner Shadow Overlay */}
             <div
               aria-hidden="true"
@@ -700,6 +769,7 @@ export function LicensedISPCARD() {
                 initialPhi={3.36}
                 initialTheta={0.05}
                 speed={shouldReduceMotion ? 0 : 0.0022}
+                active={isInView && !shouldReduceMotion}
                 dark={0}
                 baseColor={[0.94, 0.96, 1]}
                 markerColor={[0.871, 0.012, 0.008]}
@@ -730,7 +800,7 @@ export function LicensedISPCARD() {
             </div>
             <svg
               data-flip-trigger="true"
-              aria-label="View card details"
+              aria-hidden="true"
               className="size-9 sm:size-10 shrink-0 cursor-pointer select-none"
               viewBox="0 0 40 40"
               fill="none"
@@ -762,7 +832,7 @@ export function LicensedISPCARD() {
               <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-white/90 border border-purple-400/25 text-purple-600 flex items-center justify-center shrink-0 shadow-xs">
                 <Globe className="size-6 sm:size-7" />
               </div>
-              <span className="text-neutral-500 hover:text-brand-navy text-xs font-medium inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 hover:bg-white border border-black/5 transition-colors">
+              <span className="text-neutral-600 hover:text-brand-navy text-xs font-medium inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 hover:bg-white border border-black/5 transition-colors">
                 <RotateCcw className="size-3" />
                 <span className="hidden min-[400px]:inline">Flip back</span>
               </span>
@@ -792,62 +862,65 @@ export function LicensedISPCARD() {
   );
 }
 
-function ClickCursorIcon({ className = "w-5 h-5" }: { className?: string }) {
+function WhatsAppOrbitIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none">
-      {/* 3 Radiating Click Sparks at top-left in vibrant Indigo matching reference */}
-      <line x1="6" y1="2.5" x2="6" y2="5" stroke="#5551FF" strokeWidth="2.2" strokeLinecap="round" />
-      <line x1="2.5" y1="6" x2="5" y2="6" stroke="#5551FF" strokeWidth="2.2" strokeLinecap="round" />
-      <line x1="3.5" y1="3.5" x2="5.5" y2="5.5" stroke="#5551FF" strokeWidth="2.2" strokeLinecap="round" />
-      {/* Pointer Cursor Arrow */}
+    <svg className={className} viewBox="0 0 32 32" fill="#25D366" aria-hidden="true">
+      <path d="M16.004 3.2c-7.068 0-12.8 5.732-12.8 12.8 0 2.257.589 4.46 1.708 6.404L3.092 28.8l6.556-1.72c1.883 1.028 4.004 1.57 6.356 1.57h.006c7.066 0 12.796-5.732 12.796-12.8 0-3.42-1.332-6.636-3.75-9.054C22.638 4.532 19.422 3.2 16.004 3.2zm0 23.29h-.005c-1.994 0-3.95-.536-5.656-1.548l-.406-.24-4.212 1.105 1.124-4.106-.264-.42c-1.112-1.768-1.7-3.812-1.7-5.914 0-5.876 4.782-10.658 10.664-10.658 2.848 0 5.524 1.11 7.538 3.124 2.012 2.014 3.12 4.692 3.12 7.54 0 5.878-4.782 10.66-10.203 10.66zm5.848-7.984c-.32-.16-1.896-.936-2.19-1.042-.294-.108-.508-.16-.722.16-.214.32-.828 1.042-1.016 1.256-.186.214-.374.24-.694.08-.32-.16-1.352-.498-2.576-1.59-.952-.848-1.594-1.898-1.782-2.218-.186-.32-.02-.494.14-.654.144-.144.32-.374.48-.562.16-.186.214-.32.32-.534.108-.214.054-.4-.026-.56-.08-.16-.722-1.738-.988-2.38-.26-.624-.526-.54-.722-.55-.186-.008-.4-.01-.614-.01-.214 0-.562.08-.856.4-.294.32-1.122 1.096-1.122 2.674s1.15 3.102 1.31 3.316c.16.214 2.262 3.454 5.48 4.844.766.33 1.364.528 1.83.676.768.244 1.468.21 2.02.128.616-.092 1.896-.776 2.164-1.524.268-.748.268-1.39.188-1.524-.08-.134-.294-.214-.614-.374z" />
+    </svg>
+  );
+}
+
+function MessengerOrbitIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M6 7.5L16.5 15.5L12 16.5L14 21L11.5 22L9.5 17.5L6 20V7.5Z"
-        fill="#5551FF"
-        stroke="#5551FF"
-        strokeWidth="0.8"
-        strokeLinejoin="round"
+        d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.2 5.42 3.15 7.2.16.15.26.36.27.58l.05 1.82c.02.58.62.95 1.15.71l2.03-.9c.17-.08.37-.1.56-.05.88.24 1.82.37 2.79.37 5.64 0 10-4.13 10-9.73C22 6.13 17.64 2 12 2z"
+        fill="#0084FF"
+      />
+      <path
+        d="M6.3 14.55l2.94-4.66c.47-.74 1.47-.93 2.18-.4l2.33 1.75a.6.6 0 00.72 0l3.15-2.39c.42-.32.97.2.69.65l-2.94 4.66c-.47.74-1.47.93-2.18.4l-2.33-1.75a.6.6 0 00-.72 0l-3.15 2.39c-.42.32-.97-.2-.69-.65z"
+        fill="#FFFFFF"
       />
     </svg>
   );
 }
 
-function SupportHeadsetIcon({ className = "w-5 h-5" }: { className?: string }) {
+function PhoneOrbitIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none">
-      {/* Headset Arc */}
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M4.5 12C4.5 7.86 7.86 4.5 12 4.5C16.14 4.5 19.5 7.86 19.5 12"
-        stroke="#5551FF"
-        strokeWidth="2.2"
-        strokeLinecap="round"
+        d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.59a1 1 0 01-.25 1.01l-2.2 2.19z"
+        fill="#EA580C"
       />
-      {/* Ear Cushions */}
-      <rect x="2.5" y="11" width="3.2" height="6" rx="1.6" fill="#5551FF" />
-      <rect x="18.3" y="11" width="3.2" height="6" rx="1.6" fill="#5551FF" />
-      {/* Speech Chat Bubble */}
-      <path
-        d="M8.5 10H15.5C16.33 10 17 10.67 17 11.5V14.5C17 15.33 16.33 16 15.5 16H12L9 18.5V16H8.5C7.67 16 7 15.33 7 14.5V11.5C7 10.67 7.67 10 8.5 10Z"
-        fill="#5551FF"
-      />
-      {/* 3 White Dots in Chat Bubble */}
-      <circle cx="10" cy="13" r="0.85" fill="white" />
-      <circle cx="12" cy="13" r="0.85" fill="white" />
-      <circle cx="14" cy="13" r="0.85" fill="white" />
     </svg>
   );
 }
 
-function HelpQuestionBadge() {
+function GmailOrbitIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
-    <div className="w-5.5 h-5.5 rounded-full bg-[#5551FF] flex items-center justify-center text-white font-semibold text-[12px] leading-none shadow-xs select-none">
-      ?
-    </div>
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M20 4H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z"
+        fill="#FFFFFF"
+        stroke="#E5E7EB"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M22 6l-10 7L2 6V18c0 1.1.9 2 2 2h2V9.8l6 4.2 6-4.2V20h2c1.1 0 2-.9 2-2V6z"
+        fill="#EA4335"
+      />
+      <path d="M2 6l10 7 10-7H2z" fill="#FBBC05" opacity="0.25" />
+      <path
+        d="M4 4h16l-8 5.8L4 4z"
+        fill="#EA4335"
+      />
+    </svg>
   );
 }
 
 function CenterAvatarIcon({ className = "w-7 h-7" }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       {/* Head */}
       <circle cx="12" cy="7.5" r="3.75" fill="white" />
       {/* Shoulders */}
@@ -861,12 +934,15 @@ function CenterAvatarIcon({ className = "w-7 h-7" }: { className?: string }) {
 
 /**
  * Card 04 — 24/7 Local Support (Bottom-Right: 6 of 12 columns on desktop)
- * Features concentric radar ripple rings, a vibrant 3D central avatar sphere,
- * and 3 floating satellite badges (One-Click Pointer, Headset, Help Desk) matching the shared visual.
+ * Features Magic UI OrbitingCircles with WhatsApp, Messenger, Phone, and Gmail icons
+ * orbiting around the central support sphere.
  */
 export function SupportCard() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(stageRef, { once: false, amount: 0.2 });
   const shouldReduceMotion = useReducedMotion();
   const theme = FEATURE_CARD_THEMES.support;
+  const isOrbitActive = isInView && !shouldReduceMotion;
 
   return (
     <FlippableFeatureCard
@@ -875,11 +951,19 @@ export function SupportCard() {
       theme={theme}
       frontContent={
         <CardContent className="relative z-10 p-0 flex-1 flex flex-col justify-between overflow-hidden h-full">
-          {/* Top Status Stage with Concentric Radar Waves (Edge-to-Edge) */}
+          {/* Top Status Stage with Orbiting Support Channels (Edge-to-Edge) */}
           <div
+            ref={stageRef}
             className="relative w-full flex-1 min-h-[260px] min-[360px]:min-h-[285px] sm:min-h-[310px] overflow-hidden flex flex-col justify-between p-3 min-[360px]:p-3.5 sm:p-4 select-none group/support"
             style={{ background: theme.mediaGradient }}
           >
+            {/* Magic UI StripedPattern in Existing Peach-Orange Color */}
+            <StripedPattern
+              width={14}
+              height={14}
+              className="z-0 text-orange-600/20"
+            />
+
             {/* Colored Inner Shadow Overlay */}
             <div
               aria-hidden="true"
@@ -902,131 +986,93 @@ export function SupportCard() {
               </span>
             </div>
 
-            {/* Concentric Radar Waves & Satellite Stage centered dynamically */}
-            <div className="pointer-events-auto absolute z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] min-[360px]:w-[300px] min-[360px]:h-[300px] sm:w-[320px] sm:h-[320px] flex items-center justify-center">
-              {/* Concentric Static Ripple Rings matching the shared image */}
-              <div className="pointer-events-none absolute w-[108px] h-[108px] rounded-full border border-white/35 bg-white/[0.08]" />
-              <div className="pointer-events-none absolute w-[168px] h-[168px] rounded-full border border-white/28 bg-white/[0.05]" />
-              <div className="pointer-events-none absolute w-[228px] h-[228px] rounded-full border border-white/20 bg-white/[0.03]" />
-              <div className="pointer-events-none absolute w-[288px] h-[288px] rounded-full border border-white/14 bg-white/[0.02]" />
-              <div className="pointer-events-none absolute w-[348px] h-[348px] rounded-full border border-white/10 bg-white/[0.01]" />
+            {/* Magic UI OrbitingCircles Stage centered dynamically */}
+            <div className="pointer-events-auto absolute z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] min-[360px]:w-[300px] min-[300px]:h-[300px] sm:w-[320px] sm:h-[320px] flex items-center justify-center">
+              {/* Soft Concentric Background Rings */}
+              <div className="pointer-events-none absolute w-[136px] h-[136px] rounded-full border border-white/40 bg-white/[0.08]" />
+              <div className="pointer-events-none absolute w-[224px] h-[224px] rounded-full border border-white/30 bg-white/[0.04]" />
 
-              {/* Continuous Staggered Radar Ripple Waves propagating outwards */}
-              {!shouldReduceMotion &&
-                [0, 1, 2].map((i) => (
-                  <motion.div
-                    key={i}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute rounded-full border border-white/65"
-                    initial={{ width: 72, height: 72, opacity: 0.8 }}
-                    animate={{
-                      width: [72, 300],
-                      height: [72, 300],
-                      opacity: [0.75, 0],
-                    }}
-                    transition={{
-                      duration: 3.6,
-                      repeat: Infinity,
-                      delay: i * 1.2,
-                      ease: "easeOut",
-                    }}
-                  />
-                ))}
-
-              {/* 3 Floating Satellite Badges positioned exactly as in shared image */}
-              {/* 1. Pointer Click Satellite (Top-Left ~10:30 position) */}
-              <motion.div
-                aria-label="One-Click Instant Help"
-                title="One-Click Instant Help"
-                animate={
-                  shouldReduceMotion
-                    ? undefined
-                    : {
-                      y: [-4, 3, -4],
-                      x: [-1, 2, -1],
-                    }
-                }
-                transition={{
-                  duration: 3.4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="absolute top-[14%] left-[18%] -translate-x-1/2 -translate-y-1/2 z-30 w-10.5 h-10.5 sm:w-11 sm:h-11 rounded-full bg-white shadow-[0_8px_20px_rgba(0,0,0,0.18),0_2px_6px_rgba(0,0,0,0.08)] border border-white/95 flex items-center justify-center cursor-pointer transition-transform duration-200"
-              >
-                <ClickCursorIcon className="w-5 h-5" />
-              </motion.div>
-
-              {/* 2. Support Headset Satellite (Right ~3:15 position) */}
-              <motion.div
-                aria-label="Dedicated Support Agent"
-                title="Dedicated Support Agent"
-                animate={
-                  shouldReduceMotion
-                    ? undefined
-                    : {
-                      y: [3, -4, 3],
-                      x: [1, -2, 1],
-                    }
-                }
-                transition={{
-                  duration: 3.8,
-                  delay: 0.5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="absolute top-[52%] left-[84%] -translate-x-1/2 -translate-y-1/2 z-30 w-10.5 h-10.5 sm:w-11 sm:h-11 rounded-full bg-white shadow-[0_8px_20px_rgba(0,0,0,0.18),0_2px_6px_rgba(0,0,0,0.08)] border border-white/95 flex items-center justify-center cursor-pointer transition-transform duration-200"
-              >
-                <SupportHeadsetIcon className="w-5 h-5" />
-              </motion.div>
-
-              {/* 3. Help Question Satellite (Bottom-Left ~7:30 position) */}
-              <motion.div
-                aria-label="24/7 Help Desk"
-                title="24/7 Help Desk"
-                animate={
-                  shouldReduceMotion
-                    ? undefined
-                    : {
-                      y: [-3, 4, -3],
-                      x: [-2, 1, -2],
-                    }
-                }
-                transition={{
-                  duration: 3.6,
-                  delay: 1.0,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="absolute top-[76%] left-[20%] -translate-x-1/2 -translate-y-1/2 z-30 w-10.5 h-10.5 sm:w-11 sm:h-11 rounded-full bg-white shadow-[0_8px_20px_rgba(0,0,0,0.18),0_2px_6px_rgba(0,0,0,0.08)] border border-white/95 flex items-center justify-center cursor-pointer transition-transform duration-200"
-              >
-                <HelpQuestionBadge />
-              </motion.div>
-
-              {/* Center Glossy 3D Avatar Sphere matching shared image */}
+              {/* Center Glossy 3D Support Sphere */}
               <div className="relative z-30 flex items-center justify-center">
-                {/* Soft ambient shadow underneath sphere */}
-                <div className="pointer-events-none absolute -bottom-3 w-16 h-4 rounded-full bg-black/35 blur-md" />
-
+                <div className="pointer-events-none absolute -bottom-3 w-16 h-4 rounded-full bg-black/30 blur-md" />
                 <motion.div
                   animate={
-                    shouldReduceMotion
-                      ? undefined
-                      : {
-                        scale: [1, 1.04, 1],
-                      }
+                    isOrbitActive
+                      ? {
+                          scale: [1, 1.04, 1],
+                        }
+                      : { scale: 1 }
                   }
-                  transition={{
-                    duration: 3.2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="relative w-17 h-17 sm:w-19 sm:h-19 rounded-full bg-[radial-gradient(circle_at_35%_25%,#A5B4FC_0%,#6366F1_35%,#4F46E5_65%,#3730A3_90%,#1E1B4B_100%)] shadow-[0_16px_36px_rgba(0,0,0,0.35),0_0_24px_rgba(99,102,241,0.5),inset_0_3px_5px_rgba(255,255,255,0.75),inset_0_-4px_8px_rgba(15,10,60,0.45)] flex items-center justify-center p-3 select-none"
+                  transition={
+                    isOrbitActive
+                      ? {
+                          duration: 3.2,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        }
+                      : { duration: 0.2 }
+                  }
+                  className="relative w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-[radial-gradient(circle_at_35%_25%,#FDBA74_0%,#FB923C_35%,#EA580C_70%,#9A3412_100%)] shadow-[0_14px_32px_rgba(154,52,18,0.35),0_0_24px_rgba(234,88,12,0.4),inset_0_3px_5px_rgba(255,255,255,0.75),inset_0_-4px_8px_rgba(67,20,7,0.45)] flex items-center justify-center p-3 select-none"
                 >
-                  {/* Specular gloss highlight crescent */}
                   <div className="pointer-events-none absolute top-1.5 left-2 w-7 h-4 rounded-full bg-gradient-to-b from-white/60 to-transparent blur-[1px]" />
                   <CenterAvatarIcon className="relative z-10 w-8 h-8 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)]" />
                 </motion.div>
               </div>
+
+              {/* Inner Orbit: WhatsApp & Phone */}
+              <OrbitingCircles
+                iconSize={42}
+                radius={68}
+                duration={18}
+                path={false}
+                paused={!isOrbitActive}
+                className="bg-white shadow-[0_8px_20px_rgba(0,0,0,0.16),0_2px_6px_rgba(0,0,0,0.08)] border border-white/95"
+              >
+                <div
+                  role="img"
+                  title="WhatsApp Support"
+                  aria-label="WhatsApp Support"
+                  className="flex items-center justify-center w-full h-full"
+                >
+                  <WhatsAppOrbitIcon className="w-5.5 h-5.5" />
+                </div>
+                <div
+                  role="img"
+                  title="24/7 Phone Desk"
+                  aria-label="24/7 Phone Desk"
+                  className="flex items-center justify-center w-full h-full"
+                >
+                  <PhoneOrbitIcon className="w-5 h-5" />
+                </div>
+              </OrbitingCircles>
+
+              {/* Outer Orbit (Reverse): Messenger & Gmail */}
+              <OrbitingCircles
+                iconSize={44}
+                radius={112}
+                duration={24}
+                reverse
+                path={false}
+                paused={!isOrbitActive}
+                className="bg-white shadow-[0_8px_20px_rgba(0,0,0,0.16),0_2px_6px_rgba(0,0,0,0.08)] border border-white/95"
+              >
+                <div
+                  role="img"
+                  title="Messenger Live Chat"
+                  aria-label="Messenger Live Chat"
+                  className="flex items-center justify-center w-full h-full"
+                >
+                  <MessengerOrbitIcon className="w-5.5 h-5.5" />
+                </div>
+                <div
+                  role="img"
+                  title="Gmail Support"
+                  aria-label="Gmail Support"
+                  className="flex items-center justify-center w-full h-full"
+                >
+                  <GmailOrbitIcon className="w-5.5 h-5.5" />
+                </div>
+              </OrbitingCircles>
             </div>
           </div>
 
@@ -1048,7 +1094,7 @@ export function SupportCard() {
             </div>
             <svg
               data-flip-trigger="true"
-              aria-label="View card details"
+              aria-hidden="true"
               className="size-9 sm:size-10 shrink-0 cursor-pointer select-none"
               viewBox="0 0 40 40"
               fill="none"
@@ -1080,7 +1126,7 @@ export function SupportCard() {
               <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-white/90 border border-orange-400/25 text-orange-600 flex items-center justify-center shrink-0 shadow-xs">
                 <Headphones className="size-6 sm:size-7" />
               </div>
-              <span className="text-neutral-500 hover:text-brand-navy text-xs font-medium inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 hover:bg-white border border-black/5 transition-colors">
+              <span className="text-neutral-600 hover:text-brand-navy text-xs font-medium inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 hover:bg-white border border-black/5 transition-colors">
                 <RotateCcw className="size-3" />
                 <span className="hidden min-[400px]:inline">Flip back</span>
               </span>
@@ -1243,15 +1289,19 @@ export function PriceLockCard() {
               >
                 <Link
                   href={activeService.href}
+                  prefetch={false}
                   className="group/service flex flex-col items-center justify-center cursor-pointer"
                 >
                   <div className="relative w-24 h-24 min-[360px]:w-28 min-[360px]:h-28 sm:w-32 sm:h-32 flex items-center justify-center drop-shadow-[0_12px_24px_rgba(1,13,59,0.28)]">
                     <Image
                       src={activeService.icon}
                       alt={activeService.label}
-                      width={136}
-                      height={136}
+                      width={128}
+                      height={128}
+                      sizes="(max-width: 640px) 112px, 128px"
+                      quality={100}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain select-none transition-transform duration-300 ease-out group-hover/service:scale-105"
                     />
                   </div>
@@ -1267,18 +1317,23 @@ export function PriceLockCard() {
           </div>
 
           {/* Pagination Indicator Dots */}
-          <div className="relative z-20 flex items-center justify-center gap-1.5 pt-0.5 pb-0.5">
+          <div className="relative z-20 flex items-center justify-center gap-0.5 pt-0.5 pb-0.5">
             {CAROUSEL_SERVICES.map((service, idx) => (
               <button
                 key={service.label}
                 type="button"
                 onClick={() => handleSelect(idx)}
                 aria-label={`View ${service.label}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${idx === activeIndex
-                  ? "w-4 bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)]"
-                  : "w-1.5 bg-white/40 hover:bg-white/70"
-                  }`}
-              />
+                className="min-w-6 min-h-6 flex items-center justify-center cursor-pointer"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 rounded-full transition-all duration-300 ${idx === activeIndex
+                    ? "w-4 bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)]"
+                    : "w-1.5 bg-white/40 hover:bg-white/70"
+                    }`}
+                />
+              </button>
             ))}
           </div>
         </div>
@@ -1302,6 +1357,31 @@ export function PriceLockCard() {
  * Main Broadband Features Bento Grid Section (8+4 Top Row / 4+4+4 Bottom Row)
  */
 export function BroadbandFeatures() {
+  const gridGateRef = useRef<HTMLDivElement>(null);
+  const [mountCards, setMountCards] = useState(false);
+
+  useEffect(() => {
+    const el = gridGateRef.current;
+    if (!el || typeof window === "undefined") return;
+    if (typeof IntersectionObserver === "undefined") {
+      const rafId = window.requestAnimationFrame(() => setMountCards(true));
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setMountCards(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" }
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
       data-apple-manual="true"
@@ -1311,7 +1391,7 @@ export function BroadbandFeatures() {
       <div className="container-sash">
         {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center flex flex-col items-center mb-12 sm:mb-16 lg:mb-20 px-2 sm:px-0">
-          <p className="eyebrow-label text-brand-red mb-3.5">
+          <p className="eyebrow-label text-brand-red-hover mb-3.5">
             Broadband Infrastructure
           </p>
 
@@ -1329,26 +1409,33 @@ export function BroadbandFeatures() {
           </p>
         </div>
 
-        {/* 12-Column Grid Structure: 4 Cards, each 6 cols in size (2x2 grid) */}
-        <motion.div
-          variants={gridContainerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
-          className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 lg:gap-7 items-stretch"
+        {/* 12-Column Grid Structure: 4 Cards, each 6 cols in size (2x2 grid), gated until within 800px of viewport */}
+        <div
+          ref={gridGateRef}
+          className="min-h-[1820px] min-[360px]:min-h-[1900px] sm:min-h-[1992px] md:min-h-[984px] lg:min-h-[988px]"
         >
-          {/* Row 1 Left: 6 of 12 cols */}
-          <FibreSpeedCard />
+          {mountCards && (
+            <motion.div
+              variants={gridContainerVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.15 }}
+              className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 lg:gap-7 items-stretch"
+            >
+              {/* Row 1 Left: 6 of 12 cols */}
+              <FibreSpeedCard />
 
-          {/* Row 1 Right: 6 of 12 cols */}
-          <RouterSetupCard />
+              {/* Row 1 Right: 6 of 12 cols */}
+              <RouterSetupCard />
 
-          {/* Row 2 Left: 6 of 12 cols */}
-          <LicensedISPCARD />
+              {/* Row 2 Left: 6 of 12 cols */}
+              <LicensedISPCARD />
 
-          {/* Row 2 Right: 6 of 12 cols */}
-          <SupportCard />
-        </motion.div>
+              {/* Row 2 Right: 6 of 12 cols */}
+              <SupportCard />
+            </motion.div>
+          )}
+        </div>
       </div>
     </section>
   );

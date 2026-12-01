@@ -142,6 +142,7 @@ export default function SmeInternetPage() {
             src="/Service/sme-comparison-bg.jpg"
             alt="Corporate modern glass architectural buildings representing enterprise & SME connectivity"
             fill
+            quality={100}
             sizes="100vw"
             className="object-cover object-center select-none"
           />

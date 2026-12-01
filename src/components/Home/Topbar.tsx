@@ -43,6 +43,7 @@ export default function Topbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(true);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [menuIconsReady, setMenuIconsReady] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("home");
 
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -164,6 +165,7 @@ export default function Topbar() {
       clearTimeout(dropdownTimeoutRef.current);
       dropdownTimeoutRef.current = null;
     }
+    setMenuIconsReady(true);
     setServicesOpen(true);
   };
 
@@ -210,7 +212,7 @@ export default function Topbar() {
           <div className="flex items-center gap-3 sm:gap-6 min-w-0">
             <a
               href="tel:+919003009353"
-              className="inline-flex items-center gap-1.5 sm:gap-2 font-medium text-white hover:underline py-0.5 shrink-0"
+              className="inline-flex min-h-6 items-center gap-1.5 sm:gap-2 font-medium text-white hover:underline py-0.5 shrink-0"
               aria-label="Call SASH Broadband at +91 90030 09353"
             >
               <svg
@@ -235,7 +237,7 @@ export default function Topbar() {
 
             <a
               href="mailto:sashbroadband@gmail.com"
-              className="hidden md:inline-flex items-center gap-2 font-medium text-white/90 hover:text-white hover:underline py-0.5 truncate"
+              className="hidden md:inline-flex min-h-6 items-center gap-2 font-medium text-white/90 hover:text-white hover:underline py-0.5 truncate"
               aria-label="Email SASH Broadband at sashbroadband@gmail.com"
             >
               <svg
@@ -282,6 +284,7 @@ export default function Topbar() {
           {/* Brand Logo */}
           <Link
             href="/"
+            prefetch={false}
             onClick={() => handleNavClick("/")}
             className="inline-flex items-center py-1 shrink-0 transition-opacity hover:opacity-90"
             aria-label="SASH Broadband Private Limited - Home"
@@ -289,9 +292,12 @@ export default function Topbar() {
             <Image
               src="/Logo/sashbroadband.png"
               alt="SASH Broadband - High Speed Networks"
-              width={140}
-              height={60}
+              width={90}
+              height={44}
+              sizes="(max-width: 640px) 80px, 96px"
+              quality={100}
               priority
+              decoding="async"
               className="h-9 sm:h-10 md:h-11 w-auto object-contain"
             />
           </Link>
@@ -304,6 +310,7 @@ export default function Topbar() {
             {/* Home */}
             <Link
               href="/"
+              prefetch={false}
               onClick={() => handleNavClick("/")}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors h-9 inline-flex items-center ${
                 pathname === "/" && activeSection === "home"
@@ -317,6 +324,7 @@ export default function Topbar() {
             {/* Plans */}
             <Link
               href="/#plans"
+              prefetch={false}
               onClick={() => handleNavClick("/#plans")}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors h-9 inline-flex items-center ${
                 pathname === "/" && activeSection === "plans"
@@ -336,7 +344,11 @@ export default function Topbar() {
             >
               <button
                 type="button"
-                onClick={() => setServicesOpen((prev) => !prev)}
+                onFocus={() => setMenuIconsReady(true)}
+                onClick={() => {
+                  setMenuIconsReady(true);
+                  setServicesOpen((prev) => !prev);
+                }}
                 aria-expanded={servicesOpen}
                 aria-haspopup="menu"
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors h-9 inline-flex items-center gap-1.5 cursor-pointer ${
@@ -362,22 +374,26 @@ export default function Topbar() {
                 </svg>
               </button>
 
-              {/* Animated Desktop Dropdown Panel */}
+              {/* Animated Desktop Dropdown Panel (Origin-aware, GPU composited) */}
               <div
                 role="menu"
                 aria-label="SASH Broadband Services"
-                className={`absolute left-0 mt-1.5 w-88 rounded-xl bg-white border border-brand-navy/10 p-2 shadow-[0px_8px_24px_rgba(5,5,6,0.08)] z-50 transition-all duration-200 origin-top-left ${
+                aria-hidden={!servicesOpen}
+                inert={!servicesOpen}
+                className={`absolute left-0 mt-1.5 w-88 rounded-xl bg-white border border-brand-navy/10 p-2 shadow-[0px_8px_24px_rgba(5,5,6,0.08)] z-50 transition-[transform,opacity,visibility] duration-180 ease-[var(--ease-out)] origin-top-left ${
                   servicesOpen
-                    ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-                    : "opacity-0 -translate-y-2 scale-95 pointer-events-none"
+                    ? "visible opacity-100 translate-y-0 scale-100 pointer-events-auto"
+                    : "invisible opacity-0 -translate-y-1.5 scale-[0.96] pointer-events-none"
                 }`}
               >
                 {SERVICE_LINKS.map((item) => {
                   const isActive = pathname === item.href;
+                  const showMenuIcon = menuIconsReady || servicesOpen;
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch={false}
                       role="menuitem"
                       onClick={() => handleNavClick(item.href)}
                       className={`flex items-center gap-3.5 p-3 rounded-lg transition-colors group ${
@@ -386,13 +402,24 @@ export default function Topbar() {
                           : "hover:bg-neutral-100"
                       }`}
                     >
-                      <Image
-                        src={item.icon}
-                        alt={item.name}
-                        width={40}
-                        height={40}
-                        className="w-10 h-10 object-contain shrink-0"
-                      />
+                      <span
+                        aria-hidden="true"
+                        className="w-10 h-10 shrink-0 flex items-center justify-center"
+                      >
+                        {showMenuIcon && (
+                          <Image
+                            src={item.icon}
+                            alt=""
+                            width={40}
+                            height={40}
+                            sizes="40px"
+                            quality={100}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-10 h-10 object-contain"
+                          />
+                        )}
+                      </span>
                       <div className="flex flex-col min-w-0">
                         <span
                           className={`text-sm sm:text-base font-medium truncate ${
@@ -416,6 +443,7 @@ export default function Topbar() {
             {/* About */}
             <Link
               href="/about"
+              prefetch={false}
               onClick={() => handleNavClick("/about")}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors h-9 inline-flex items-center ${
                 pathname === "/about"
@@ -429,6 +457,7 @@ export default function Topbar() {
             {/* Blog */}
             <Link
               href="/blog"
+              prefetch={false}
               onClick={() => handleNavClick("/blog")}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors h-9 inline-flex items-center ${
                 pathname === "/blog" || pathname.startsWith("/blog/")
@@ -442,6 +471,7 @@ export default function Topbar() {
             {/* Contact */}
             <Link
               href="/contact"
+              prefetch={false}
               onClick={() => handleNavClick("/contact")}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors h-9 inline-flex items-center ${
                 pathname === "/contact" ||
@@ -458,11 +488,12 @@ export default function Topbar() {
           <div className="hidden lg:flex items-center gap-3">
             <Link
               href="/#contact"
+              prefetch={false}
               onClick={() => handleNavClick("/#contact")}
               className="group/cta btn-pill btn-primary-red text-base font-medium"
             >
               <span>Check availability</span>
-              <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-200 ease-out group-hover/cta:translate-x-0.5" />
+              <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
             </Link>
           </div>
 
@@ -489,7 +520,10 @@ export default function Topbar() {
 
             <button
               type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              onClick={() => {
+                setMenuIconsReady(true);
+                setMobileMenuOpen((prev) => !prev);
+              }}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-drawer"
               aria-label={mobileMenuOpen ? "Close main menu" : "Open main menu"}
@@ -530,27 +564,35 @@ export default function Topbar() {
         </div>
 
         {/* Mobile Navigation Backdrop Overlay */}
-        {mobileMenuOpen && (
-          <div
-            aria-hidden="true"
-            onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden fixed inset-0 top-[110px] sm:top-[126px] bg-brand-navy/40 backdrop-blur-xs z-40 transition-opacity"
-          />
-        )}
+        <div
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+          className={`lg:hidden fixed inset-0 top-[110px] sm:top-[126px] bg-brand-navy/40 backdrop-blur-xs z-40 transition-opacity duration-250 ease-[var(--ease-drawer)] ${
+            mobileMenuOpen
+              ? "opacity-100 pointer-events-auto"
+              : "opacity-0 pointer-events-none"
+          }`}
+        />
 
-        {/* Responsive Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div
-            id="mobile-navigation-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mobile navigation menu"
-            className="lg:hidden absolute top-full inset-x-0 max-h-[calc(100dvh-4.5rem)] sm:max-h-[calc(100dvh-5.5rem)] bg-white z-50 overflow-y-auto border-t border-brand-navy/10 shadow-[0_20px_40px_rgba(1,13,59,0.18)] flex flex-col justify-between px-5 pt-4 pb-8"
-          >
+        {/* Responsive Mobile Navigation Drawer (Animated with iOS drawer curve & overscroll-contain) */}
+        <div
+          id="mobile-navigation-drawer"
+          role="dialog"
+          aria-modal={mobileMenuOpen ? "true" : undefined}
+          aria-hidden={!mobileMenuOpen}
+          inert={!mobileMenuOpen}
+          aria-label="Mobile navigation menu"
+          className={`lg:hidden absolute top-full inset-x-0 max-h-[calc(100dvh-4.5rem)] sm:max-h-[calc(100dvh-5.5rem)] bg-white z-50 overflow-y-auto overscroll-contain border-t border-brand-navy/10 shadow-[0_20px_40px_rgba(1,13,59,0.18)] flex flex-col justify-between px-5 pt-4 pb-8 origin-top transition-[transform,opacity,visibility] duration-300 ease-[var(--ease-drawer)] ${
+            mobileMenuOpen
+              ? "visible opacity-100 translate-y-0 scale-y-100 pointer-events-auto"
+              : "invisible opacity-0 -translate-y-2 scale-y-[0.98] pointer-events-none"
+          }`}
+        >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               {/* Home */}
               <Link
                 href="/"
+                prefetch={false}
                 onClick={() => handleNavClick("/")}
                 className={`px-4 py-3 rounded-lg text-base font-medium min-h-[46px] flex items-center justify-between transition-colors ${
                   pathname === "/" && activeSection === "home"
@@ -564,6 +606,7 @@ export default function Topbar() {
               {/* Plans */}
               <Link
                 href="/#plans"
+                prefetch={false}
                 onClick={() => handleNavClick("/#plans")}
                 className={`px-4 py-3 rounded-lg text-base font-medium min-h-[46px] flex items-center justify-between transition-colors ${
                   pathname === "/" && activeSection === "plans"
@@ -605,10 +648,12 @@ export default function Topbar() {
                   <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     {SERVICE_LINKS.map((item) => {
                       const isActive = pathname === item.href;
+                      const showMobileIcon = menuIconsReady || mobileMenuOpen;
                       return (
                         <Link
                           key={item.href}
                           href={item.href}
+                          prefetch={false}
                           onClick={() => handleNavClick(item.href)}
                           className={`p-2.5 rounded-lg bg-white border min-h-[48px] flex items-center gap-3 transition-colors ${
                             isActive
@@ -616,13 +661,24 @@ export default function Topbar() {
                               : "border-neutral-100 hover:border-brand-red/30"
                           }`}
                         >
-                          <Image
-                            src={item.icon}
-                            alt={item.name}
-                            width={32}
-                            height={32}
-                            className="w-8 h-8 object-contain shrink-0"
-                          />
+                          <span
+                            aria-hidden="true"
+                            className="w-8 h-8 shrink-0 flex items-center justify-center"
+                          >
+                            {showMobileIcon && (
+                              <Image
+                                src={item.icon}
+                                alt=""
+                                width={32}
+                                height={32}
+                                sizes="32px"
+                                quality={100}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-8 h-8 object-contain"
+                              />
+                            )}
+                          </span>
                           <div className="min-w-0 flex-1">
                             <p
                               className={`text-sm truncate font-medium ${
@@ -645,6 +701,7 @@ export default function Topbar() {
               {/* About */}
               <Link
                 href="/about"
+                prefetch={false}
                 onClick={() => handleNavClick("/about")}
                 className={`px-4 py-3 rounded-lg text-base font-medium min-h-[46px] flex items-center justify-between transition-colors ${
                   pathname === "/about"
@@ -658,6 +715,7 @@ export default function Topbar() {
               {/* Blog */}
               <Link
                 href="/blog"
+                prefetch={false}
                 onClick={() => handleNavClick("/blog")}
                 className={`px-4 py-3 rounded-lg text-base font-medium min-h-[46px] flex items-center justify-between transition-colors ${
                   pathname === "/blog" || pathname.startsWith("/blog/")
@@ -671,6 +729,7 @@ export default function Topbar() {
               {/* Contact */}
               <Link
                 href="/contact"
+                prefetch={false}
                 onClick={() => handleNavClick("/contact")}
                 className={`px-4 py-3 rounded-lg text-base font-medium min-h-[46px] flex items-center justify-between transition-colors ${
                   pathname === "/contact" ||
@@ -687,11 +746,12 @@ export default function Topbar() {
             <div className="mt-6 pt-5 border-t border-brand-navy/10 flex flex-col gap-3">
               <Link
                 href="/#contact"
+                prefetch={false}
                 onClick={() => handleNavClick("/#contact")}
                 className="group/mcta btn-pill btn-primary-red w-full text-center text-sm sm:text-base font-medium flex items-center justify-center gap-2"
               >
                 <span>Check availability</span>
-                <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-200 ease-out group-hover/mcta:translate-x-0.5" />
+                <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/mcta:translate-x-0.5 motion-reduce:transition-none" />
               </Link>
               <a
                 href="tel:+919003009353"
@@ -722,8 +782,7 @@ export default function Topbar() {
                 <span>Mon–Sat, 9:00 AM–6:00 PM • Thiruvallur, TN</span>
               </div>
             </div>
-          </div>
-        )}
+        </div>
       </header>
     </>
   );

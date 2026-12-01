@@ -1,88 +1,46 @@
 import React from "react";
-import dynamic from "next/dynamic";
 import Hero from "@/components/Home/Hero";
 import Pricing from "@/components/Home/Pricing";
+import WhySash from "@/components/Home/WhySash";
+import Aboutus from "@/components/Home/Aboutus";
+import Service from "@/components/Home/Service";
+import Business from "@/components/Home/Business";
+import Testimonial from "@/components/Home/Testimonial";
+import Speed from "@/components/Home/Speed";
+import Faq from "@/components/Home/Faq";
+import Contactus from "@/components/Home/Contactus";
+import JsonLd from "@/components/seo/JsonLd";
+import { BUSINESS, SITE_URL } from "@/lib/site";
 
-const WhySash = dynamic(() => import("@/components/Home/WhySash"));
-const Aboutus = dynamic(() => import("@/components/Home/Aboutus"));
-const Service = dynamic(() => import("@/components/Home/Service"));
-const Business = dynamic(() => import("@/components/Home/Business"));
-const Testimonial = dynamic(() => import("@/components/Home/Testimonial"));
-const Speed = dynamic(() => import("@/components/Home/Speed"));
-const Faq = dynamic(() => import("@/components/Home/Faq"));
-const Contactus = dynamic(() => import("@/components/Home/Contactus"));
-
-const homepageJsonLd = {
+const homepageServiceSchema = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Product",
-      name: "SASH Broadband Fibre Internet Plans",
-      description:
-        "Unlimited FTTH fibre broadband plans with free installation in Thiruvallur and Tamil Nadu.",
-      brand: {
-        "@type": "Brand",
-        name: "SASH Broadband",
-      },
-      offers: [
-        {
-          "@type": "Offer",
-          name: "Personal Pack (50 Mbps)",
-          price: "650",
-          priceCurrency: "INR",
-          availability: "https://schema.org/InStock",
-          priceSpecification: {
-            "@type": "UnitPriceSpecification",
-            price: "650",
-            priceCurrency: "INR",
-            unitCode: "MON",
-          },
-        },
-        {
-          "@type": "Offer",
-          name: "Family Pack (100 Mbps)",
-          price: "799",
-          priceCurrency: "INR",
-          availability: "https://schema.org/InStock",
-          priceSpecification: {
-            "@type": "UnitPriceSpecification",
-            price: "799",
-            priceCurrency: "INR",
-            unitCode: "MON",
-          },
-        },
-        {
-          "@type": "Offer",
-          name: "Corporate Pack",
-          price: "1499",
-          priceCurrency: "INR",
-          availability: "https://schema.org/InStock",
-          priceSpecification: {
-            "@type": "UnitPriceSpecification",
-            price: "1499",
-            priceCurrency: "INR",
-            unitCode: "MON",
-          },
-        },
-      ],
-    },
+  "@type": "Service",
+  name: "Fibre Broadband and Leased Line Internet",
+  serviceType: "Internet service provider",
+  description:
+    "Unlimited FTTH fibre broadband plans, 1:1 dedicated internet leased lines, SME business fibre, private multi-branch intranet, and HD IP CCTV installation in Thiruvallur and Tamil Nadu.",
+  provider: {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#isp`,
+    name: BUSINESS.legalName,
+    url: SITE_URL,
+  },
+  areaServed: [
+    { "@type": "AdministrativeArea", name: "Thiruvallur" },
+    { "@type": "State", name: "Tamil Nadu" },
   ],
 };
 
 export default function Home() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageJsonLd) }}
-      />
+      <JsonLd data={homepageServiceSchema} />
       <Hero />
       <Pricing />
       <WhySash />
       <Aboutus />
       <Service />
       <Business />
-
       <Testimonial />
       <Speed />
       <Faq />

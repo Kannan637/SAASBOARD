@@ -3,18 +3,25 @@ import Link from "next/link";
 import Image from "next/image";
 import { Footer9 } from "@/components/ui/footer-9";
 import { FloatingActions } from "@/components/ui/floating-actions";
+import {
+  BUSINESS,
+  SOCIAL_LINKS,
+  getPrimaryGbpOffice,
+} from "@/lib/site";
+
+const primaryOffice = getPrimaryGbpOffice();
 
 const FOOTER_SOCIAL_LINKS = [
-  { label: "+91 90030 09353", href: "tel:+919003009353" },
+  { label: BUSINESS.phoneDisplay, href: BUSINESS.phoneTel },
   {
     label: "WhatsApp Support",
-    href: "https://wa.me/919003009353?text=Hello%20SASH%20Broadband%2C%20I%20would%20like%20to%20enquire%20about%20a%20fibre%20internet%20connection.",
+    href: BUSINESS.whatsappUrl,
   },
-  { label: "Facebook", href: "https://www.facebook.com" },
-  { label: "Instagram", href: "https://www.instagram.com" },
-  { label: "X (Twitter)", href: "https://x.com" },
-  { label: "LinkedIn", href: "https://www.linkedin.com" },
-  { label: "Thiruvallur, TN - 602001", href: "/contact" },
+  ...SOCIAL_LINKS,
+  {
+    label: `${primaryOffice.city}, TN - ${primaryOffice.postalCode}`,
+    href: "/contact",
+  },
 ];
 
 const FOOTER_NAV_LINKS = [
@@ -38,30 +45,37 @@ const FOOTER_LEGAL_LINKS = [
 export default function Footer() {
   return (
     <>
-      <Footer9
-        heading={"Ready for Faster\nFibre Connectivity?"}
-        email="sashbroadband@gmail.com"
-        emailHref="mailto:sashbroadband@gmail.com"
-        socialLinks={FOOTER_SOCIAL_LINKS}
-        brandLogo={
-          <Link
-            href="/"
-            className="inline-flex items-center bg-white rounded-sm px-3.5 py-2"
-            aria-label="SASH Broadband Private Limited - Home"
-          >
-            <Image
-              src="/Logo/sashbroadband.png"
-              alt="SASH Broadband - High Speed Networks"
-              width={140}
-              height={64}
-              className="h-10 w-auto object-contain"
-            />
-          </Link>
-        }
-        navLinks={FOOTER_NAV_LINKS}
-        copyright="© 2026 SASH Broadband Private Limited. All rights reserved"
-        legalLinks={FOOTER_LEGAL_LINKS}
-      />
+      <div className="[&_footer_a]:inline-flex [&_footer_a]:min-h-6 [&_footer_a]:items-center">
+        <Footer9
+          heading={"Ready for Faster\nFibre Connectivity?"}
+          email={BUSINESS.email}
+          emailHref={`mailto:${BUSINESS.email}`}
+          socialLinks={FOOTER_SOCIAL_LINKS}
+          brandLogo={
+            <Link
+              href="/"
+              prefetch={false}
+              className="inline-flex items-center bg-white rounded-sm px-3.5 py-2"
+              aria-label={`${BUSINESS.legalName} - Home`}
+            >
+              <Image
+                src="/Logo/sashbroadband.png"
+                alt="SASH Broadband - High Speed Networks"
+                width={82}
+                height={40}
+                sizes="96px"
+                quality={100}
+                loading="lazy"
+                decoding="async"
+                className="h-10 w-auto object-contain"
+              />
+            </Link>
+          }
+          navLinks={FOOTER_NAV_LINKS}
+          copyright={`© 2026 ${BUSINESS.legalName}. All rights reserved`}
+          legalLinks={FOOTER_LEGAL_LINKS}
+        />
+      </div>
 
       {/* Floating Quick Action Buttons: Go to Top & WhatsApp */}
       <FloatingActions />

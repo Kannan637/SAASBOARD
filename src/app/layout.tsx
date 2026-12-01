@@ -1,16 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, DM_Mono } from "next/font/google";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import Topbar from "@/components/Home/Topbar";
 import Footer from "@/components/Home/Footer";
 import { AppleSmoothScrollProvider } from "@/components/ui/apple-scroll";
 import { SlowConnectionLoader } from "@/components/ui/loading-state";
+import { ProgressiveBlur } from "@/components/ui/progressive-blur";
+import JsonLd from "@/components/seo/JsonLd";
+import {
+  BUSINESS,
+  SITE_URL,
+  SOCIAL_LINKS,
+  getPrimaryGbpOffice,
+} from "@/lib/site";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
+  adjustFontFallback: true,
 });
 
 const dmMono = DM_Mono({
@@ -18,14 +28,26 @@ const dmMono = DM_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
+  preload: false,
+  adjustFontFallback: true,
 });
 
-const SITE_URL = "https://www.sashbroadband.com";
+const primaryOffice = getPrimaryGbpOffice();
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#010D3B" },
+    { media: "(prefers-color-scheme: dark)", color: "#010D3B" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Internet Service Provider in Tamil Nadu | SASH Broadband",
+    default: "Fibre Broadband & Leased Line ISP in Thiruvallur | SASH Broadband",
     template: "%s | SASH Broadband",
   },
   icons: {
@@ -55,25 +77,25 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: SITE_URL,
-    siteName: "SASH Broadband",
-    title: "Internet Service Provider in Tamil Nadu | SASH Broadband",
+    siteName: BUSINESS.name,
+    title: "Fibre Broadband & Leased Line ISP in Thiruvallur | SASH Broadband",
     description:
       "Fast FTTH fibre broadband up to 1 Gbps, leased lines, SME internet & CCTV in Thiruvallur and Tamil Nadu. Unlimited data & free setup.",
     images: [
       {
-        url: "/og-sash-broadband.svg",
+        url: "/og-sash-broadband.png",
         width: 1200,
         height: 630,
-        alt: "SASH Broadband Private Limited - Fibre Internet up to 1 Gbps in Tamil Nadu",
+        alt: "SASH Broadband: Fibre Internet up to 1 Gbps in Thiruvallur, Tamil Nadu",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Internet Service Provider in Tamil Nadu | SASH Broadband",
+    title: "Fibre Broadband & Leased Line ISP in Thiruvallur | SASH Broadband",
     description:
       "Fast FTTH fibre broadband up to 1 Gbps, leased lines, SME internet & CCTV in Thiruvallur and Tamil Nadu. Check availability today!",
-    images: ["/og-sash-broadband.svg"],
+    images: ["/og-sash-broadband.png"],
   },
   robots: {
     index: true,
@@ -90,25 +112,34 @@ const ispJsonLd = {
     {
       "@type": "InternetServiceProvider",
       "@id": `${SITE_URL}/#isp`,
-      name: "SASH Broadband Private Limited",
-      alternateName: "SASH Broadband",
+      name: BUSINESS.legalName,
+      alternateName: BUSINESS.name,
       url: SITE_URL,
       logo: `${SITE_URL}/Logo/sashbroadband.png`,
-      telephone: "+91-90030-09353",
-      email: "sashbroadband@gmail.com",
+      telephone: BUSINESS.phone,
+      email: BUSINESS.email,
       priceRange: "₹650 - ₹1,499+",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "184/12B, Jaya Nagar Main Road, Jaya Nagar",
-        addressLocality: "Thiruvallur",
-        postalCode: "602001",
-        addressRegion: "Tamil Nadu",
-        addressCountry: "IN",
+        streetAddress: primaryOffice.street,
+        addressLocality: primaryOffice.city,
+        postalCode: primaryOffice.postalCode,
+        addressRegion: primaryOffice.region,
+        addressCountry: primaryOffice.country,
       },
-      areaServed: {
-        "@type": "State",
-        name: "Tamil Nadu",
-      },
+      ...(SOCIAL_LINKS.length > 0
+        ? { sameAs: SOCIAL_LINKS.map((s) => s.href) }
+        : {}),
+      areaServed: [
+        {
+          "@type": "AdministrativeArea",
+          name: "Thiruvallur",
+        },
+        {
+          "@type": "State",
+          name: "Tamil Nadu",
+        },
+      ],
       openingHoursSpecification: [
         {
           "@type": "OpeningHoursSpecification",
@@ -129,7 +160,7 @@ const ispJsonLd = {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
-      name: "SASH Broadband",
+      name: BUSINESS.name,
       publisher: {
         "@id": `${SITE_URL}/#isp`,
       },
@@ -143,25 +174,35 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-IN" className={`${dmSans.variable} ${dmMono.variable} h-full antialiased`}>
+    <html
+      lang="en-IN"
+      className={`${dmSans.variable} ${dmMono.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col bg-transparent text-brand-navy font-normal relative">
         {/* Dedicated Fixed Viewport Diagonal Pinstripe Background Layer */}
         <div
           aria-hidden="true"
           className="fixed inset-0 -z-10 pointer-events-none bg-[#F9F9FD] bg-fixed bg-[repeating-linear-gradient(135deg,rgba(50,65,110,0.035)_0px,rgba(50,65,110,0.035)_0.5px,transparent_0.5px,transparent_2.5px)]"
         />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ispJsonLd) }}
-        />
+        <JsonLd data={ispJsonLd} />
         <Topbar />
-        <AppleSmoothScrollProvider>
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-        </AppleSmoothScrollProvider>
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
         <Footer />
+        {/* Fixed Viewport Bottom Progressive Blur visible while scrolling (above page content z-0..z-30, below FloatingActions z-45) */}
+        <ProgressiveBlur
+          fixed
+          position="bottom"
+          height="72px"
+          blurLevels={[1, 3, 6, 12]}
+          className="fixed inset-x-0 bottom-0 z-35 pointer-events-none"
+        />
+        <AppleSmoothScrollProvider>{null}</AppleSmoothScrollProvider>
         <SlowConnectionLoader />
+        {process.env.NEXT_PUBLIC_GA_ID && (
+          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
+        )}
       </body>
     </html>
   );

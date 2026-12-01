@@ -51,6 +51,8 @@ function WavePerspectiveCard({
         alt=""
         fill
         sizes="(max-width: 640px) 225px, 265px"
+        quality={100}
+        decoding="async"
         className="h-full w-full object-cover pointer-events-none scale-110"
         loading="lazy"
       />
@@ -165,6 +167,7 @@ function ScrollDigitalSpeedometer({
   const [displayMbps, setDisplayMbps] = useState(0);
   const [displayUpload, setDisplayUpload] = useState(0);
   const [fillPercent, setFillPercent] = useState(0);
+  const prevRoundedRef = useRef(-1);
 
   useEffect(() => {
     const updateMeter = (progress: number) => {
@@ -173,9 +176,12 @@ function ScrollDigitalSpeedometer({
       const exactMbps = normalized * 100;
       const roundedMbps = Math.round(exactMbps);
 
-      setFillPercent(Math.round(normalized * 100));
-      setDisplayMbps(roundedMbps);
-      setDisplayUpload(roundedMbps);
+      if (roundedMbps !== prevRoundedRef.current) {
+        prevRoundedRef.current = roundedMbps;
+        setFillPercent(roundedMbps);
+        setDisplayMbps(roundedMbps);
+        setDisplayUpload(roundedMbps);
+      }
     };
 
     updateMeter(smoothProgress.get());
@@ -198,7 +204,7 @@ function ScrollDigitalSpeedometer({
             Mbps
           </span>
         </div>
-        <span className="mt-2 text-[9.5px] sm:text-[10px] font-medium tracking-[2px] text-[#8E8E93] uppercase">
+        <span className="mt-2 text-[9.5px] sm:text-[10px] font-medium tracking-[2px] text-[#636366] uppercase">
           DIGITAL DOWNLOAD METER
         </span>
       </div>
@@ -231,11 +237,11 @@ function ScrollDigitalSpeedometer({
           })}
         </div>
 
-        {/* Continuous Digital Progress Bar */}
+        {/* Continuous Digital Progress Bar (GPU composited scaleX) */}
         <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E5E5EA]">
           <div
-            style={{ width: `${fillPercent}%` }}
-            className="h-full rounded-full bg-gradient-to-r from-brand-navy to-brand-red transition-[width] duration-75"
+            style={{ transform: `scaleX(${fillPercent / 100})` }}
+            className="h-full w-full origin-left rounded-full bg-gradient-to-r from-brand-navy to-brand-red will-change-transform"
           />
         </div>
       </div>
@@ -247,7 +253,7 @@ function ScrollDigitalSpeedometer({
             <Signal size={15} className="text-brand-red" />
           </div>
           <div>
-            <p className="text-[9px] font-medium tracking-wider text-[#8E8E93]">
+            <p className="text-[9px] font-medium tracking-wider text-[#636366]">
               UPLOAD
             </p>
             <p className="text-[12.5px] font-medium text-brand-navy tabular-nums">
@@ -260,10 +266,10 @@ function ScrollDigitalSpeedometer({
 
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#E8F8F0]">
-            <Wifi size={15} className="text-emerald-600" />
+            <Wifi size={15} className="text-emerald-700" />
           </div>
           <div>
-            <p className="text-[9px] font-medium tracking-wider text-[#8E8E93]">
+            <p className="text-[9px] font-medium tracking-wider text-[#636366]">
               PING
             </p>
             <p className="text-[12.5px] font-medium text-brand-navy tabular-nums">
@@ -320,7 +326,7 @@ function PhoneMockup({
               <h3 className="text-[18px] min-[360px]:text-[20px] sm:text-[22px] font-medium tracking-[-0.4px] text-[#1C1C1E]">
                 Internet Speed
               </h3>
-              <p className="mt-0.5 text-[11px] min-[360px]:text-[11.5px] sm:text-[12.5px] text-[#8E8E93]">
+              <p className="mt-0.5 text-[11px] min-[360px]:text-[11.5px] sm:text-[12.5px] text-[#636366]">
                 Your connection at a glance
               </p>
 
@@ -333,12 +339,12 @@ function PhoneMockup({
                     </span>
                     <div className="mt-0.5 flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                      <span className="text-[10px] min-[360px]:text-[10.5px] sm:text-[11px] font-medium text-emerald-600">
+                      <span className="text-[10px] min-[360px]:text-[10.5px] sm:text-[11px] font-medium text-emerald-700">
                         Connected
                       </span>
                     </div>
                   </div>
-                  <span className="rounded-full bg-red-10 px-2.5 min-[360px]:px-3 py-0.5 min-[360px]:py-1 text-[9px] min-[360px]:text-[9.5px] font-medium tracking-wider text-brand-red">
+                  <span className="rounded-full bg-red-10 px-2.5 min-[360px]:px-3 py-0.5 min-[360px]:py-1 text-[9px] min-[360px]:text-[9.5px] font-medium tracking-wider text-brand-red-hover">
                     LIVE TEST
                   </span>
                 </div>
@@ -356,12 +362,12 @@ function PhoneMockup({
                     <p className="text-[11.5px] min-[360px]:text-[12px] sm:text-[13px] font-medium text-[#1C1C1E]">
                       Tamil Nadu
                     </p>
-                    <p className="text-[9.5px] min-[360px]:text-[10px] text-[#8E8E93]">
+                    <p className="text-[9.5px] min-[360px]:text-[10px] text-[#636366]">
                       Your current region
                     </p>
                   </div>
                 </div>
-                <Plus size={17} className="text-[#8E8E93]" />
+                <Plus size={17} className="text-[#636366]" />
               </div>
             </div>
           </div>
@@ -369,10 +375,13 @@ function PhoneMockup({
           {/* Hardware iPhone Frame Overlay (/Frame/Iphone Frame.png) */}
           <Image
             src="/Frame/Iphone%20Frame.png"
-            alt="iPhone Hardware Frame"
+            alt=""
             aria-hidden="true"
             width={484}
             height={876}
+            sizes="(max-width: 640px) 1050px, 1410px"
+            quality={100}
+            decoding="async"
             loading="lazy"
             className="pointer-events-none select-none absolute left-[-126.45%] top-[-3.2%] w-[352.48%] h-[105.25%] max-w-none z-30"
           />
@@ -382,9 +391,11 @@ function PhoneMockup({
   );
 }
 
-export default function TamilNaduSpeedHero() {
-  const sectionRef = useRef<HTMLElement>(null);
-
+function SpeedStickyStage({
+  sectionRef,
+}: {
+  sectionRef: React.RefObject<HTMLElement | null>;
+}) {
   // Track user's scroll progress through this 250vh sticky section
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -399,32 +410,63 @@ export default function TamilNaduSpeedHero() {
   });
 
   return (
+    <div className="sticky top-20 h-[calc(100vh-5rem)] w-full overflow-hidden flex flex-col justify-end">
+      {/* Stage Area: Looping Ribbon + 3D Wave-Skewed Carousel + Larger 75% Visible Phone */}
+      <div className="relative w-full h-[540px] sm:h-[630px] flex items-end justify-center overflow-hidden">
+        {/* Looping Center-Peaked Ribbon Behind Phone & Cards */}
+        <LoopingRibbonBackground />
+
+        {/* 3D Perspective Wave-Skewed Image Carousel (Scroll-Linked, No Text on Images) */}
+        <ScrollDrivenWaveCarousel smoothProgress={smoothProgress} />
+
+        {/* Center Phone Mockup (75% visible, bottom 25% hidden) */}
+        <PhoneMockup smoothProgress={smoothProgress} />
+
+        {/* Seamless White Bottom Fade (matching shared_img bottom dissolve) */}
+        <div
+          className="pointer-events-none absolute bottom-0 inset-x-0 z-30 h-[105px] bg-gradient-to-t from-white via-white/90 to-transparent"
+          aria-hidden="true"
+        />
+      </div>
+    </div>
+  );
+}
+
+export default function TamilNaduSpeedHero() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isNearViewport, setIsNearViewport] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || isNearViewport) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setIsNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setIsNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "900px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isNearViewport]);
+
+  return (
     <section
       ref={sectionRef}
       data-apple-manual="true"
       aria-labelledby="speed-showcase-heading"
       className="relative h-[250vh] w-full bg-white"
     >
-      {/* Sticky Viewport Stage: Pins while scrolling 0 Mbps -> 50 Mbps, then moves to next section */}
-      <div className="sticky top-20 h-[calc(100vh-5rem)] w-full overflow-hidden flex flex-col justify-end">
-        {/* Stage Area: Looping Ribbon + 3D Wave-Skewed Carousel + Larger 75% Visible Phone */}
-        <div className="relative w-full h-[540px] sm:h-[630px] flex items-end justify-center overflow-hidden">
-          {/* Looping Center-Peaked Ribbon Behind Phone & Cards */}
-          <LoopingRibbonBackground />
-
-          {/* 3D Perspective Wave-Skewed Image Carousel (Scroll-Linked, No Text on Images) */}
-          <ScrollDrivenWaveCarousel smoothProgress={smoothProgress} />
-
-          {/* Center Phone Mockup (75% visible, bottom 25% hidden) */}
-          <PhoneMockup smoothProgress={smoothProgress} />
-
-          {/* Seamless White Bottom Fade (matching shared_img bottom dissolve) */}
-          <div
-            className="pointer-events-none absolute bottom-0 inset-x-0 z-30 h-[105px] bg-gradient-to-t from-white via-white/90 to-transparent"
-            aria-hidden="true"
-          />
-        </div>
-      </div>
+      <h2 id="speed-showcase-heading" className="sr-only">
+        Tamil Nadu Internet Speed Showcase
+      </h2>
+      {isNearViewport ? <SpeedStickyStage sectionRef={sectionRef} /> : null}
     </section>
   );
 }

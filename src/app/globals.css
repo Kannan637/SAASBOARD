@@ -4,22 +4,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@font-face {
-  font-family: "DM Sans";
-  font-style: normal;
-  font-weight: 400 500;
-  font-display: swap;
-  src: local("DM Sans"), local("DMSans");
-}
-
-@font-face {
-  font-family: "DM Mono";
-  font-style: normal;
-  font-weight: 400 500;
-  font-display: swap;
-  src: local("DM Mono"), local("DMMono");
-}
-
 :root {
   /* Strict SASH Broadband Brand Tokens */
   --brand-red: #DE0302;
@@ -38,8 +22,10 @@
   --container-max: 1440px;
   --container-min: 1400px;
   --grid-columns: 12;
-  --column-gap: 20px; /* 12–24px */
-  --grid-gutter: 24px; /* 16–24px */
+  --column-gap: 20px;
+  /* 12–24px */
+  --grid-gutter: 24px;
+  /* 16–24px */
   --side-margin: clamp(16px, 8vw, 10%);
   --radius-card: 28px;
   --radius-pill: 9999px;
@@ -76,6 +62,11 @@
   --tooltip-bg: #010D3B;
   --tooltip-muted: rgba(255, 255, 255, 0.72);
   --shadow-overlay: 0 18px 40px rgba(1, 13, 59, 0.16);
+
+  /* Emil Kowalski & Apple Design Custom Easing Tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme inline {
@@ -120,26 +111,37 @@
   --font-weight-bold: 500;
   --font-weight-extrabold: 500;
 
-  --tracking-tighter: -0.05px;
-  --tracking-tight: -0.05px;
+  --tracking-tighter: -0.03em;
+  --tracking-tight: -0.02em;
   --tracking-normal: -0.05px;
-  --tracking-wide: -0.05px;
-  --tracking-wider: -0.05px;
-  --tracking-widest: -0.05px;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.08em;
 
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
+  --animate-orbit: orbit calc(var(--duration)*1s) linear infinite;
+
+  @keyframes orbit {
+    0% {
+      transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
+    }
+
+    100% {
+      transform: rotate(calc(var(--angle) * 1deg + 360deg)) translateY(calc(var(--radius) * 1px)) rotate(calc((var(--angle) * -1deg) - 360deg));
+    }
+  }
 }
 
 @layer base {
+
   *,
   *::before,
   *::after {
     @apply border-border;
-    letter-spacing: -0.05px !important;
   }
 
   html {
@@ -149,7 +151,30 @@
     scroll-behavior: auto;
     overflow-x: clip;
     max-width: 100vw;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
     @apply font-sans text-brand-navy bg-transparent;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  @media (pointer: coarse) {
+
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -162,7 +187,6 @@
     *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
   }
@@ -201,24 +225,26 @@
     /* Display MD / LG: 56px-64px desktop, 40px-48px mobile, 500 medium, line-height 64px-70px */
     font-size: clamp(2.5rem, 4.4vw, 4rem);
     font-weight: 500;
-    line-height: 1.14;
-    letter-spacing: -0.05px;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    font-optical-sizing: auto;
   }
 
   h2 {
     /* Display SM / Heading 2XL: 40px-48px desktop, 28px-36px mobile, 500 medium, line-height 46px-56px */
     font-size: clamp(1.75rem, 3.2vw, 2.5rem);
     font-weight: 500;
-    line-height: 1.16;
-    letter-spacing: -0.05px;
+    line-height: 1.15;
+    letter-spacing: -0.018em;
+    font-optical-sizing: auto;
   }
 
   h3 {
     /* Heading XL / LG: 24px-32px, 500 medium, line-height 32px-38px */
     font-size: clamp(1.5rem, 2.2vw, 2rem);
     font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: -0.05px;
+    line-height: 1.24;
+    letter-spacing: -0.012em;
   }
 
   h4 {
@@ -226,7 +252,7 @@
     font-size: 1.25rem;
     font-weight: 500;
     line-height: 1.4;
-    letter-spacing: -0.05px;
+    letter-spacing: -0.008em;
   }
 
   h5 {
@@ -269,14 +295,14 @@
 
 /* --------------------------------------------------------------------------
    Typography Hierarchy Scale Rules (DM Sans & DM Mono)
-   Strictly regular (400) and medium (500) only; letter-spacing: -0.05px
+   Strictly regular (400) and medium (500) only; optical size-specific tracking
    -------------------------------------------------------------------------- */
 .text-display-xl {
   font-family: var(--font-heading);
   font-size: 72px;
   font-weight: 500;
   line-height: 78px;
-  letter-spacing: -0.05px;
+  letter-spacing: -0.022em;
 }
 
 .text-display-lg {
@@ -284,7 +310,7 @@
   font-size: 64px;
   font-weight: 500;
   line-height: 70px;
-  letter-spacing: -0.05px;
+  letter-spacing: -0.02em;
 }
 
 .text-display-md {
@@ -292,7 +318,7 @@
   font-size: 56px;
   font-weight: 500;
   line-height: 64px;
-  letter-spacing: -0.05px;
+  letter-spacing: -0.02em;
 }
 
 .text-display-sm {
@@ -300,7 +326,7 @@
   font-size: 48px;
   font-weight: 500;
   line-height: 56px;
-  letter-spacing: -0.05px;
+  letter-spacing: -0.018em;
 }
 
 .text-heading-2xl {
@@ -308,7 +334,7 @@
   font-size: 40px;
   font-weight: 500;
   line-height: 46px;
-  letter-spacing: -0.05px;
+  letter-spacing: -0.016em;
 }
 
 .text-heading-xl {
@@ -316,7 +342,7 @@
   font-size: 32px;
   font-weight: 500;
   line-height: 38px;
-  letter-spacing: -0.05px;
+  letter-spacing: -0.014em;
 }
 
 .text-heading-lg {
@@ -324,7 +350,7 @@
   font-size: 24px;
   font-weight: 500;
   line-height: 32px;
-  letter-spacing: -0.05px;
+  letter-spacing: -0.012em;
 }
 
 .text-heading-md {
@@ -332,7 +358,7 @@
   font-size: 20px;
   font-weight: 500;
   line-height: 28px;
-  letter-spacing: -0.05px;
+  letter-spacing: -0.008em;
 }
 
 .text-heading-sm {
@@ -356,7 +382,7 @@
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;
-  letter-spacing: -0.05px;
+  letter-spacing: 0em;
 }
 
 .text-body-sm {
@@ -364,7 +390,7 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 18px;
-  letter-spacing: -0.05px;
+  letter-spacing: 0.005em;
 }
 
 .text-body-xs {
@@ -372,7 +398,7 @@
   font-size: 10px;
   font-weight: 400;
   line-height: 14px;
-  letter-spacing: -0.05px;
+  letter-spacing: 0.01em;
 }
 
 .text-code-lg {
@@ -388,7 +414,7 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 18px;
-  letter-spacing: -0.05px;
+  letter-spacing: 0em;
 }
 
 .text-code-sm {
@@ -396,7 +422,7 @@
   font-size: 10px;
   font-weight: 400;
   line-height: 14px;
-  letter-spacing: -0.05px;
+  letter-spacing: 0.01em;
 }
 
 /* Custom utility classes for SASH Design System (12-Column CSS Grid & Layout Measurements) */
@@ -435,8 +461,10 @@
 .layout-grid-12 {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--column-gap); /* 12–24px */
-  row-gap: var(--grid-gutter);   /* 16–24px */
+  column-gap: var(--column-gap);
+  /* 12–24px */
+  row-gap: var(--grid-gutter);
+  /* 16–24px */
   width: 100%;
 }
 
@@ -519,14 +547,15 @@
   justify-content: center;
   gap: 8px;
   user-select: none;
+  touch-action: manipulation;
   transition:
-    background-color 0.2s ease-out,
-    background-image 0.2s ease-out,
-    border-color 0.2s ease-out,
-    color 0.2s ease-out,
-    transform 0.15s ease-out,
-    box-shadow 0.2s ease-out,
-    opacity 0.2s ease-out;
+    background-color 180ms var(--ease-out),
+    background-image 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    transform 150ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    opacity 180ms var(--ease-out);
 }
 
 .btn-pill-lg {
@@ -615,6 +644,18 @@
   }
 }
 
+@keyframes pixel-on-inverted {
+
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  45% {
+    opacity: 1;
+  }
+}
+
 @keyframes shimmer-text {
   0% {
     background-position: 200% 0;
@@ -622,6 +663,18 @@
 
   100% {
     background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-state-cell {
+    animation: none !important;
+  }
+
+  .loading-state-label {
+    animation: none !important;
+    background-image: none !important;
+    -webkit-text-fill-color: currentColor;
   }
 }
 
@@ -648,6 +701,30 @@
   }
 }
 
+@keyframes marquee-3d-down {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, 75px, 0);
+  }
+}
+
+@keyframes marquee-3d-up {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -75px, 0);
+  }
+}
+
 .animate-sash-logo-marquee {
   display: flex;
   width: max-content;
@@ -663,5 +740,27 @@
   .animate-sash-logo-marquee {
     animation: none;
     overflow-x: auto;
+  }
+}
+
+/* Indeterminate form submit progress bar */
+@keyframes sash-indeterminate-bar {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(260%, 0, 0);
+  }
+}
+
+.animate-sash-indeterminate-bar {
+  animation: sash-indeterminate-bar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sash-indeterminate-bar {
+    animation: none;
   }
 }

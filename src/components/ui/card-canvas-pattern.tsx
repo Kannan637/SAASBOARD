@@ -56,6 +56,64 @@ function interpolateColor(
   ];
 }
 
+// Module-level cached 128x128 film grain tiles (~4% noise alpha) keyed by seed so satin grid
+// patterns never rebuild ImageData on every mount/resize while preserving deterministic seeds.
+const cachedFilmGrainTiles = new Map<number, HTMLCanvasElement>();
+
+function getCachedFilmGrainTile(seed: number): HTMLCanvasElement | null {
+  if (typeof document === "undefined") return null;
+  const existing = cachedFilmGrainTiles.get(seed);
+  if (existing) return existing;
+
+  const noiseCanvas = document.createElement("canvas");
+  noiseCanvas.width = 128;
+  noiseCanvas.height = 128;
+  const noiseCtx = noiseCanvas.getContext("2d");
+  if (!noiseCtx) return null;
+
+  const rng = createSeededRandom(seed);
+  const imgData = noiseCtx.createImageData(128, 128);
+  const data = imgData.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const val = Math.floor(rng() * 255);
+    data[i] = val;
+    data[i + 1] = val;
+    data[i + 2] = val;
+    data[i + 3] = Math.floor(rng() * 11); // ~4% noise alpha
+  }
+  noiseCtx.putImageData(imgData, 0, 0);
+
+  if (cachedFilmGrainTiles.size >= 8) {
+    const oldestKey = cachedFilmGrainTiles.keys().next().value;
+    if (oldestKey !== undefined) {
+      cachedFilmGrainTiles.delete(oldestKey);
+    }
+  }
+  cachedFilmGrainTiles.set(seed, noiseCanvas);
+  return noiseCanvas;
+}
+
+function drawFilmGrainOverlay(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  seed: number
+) {
+  try {
+    const noiseTile = getCachedFilmGrainTile(seed);
+    if (!noiseTile) return;
+    const noisePattern = ctx.createPattern(noiseTile, "repeat");
+    if (noisePattern) {
+      ctx.save();
+      ctx.fillStyle = noisePattern;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    }
+  } catch {
+    // Grain canvas fallback
+  }
+}
+
 /**
  * Pattern 1: Glyph glow
  * Vertical gradient from near-black navy (#00030d) at top to bright blue (#2a7be0)
@@ -81,9 +139,11 @@ export function drawGlyphPattern(
 
   // Grid of "↗" arrow glyphs
   const step = 18;
+  ctx.save();
   ctx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  ctx.fillStyle = "#bfe3ff";
 
   for (let y = step / 2; y < height; y += step) {
     const ny = y / height;
@@ -101,11 +161,12 @@ export function drawGlyphPattern(
       if (baseAlpha > 0.02) {
         const jitter = (rng() - 0.5) * 0.08;
         const alpha = Math.min(Math.max(baseAlpha + jitter, 0), 1);
-        ctx.fillStyle = `rgba(191, 227, 255, ${alpha.toFixed(3)})`;
+        ctx.globalAlpha = alpha;
         ctx.fillText("↗", x, y);
       }
     }
   }
+  ctx.restore();
 }
 
 /**
@@ -120,6 +181,7 @@ export function drawHalftonePattern(
   height: number,
   _seed = 101
 ) {
+  void _seed;
   // Dark navy base
   ctx.fillStyle = "#001021";
   ctx.fillRect(0, 0, width, height);
@@ -428,6 +490,7 @@ export function drawBlueArcsPattern(
   height: number,
   _seed = 606
 ) {
+  void _seed;
   // Center off-canvas at bottom-left (x = -10% width, y = 110% height)
   const cx = -0.10 * width;
   const cy = 1.10 * height;
@@ -751,8 +814,6 @@ export function drawOrangeGridPattern(
   height: number,
   seed = 808
 ) {
-  const rng = createSeededRandom(seed);
-
   // 1. Base Multi-Stop Diagonal Gradient Fill (Top-Left to Bottom-Right)
   const baseGrad = ctx.createLinearGradient(0, 0, width, height);
   baseGrad.addColorStop(0, "#731404");
@@ -802,36 +863,8 @@ export function drawOrangeGridPattern(
   ctx.restore();
   ctx.restore(); // Restores from blur filter
 
-  // 3. Film Grain (~4% noise) using an offscreen canvas pattern
-  try {
-    if (typeof document !== "undefined") {
-      const noiseCanvas = document.createElement("canvas");
-      noiseCanvas.width = 128;
-      noiseCanvas.height = 128;
-      const noiseCtx = noiseCanvas.getContext("2d");
-      if (noiseCtx) {
-        const imgData = noiseCtx.createImageData(128, 128);
-        const data = imgData.data;
-        for (let i = 0; i < data.length; i += 4) {
-          const val = Math.floor(rng() * 255);
-          data[i] = val;
-          data[i + 1] = val;
-          data[i + 2] = val;
-          data[i + 3] = Math.floor(rng() * 11); // ~4% noise alpha
-        }
-        noiseCtx.putImageData(imgData, 0, 0);
-        const noisePattern = ctx.createPattern(noiseCanvas, "repeat");
-        if (noisePattern) {
-          ctx.save();
-          ctx.fillStyle = noisePattern;
-          ctx.fillRect(0, 0, width, height);
-          ctx.restore();
-        }
-      }
-    }
-  } catch {
-    // Grain canvas fallback
-  }
+  // 3. Film Grain (~4% noise) using cached offscreen canvas pattern
+  drawFilmGrainOverlay(ctx, width, height, seed);
 
   // 4. Grid Geometry: Spacing ~66px on desktop, ~48px on screens < 600px
   const spacing = width < 600 ? 48 : 66;
@@ -894,8 +927,6 @@ export function drawBlueGridPattern(
   height: number,
   seed = 909
 ) {
-  const rng = createSeededRandom(seed);
-
   // 1. Base Multi-Stop Diagonal Gradient Fill (Top-Left to Bottom-Right)
   const baseGrad = ctx.createLinearGradient(0, 0, width, height);
   baseGrad.addColorStop(0, "#030d22");
@@ -945,36 +976,8 @@ export function drawBlueGridPattern(
   ctx.restore();
   ctx.restore();
 
-  // 3. Film Grain (~4% noise) using an offscreen canvas pattern
-  try {
-    if (typeof document !== "undefined") {
-      const noiseCanvas = document.createElement("canvas");
-      noiseCanvas.width = 128;
-      noiseCanvas.height = 128;
-      const noiseCtx = noiseCanvas.getContext("2d");
-      if (noiseCtx) {
-        const imgData = noiseCtx.createImageData(128, 128);
-        const data = imgData.data;
-        for (let i = 0; i < data.length; i += 4) {
-          const val = Math.floor(rng() * 255);
-          data[i] = val;
-          data[i + 1] = val;
-          data[i + 2] = val;
-          data[i + 3] = Math.floor(rng() * 11);
-        }
-        noiseCtx.putImageData(imgData, 0, 0);
-        const noisePattern = ctx.createPattern(noiseCanvas, "repeat");
-        if (noisePattern) {
-          ctx.save();
-          ctx.fillStyle = noisePattern;
-          ctx.fillRect(0, 0, width, height);
-          ctx.restore();
-        }
-      }
-    }
-  } catch {
-    // Grain canvas fallback
-  }
+  // 3. Film Grain (~4% noise) using cached offscreen canvas pattern
+  drawFilmGrainOverlay(ctx, width, height, seed);
 
   // 4. Grid Geometry: Spacing ~66px on desktop, ~48px on screens < 600px
   const spacing = width < 600 ? 48 : 66;
@@ -1036,8 +1039,6 @@ export function drawYellowGridPattern(
   height: number,
   seed = 1010
 ) {
-  const rng = createSeededRandom(seed);
-
   // 1. Base Multi-Stop 180deg Vertical Gradient Fill (matching CCTV hero section style)
   const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
   baseGrad.addColorStop(0, "#FEF7CD");     // Light pastel yellow at top
@@ -1088,36 +1089,8 @@ export function drawYellowGridPattern(
   ctx.restore();
   ctx.restore();
 
-  // 3. Film Grain (~4% noise) using an offscreen canvas pattern
-  try {
-    if (typeof document !== "undefined") {
-      const noiseCanvas = document.createElement("canvas");
-      noiseCanvas.width = 128;
-      noiseCanvas.height = 128;
-      const noiseCtx = noiseCanvas.getContext("2d");
-      if (noiseCtx) {
-        const imgData = noiseCtx.createImageData(128, 128);
-        const data = imgData.data;
-        for (let i = 0; i < data.length; i += 4) {
-          const val = Math.floor(rng() * 255);
-          data[i] = val;
-          data[i + 1] = val;
-          data[i + 2] = val;
-          data[i + 3] = Math.floor(rng() * 11);
-        }
-        noiseCtx.putImageData(imgData, 0, 0);
-        const noisePattern = ctx.createPattern(noiseCanvas, "repeat");
-        if (noisePattern) {
-          ctx.save();
-          ctx.fillStyle = noisePattern;
-          ctx.fillRect(0, 0, width, height);
-          ctx.restore();
-        }
-      }
-    }
-  } catch {
-    // Grain canvas fallback
-  }
+  // 3. Film Grain (~4% noise) using cached offscreen canvas pattern
+  drawFilmGrainOverlay(ctx, width, height, seed);
 
   // 4. Grid Geometry: Spacing ~66px on desktop, ~48px on screens < 600px
   const spacing = width < 600 ? 48 : 66;
@@ -1178,8 +1151,6 @@ export function drawPurpleGridPattern(
   height: number,
   seed = 1111
 ) {
-  const rng = createSeededRandom(seed);
-
   // 1. Base Multi-Stop 180deg Vertical Gradient Fill (matching "Faster speeds. Just for you.")
   const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
   baseGrad.addColorStop(0, "#E6CBF8");
@@ -1230,36 +1201,8 @@ export function drawPurpleGridPattern(
   ctx.restore();
   ctx.restore();
 
-  // 3. Film Grain (~4% noise) using an offscreen canvas pattern
-  try {
-    if (typeof document !== "undefined") {
-      const noiseCanvas = document.createElement("canvas");
-      noiseCanvas.width = 128;
-      noiseCanvas.height = 128;
-      const noiseCtx = noiseCanvas.getContext("2d");
-      if (noiseCtx) {
-        const imgData = noiseCtx.createImageData(128, 128);
-        const data = imgData.data;
-        for (let i = 0; i < data.length; i += 4) {
-          const val = Math.floor(rng() * 255);
-          data[i] = val;
-          data[i + 1] = val;
-          data[i + 2] = val;
-          data[i + 3] = Math.floor(rng() * 11);
-        }
-        noiseCtx.putImageData(imgData, 0, 0);
-        const noisePattern = ctx.createPattern(noiseCanvas, "repeat");
-        if (noisePattern) {
-          ctx.save();
-          ctx.fillStyle = noisePattern;
-          ctx.fillRect(0, 0, width, height);
-          ctx.restore();
-        }
-      }
-    }
-  } catch {
-    // Grain fallback
-  }
+  // 3. Film Grain (~4% noise) using cached offscreen canvas pattern
+  drawFilmGrainOverlay(ctx, width, height, seed);
 
   // 4. Grid Geometry: Spacing ~66px on desktop, ~48px on screens < 600px
   const spacing = width < 600 ? 48 : 66;
@@ -1347,7 +1290,7 @@ const DEFAULT_SEEDS: Record<CardPatternType, number> = {
  * Reusable CardCanvasPattern Component:
  * - Positioned absolutely behind card content (inset: 0, z-index: 0, pointer-events: none)
  * - Uses ResizeObserver to resize and redraw once per size change (no animation loop)
- * - Scaled with devicePixelRatio (capped at 2) for crisp rendering
+ * - Scaled with devicePixelRatio (capped at 1.25) for crisp decorative rendering
  * - Seeded random function ensures deterministic visual consistency
  * - aria-hidden="true" for accessibility
  */
@@ -1362,8 +1305,18 @@ export default function CardCanvasPattern({
 }: CardCanvasPatternProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const lastDrawnSizeRef = useRef<{
+    w: number;
+    h: number;
+    pattern: CardPatternType;
+    seed: number;
+    optionsKey: string;
+  } | null>(null);
 
   const patternSeed = seed ?? DEFAULT_SEEDS[pattern] ?? 42;
+  const optionsKey = options
+    ? `${options.color ?? ""}|${options.opacity ?? ""}|${options.showGrid ?? ""}|${options.gridOpacity ?? ""}|${options.seed ?? ""}`
+    : "";
 
   useEffect(() => {
     const container = containerRef.current;
@@ -1371,15 +1324,40 @@ export default function CardCanvasPattern({
     if (!container || !canvas) return;
 
     let animationFrameId: number | null = null;
+    let initialTimerId: ReturnType<typeof setTimeout> | null = null;
+    let ro: ResizeObserver | null = null;
+    let cancelled = false;
 
     const render = (width: number, height: number) => {
-      if (width <= 0 || height <= 0) return;
+      const roundedW = Math.round(width);
+      const roundedH = Math.round(height);
+      if (roundedW <= 0 || roundedH <= 0) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
+      const last = lastDrawnSizeRef.current;
+      if (
+        last &&
+        last.w === roundedW &&
+        last.h === roundedH &&
+        last.pattern === pattern &&
+        last.seed === patternSeed &&
+        last.optionsKey === optionsKey
+      ) {
+        return;
+      }
+
+      lastDrawnSizeRef.current = {
+        w: roundedW,
+        h: roundedH,
+        pattern,
+        seed: patternSeed,
+        optionsKey,
+      };
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.width = Math.floor(roundedW * dpr);
+      canvas.height = Math.floor(roundedH * dpr);
+      canvas.style.width = `${roundedW}px`;
+      canvas.style.height = `${roundedH}px`;
 
       const ctx = canvas.getContext("2d", { alpha: true });
       if (!ctx) return;
@@ -1388,46 +1366,85 @@ export default function CardCanvasPattern({
       ctx.scale(dpr, dpr);
 
       if (pattern === "white-pixels") {
-        drawWhitePixelsPattern(ctx, width, height, patternSeed, options);
+        drawWhitePixelsPattern(ctx, roundedW, roundedH, patternSeed, options);
       } else {
         const drawFn = PATTERN_DRAW_MAP[pattern] || PATTERN_DRAW_MAP.glyph;
-        drawFn(ctx, width, height, patternSeed);
+        drawFn(ctx, roundedW, roundedH, patternSeed);
       }
 
       ctx.restore();
     };
 
-    const ro = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect;
-        if (width > 0 && height > 0) {
-          if (animationFrameId !== null) {
-            cancelAnimationFrame(animationFrameId);
-          }
-          // Batch execution to single animation frame on resize (no continuous loop)
-          animationFrameId = requestAnimationFrame(() => {
-            render(width, height);
-            animationFrameId = null;
-          });
-        }
+    const startObservingAndDraw = () => {
+      if (cancelled) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        render(rect.width, rect.height);
       }
-    });
 
-    ro.observe(container);
+      ro = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const { width, height } = entry.contentRect;
+          const roundedW = Math.round(width);
+          const roundedH = Math.round(height);
+          if (roundedW > 0 && roundedH > 0) {
+            const last = lastDrawnSizeRef.current;
+            if (
+              last &&
+              last.w === roundedW &&
+              last.h === roundedH &&
+              last.pattern === pattern &&
+              last.seed === patternSeed &&
+              last.optionsKey === optionsKey
+            ) {
+              continue;
+            }
+            if (animationFrameId !== null) {
+              cancelAnimationFrame(animationFrameId);
+            }
+            // Coalesce resize redraws to a single animation frame (no continuous loop)
+            animationFrameId = requestAnimationFrame(() => {
+              animationFrameId = null;
+              if (!cancelled) {
+                render(width, height);
+              }
+            });
+          }
+        }
+      });
 
-    // Initial draw
-    const rect = container.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      render(rect.width, rect.height);
+      ro.observe(container);
+    };
+
+    if (lastDrawnSizeRef.current === null) {
+      // Defer initial procedural canvas paint by 120ms + rAF so Hero LCP paints uninterrupted
+      initialTimerId = setTimeout(() => {
+        initialTimerId = null;
+        animationFrameId = requestAnimationFrame(() => {
+          animationFrameId = null;
+          startObservingAndDraw();
+        });
+      }, 120);
+    } else {
+      animationFrameId = requestAnimationFrame(() => {
+        animationFrameId = null;
+        startObservingAndDraw();
+      });
     }
 
     return () => {
-      ro.disconnect();
+      cancelled = true;
+      if (initialTimerId !== null) {
+        clearTimeout(initialTimerId);
+      }
       if (animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId);
       }
+      if (ro !== null) {
+        ro.disconnect();
+      }
     };
-  }, [pattern, patternSeed, options]);
+  }, [pattern, patternSeed, options, optionsKey]);
 
   const computedStyle: React.CSSProperties = {
     ...style,

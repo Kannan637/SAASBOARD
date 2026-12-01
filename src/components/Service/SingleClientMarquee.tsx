@@ -2,8 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useInView } from "framer-motion";
-import gsap from "gsap";
+import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const TOTAL_CLIENT_LOGOS = 34;
@@ -117,79 +116,62 @@ export function SingleClientMarquee({
   cycleIntervalMs = 2800,
 }: SingleClientMarqueeProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const tweenRef = useRef<gsap.core.Tween | null>(null);
-  const isInView = useInView(sectionRef, { amount: 0.2 });
+  const [isVisible, setIsVisible] = useState(false);
+  const [hasEnteredGrid, setHasEnteredGrid] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [waveTick, setWaveTick] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Upward reveal cycle timer for the 12-column grid variant
+  // Track viewport visibility and reduced-motion preference via native observers
   useEffect(() => {
-    if (variant !== "grid" || !isInView || isHovered) return;
     if (typeof window === "undefined") return;
 
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReduced) return;
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotionPreference = () => {
+      setPrefersReducedMotion(mediaQuery.matches);
+    };
+    updateMotionPreference();
+    mediaQuery.addEventListener("change", updateMotionPreference);
+
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      const rafId = window.requestAnimationFrame(() => setHasEnteredGrid(true));
+      return () => {
+        window.cancelAnimationFrame(rafId);
+        mediaQuery.removeEventListener("change", updateMotionPreference);
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const intersecting = Boolean(entry?.isIntersecting);
+        setIsVisible(intersecting);
+        if (intersecting) {
+          setHasEnteredGrid(true);
+        }
+      },
+      { rootMargin: "40px 0px", threshold: 0.01 }
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      mediaQuery.removeEventListener("change", updateMotionPreference);
+    };
+  }, []);
+
+  // Upward reveal cycle timer for the 12-column grid variant
+  useEffect(() => {
+    if (variant !== "grid" || !isVisible || isHovered || prefersReducedMotion) {
+      return;
+    }
 
     const timer = window.setInterval(() => {
       setWaveTick((prev) => prev + 1);
     }, cycleIntervalMs);
 
     return () => window.clearInterval(timer);
-  }, [variant, isInView, isHovered, cycleIntervalMs]);
-
-  // Fallback GSAP horizontal marquee for legacy variants
-  useEffect(() => {
-    if (variant === "grid") return;
-    const trackEl = trackRef.current;
-    if (!trackEl || typeof window === "undefined") return;
-
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReduced) return;
-
-    const ctx = gsap.context(() => {
-      tweenRef.current = gsap.fromTo(
-        trackEl,
-        { xPercent: 0 },
-        {
-          xPercent: -50,
-          duration: speedSeconds,
-          ease: "none",
-          repeat: -1,
-          force3D: true,
-        }
-      );
-    }, trackRef);
-
-    return () => {
-      tweenRef.current = null;
-      ctx.revert();
-    };
-  }, [speedSeconds, variant]);
-
-  const handleMarqueeMouseEnter = () => {
-    if (tweenRef.current) {
-      gsap.to(tweenRef.current, {
-        timeScale: 0.25,
-        duration: 0.4,
-        ease: "power2.out",
-      });
-    }
-  };
-
-  const handleMarqueeMouseLeave = () => {
-    if (tweenRef.current) {
-      gsap.to(tweenRef.current, {
-        timeScale: 1,
-        duration: 0.4,
-        ease: "power2.out",
-      });
-    }
-  };
+  }, [variant, isVisible, isHovered, prefersReducedMotion, cycleIntervalMs]);
 
   if (variant === "grid") {
     return (
@@ -208,7 +190,7 @@ export function SingleClientMarquee({
               <div className="col-span-12 text-center">
                 <p
                   className={cn(
-                    "text-xs sm:text-sm font-medium text-neutral-500",
+                    "text-xs sm:text-sm font-medium text-neutral-600",
                     headingClassName
                   )}
                 >
@@ -242,32 +224,40 @@ export function SingleClientMarquee({
                 >
                   {/* Clipped vertical reveal stage: current logo exits upward while next logo rises from below */}
                   <div className="relative h-14 sm:h-16 lg:h-[68px] w-full overflow-hidden flex items-center justify-center">
-                    <AnimatePresence initial={false}>
-                      <motion.div
-                        key={activeLogo.id}
-                        initial={{ y: "115%", opacity: 0 }}
-                        animate={{
-                          y: "0%",
-                          opacity: 1,
-                          transition: slotTransition,
-                        }}
-                        exit={{
-                          y: "-115%",
-                          opacity: 0,
-                          transition: slotTransition,
-                        }}
-                        className="absolute inset-0 flex items-center justify-center will-change-transform"
-                      >
-                        <Image
-                          src={activeLogo.src}
-                          alt={activeLogo.alt}
-                          width={180}
-                          height={64}
-                          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 28vw, 220px"
-                          className="h-auto max-h-9 sm:max-h-10 lg:max-h-11 w-auto max-w-[min(128px,100%)] sm:max-w-[min(152px,100%)] lg:max-w-[min(172px,100%)] object-contain select-none pointer-events-none mix-blend-multiply transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                        />
-                      </motion.div>
-                    </AnimatePresence>
+                    {hasEnteredGrid && (
+                      <AnimatePresence initial={false}>
+                        <motion.div
+                          key={activeLogo.id}
+                          initial={{ y: "115%", opacity: 0 }}
+                          animate={{
+                            y: "0%",
+                            opacity: 1,
+                            transition: slotTransition,
+                          }}
+                          exit={{
+                            y: "-115%",
+                            opacity: 0,
+                            transition: slotTransition,
+                          }}
+                          className={cn(
+                            "absolute inset-0 flex items-center justify-center",
+                            isVisible && !prefersReducedMotion && "will-change-transform"
+                          )}
+                        >
+                          <Image
+                            src={activeLogo.src}
+                            alt={activeLogo.alt}
+                            width={128}
+                            height={48}
+                            sizes="(max-width: 640px) 96px, 128px"
+                            quality={100}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-auto max-h-9 sm:max-h-10 lg:max-h-11 w-auto max-w-[min(128px,100%)] sm:max-w-[min(152px,100%)] lg:max-w-[min(172px,100%)] object-contain select-none pointer-events-none mix-blend-multiply transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                          />
+                        </motion.div>
+                      </AnimatePresence>
+                    )}
                   </div>
                 </div>
               );
@@ -290,10 +280,14 @@ export function SingleClientMarquee({
         >
           <Image
             src={logo.src}
-            alt={isDuplicate ? "" : logo.alt}
-            width={150}
-            height={58}
-            sizes="168px"
+            alt={logo.alt}
+            aria-hidden={isDuplicate ? true : undefined}
+            width={120}
+            height={48}
+            sizes="(max-width: 640px) 96px, 128px"
+            quality={100}
+            loading="lazy"
+            decoding="async"
             className="max-h-11 sm:max-h-13 w-auto max-w-full object-contain select-none pointer-events-none"
           />
         </div>
@@ -313,16 +307,22 @@ export function SingleClientMarquee({
         >
           <Image
             src={logo.src}
-            alt={isDuplicate ? "" : logo.alt}
-            width={140}
-            height={48}
-            sizes="140px"
+            alt={logo.alt}
+            aria-hidden={isDuplicate ? true : undefined}
+            width={120}
+            height={44}
+            sizes="(max-width: 640px) 96px, 128px"
+            quality={100}
+            loading="lazy"
+            decoding="async"
             className="h-8 sm:h-9 w-auto max-w-[120px] sm:max-w-[140px] object-contain select-none pointer-events-none grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all duration-300 mix-blend-multiply"
           />
         </div>
       ))}
     </div>
   );
+
+  const isMarqueeRunning = isVisible && !isHovered && !prefersReducedMotion;
 
   return (
     <section
@@ -360,13 +360,21 @@ export function SingleClientMarquee({
         <div
           role="region"
           aria-label="Client logos scrolling marquee"
-          onMouseEnter={handleMarqueeMouseEnter}
-          onMouseLeave={handleMarqueeMouseLeave}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
           className="relative w-full overflow-hidden py-1"
         >
           <div
-            ref={trackRef}
-            className="flex w-max items-center will-change-transform"
+            className="flex w-max items-center"
+            style={{
+              animationName: prefersReducedMotion ? "none" : "sash-logo-marquee",
+              animationDuration: `${speedSeconds}s`,
+              animationTimingFunction: "linear",
+              animationIterationCount: "infinite",
+              animationPlayState: isMarqueeRunning ? "running" : "paused",
+              willChange:
+                isVisible && !prefersReducedMotion ? "transform" : "auto",
+            }}
           >
             {variant === "cards" ? (
               <>

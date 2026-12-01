@@ -128,6 +128,7 @@ function StaticFooterBackground({
             src={backgroundImage}
             alt=""
             fill
+            quality={100}
             sizes="100vw"
             aria-hidden="true"
             className="object-cover select-none opacity-90"

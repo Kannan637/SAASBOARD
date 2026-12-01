@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 /* ─────────────────────────────────────────────────────────
@@ -40,30 +40,50 @@ const PATTERNS: Record<
   Orbit: { delays: orbit, dur: 950, round: false },
 };
 
-function LoaderGrid({
+export type LoadingStateTone = "default" | "inverted";
+
+export function LoaderGrid({
   delays,
   dur,
   round,
+  tone = "default",
 }: {
   delays: (number | null)[];
   dur: number;
   round: boolean;
+  tone?: LoadingStateTone;
 }) {
+  const isInverted = tone === "inverted";
+  const keyframe = isInverted ? "pixel-on-inverted" : "pixel-on";
+
   return (
     <span
-      aria-hidden
-      className="grid shrink-0 grid-cols-[repeat(3,4px)] gap-[1.5px]"
+      aria-hidden="true"
+      className={
+        isInverted
+          ? "grid shrink-0 grid-cols-[repeat(3,4.5px)] gap-[1.5px]"
+          : "grid shrink-0 grid-cols-[repeat(3,4px)] gap-[1.5px]"
+      }
     >
       {delays.map((delay, index) => (
         <span
           key={index}
-          className={`size-[4px] bg-ink ${round ? "rounded-full" : "rounded-[1px]"}`}
+          className={`loading-state-cell motion-reduce:animate-none ${
+            isInverted ? "size-[4.5px] bg-white" : "size-[4px] bg-ink"
+          } ${round ? "rounded-full" : "rounded-[1px]"}`}
           style={{
-            opacity: delay === null ? 0.07 : 0.15,
+            opacity:
+              delay === null
+                ? isInverted
+                  ? 0.14
+                  : 0.07
+                : isInverted
+                  ? 0.25
+                  : 0.15,
             animation:
               delay === null
                 ? "none"
-                : `pixel-on ${dur}ms ease-in-out ${delay}ms infinite`,
+                : `${keyframe} ${dur}ms ease-in-out ${delay}ms infinite`,
           }}
         />
       ))}
@@ -74,6 +94,8 @@ function LoaderGrid({
 export default function LoadingState({
   label,
   variant = "Drive",
+  tone = "default",
+  labelClassName,
   /** the meme feed for the Surfer variant; hosted on Vercel Blob so it plays in
    *  production (the local /public/subway-surfers.mp4 stays gitignored).
    *  Heavily compressed (288px, 20fps, no audio → ~265 KB, from 1.1 MB) to keep
@@ -82,19 +104,25 @@ export default function LoadingState({
 }: {
   label?: string;
   variant?: string;
+  tone?: LoadingStateTone;
+  labelClassName?: string;
   videoSrc?: string;
 }) {
   const surfer = variant === "Surfer";
+  const isInverted = tone === "inverted";
   const resolvedLabel = label ?? (surfer ? "Subway surfing" : "Churning");
   const [videoOk, setVideoOk] = useState(true);
   const { delays, dur, round } = PATTERNS[variant] ?? PATTERNS.Drive;
 
   const labelEl = (
     <span
-      className="bg-clip-text text-[13px] font-medium text-transparent"
+      className={`loading-state-label bg-clip-text font-medium text-transparent motion-reduce:animate-none ${
+        isInverted ? "motion-reduce:text-white" : "motion-reduce:text-ink"
+      } ${labelClassName ?? "text-[13px]"}`}
       style={{
-        backgroundImage:
-          "linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%)",
+        backgroundImage: isInverted
+          ? "linear-gradient(90deg, rgba(255,255,255,0.68) 35%, #FFFFFF 50%, rgba(255,255,255,0.68) 65%)"
+          : "linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%)",
         backgroundSize: "200% 100%",
         animation: "shimmer-text 1.4s linear infinite",
       }}
@@ -107,7 +135,7 @@ export default function LoadingState({
     return (
       <div role="status" className="flex w-fit flex-col items-start">
         <div className="flex items-center gap-2.5">
-          <LoaderGrid {...PATTERNS.Drive} />
+          <LoaderGrid {...PATTERNS.Drive} tone={tone} />
           {labelEl}
         </div>
 
@@ -135,7 +163,7 @@ export default function LoadingState({
               />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-1.5">
-                <LoaderGrid {...PATTERNS.Drive} />
+                <LoaderGrid {...PATTERNS.Drive} tone={tone} />
                 <span
                   className="px-3 text-center font-mono text-[10px]"
                   style={{ color: "var(--tooltip-muted)" }}
@@ -151,57 +179,30 @@ export default function LoadingState({
   }
 
   return (
-    <div role="status" className="flex w-fit items-center gap-2.5">
-      <LoaderGrid delays={delays} dur={dur} round={round} />
+    <span role="status" className="inline-flex w-fit items-center gap-2.5">
+      <LoaderGrid delays={delays} dur={dur} round={round} tone={tone} />
       {labelEl}
-    </div>
+    </span>
   );
 }
 
 /**
- * Global slow-load & slow-navigation indicator.
- * Stays hidden on fast loads and only mounts <LoadingState /> when initial
- * hydration/assets take >450ms or route navigation takes >300ms.
+ * Global slow-navigation indicator.
+ * Returns `null` during normal loads without mounting hidden animated DOM trees
+ * or scheduling eager timers/rAF callbacks during initial hydration.
+ * Only activates when an internal client-side route transition takes >450ms.
  */
 export function SlowConnectionLoader() {
   const pathname = usePathname();
+  const prevPathnameRef = useRef(pathname);
   const [slowReason, setSlowReason] = useState<string | null>(null);
 
-  // Detect slow initial document / subresource load (>450ms)
-  useEffect(() => {
-    if (typeof window === "undefined" || document.readyState === "complete") {
-      return;
-    }
-
-    const showTimer = window.setTimeout(() => {
-      setSlowReason("Loading SASH Broadband");
-    }, 450);
-
-    const verySlowTimer = window.setTimeout(() => {
-      setSlowReason("Still loading — slow connection");
-    }, 3500);
-
-    const handleLoaded = () => {
-      window.clearTimeout(showTimer);
-      window.clearTimeout(verySlowTimer);
-      setSlowReason(null);
-    };
-
-    window.addEventListener("load", handleLoaded, { once: true });
-
-    return () => {
-      window.clearTimeout(showTimer);
-      window.clearTimeout(verySlowTimer);
-      window.removeEventListener("load", handleLoaded);
-    };
-  }, []);
-
-  // Detect slow client-side Next.js route transitions (>300ms)
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     let navShowTimer: number | null = null;
     let navVerySlowTimer: number | null = null;
+    let settleRaf: number | null = null;
 
     const clearNavTimers = () => {
       if (navShowTimer !== null) {
@@ -214,15 +215,13 @@ export function SlowConnectionLoader() {
       }
     };
 
-    // Route finished resolving when pathname updates
-    const settleRaf = window.requestAnimationFrame(() => {
-      clearNavTimers();
-      setSlowReason((prev) =>
-        prev === "Loading page..." || prev === "Still loading — slow connection"
-          ? null
-          : prev
-      );
-    });
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      settleRaf = window.requestAnimationFrame(() => {
+        settleRaf = null;
+        setSlowReason(null);
+      });
+    }
 
     const handleLinkClick = (e: MouseEvent) => {
       if (
@@ -263,7 +262,7 @@ export function SlowConnectionLoader() {
       clearNavTimers();
       navShowTimer = window.setTimeout(() => {
         setSlowReason("Loading page...");
-      }, 300);
+      }, 450);
       navVerySlowTimer = window.setTimeout(() => {
         setSlowReason("Still loading — slow connection");
       }, 3500);
@@ -272,7 +271,9 @@ export function SlowConnectionLoader() {
     document.addEventListener("click", handleLinkClick);
 
     return () => {
-      window.cancelAnimationFrame(settleRaf);
+      if (settleRaf !== null) {
+        window.cancelAnimationFrame(settleRaf);
+      }
       clearNavTimers();
       document.removeEventListener("click", handleLinkClick);
     };

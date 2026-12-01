@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CheckCircle, Heart, Share2, Star } from "lucide-react";
@@ -143,12 +143,31 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
 ];
 
 function ReviewCard({ review: t }: { review: GoogleReviewItem }) {
+  const [liked, setLiked] = useState(false);
+
+  const handleShare = async () => {
+    const shareText = `"${t.text}" — ${t.name} on SASH Broadband`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: `SASH Broadband Review by ${t.name}`,
+          text: shareText,
+          url: window.location.href,
+        });
+      } catch {
+        // User cancelled share sheet
+      }
+    } else if (typeof navigator !== "undefined" && navigator.clipboard) {
+      await navigator.clipboard.writeText(shareText);
+    }
+  };
+
   return (
-    <Card className="bg-muted/50 h-full w-full flex flex-col justify-between rounded-xl pb-4 shadow-[inset_0px_1px_0px_0px_rgba(255,255,255,1),0px_0px_0px_1px_rgba(0,0,0,0.08),0px_1px_2px_-1px_rgba(0,0,0,0.08),0px_2px_4px_0px_rgba(0,0,0,0.06)] ring-0 transition-all duration-200 hover:shadow-[inset_0px_1px_0px_0px_rgba(255,255,255,1),0px_0px_0px_1px_rgba(0,0,0,0.08),0px_6px_8px_0px_rgba(0,0,0,0.1)]">
+    <Card className="bg-muted/50 h-full w-full flex flex-col justify-between rounded-xl pb-4 shadow-[inset_0px_1px_0px_0px_rgba(255,255,255,1),0px_0px_0px_1px_rgba(0,0,0,0.08),0px_1px_2px_-1px_rgba(0,0,0,0.08),0px_2px_4px_0px_rgba(0,0,0,0.06)] ring-0 transition-shadow duration-200 hover:shadow-[inset_0px_1px_0px_0px_rgba(255,255,255,1),0px_0px_0px_1px_rgba(0,0,0,0.08),0px_6px_8px_0px_rgba(0,0,0,0.1)]">
       <div>
         <div className="flex items-start justify-between px-4 mb-3">
           <div className="flex items-start gap-3">
-            <Avatar className="h-10 w-10">
+            <Avatar className="h-10 w-10 shrink-0">
               {t.avatar && <AvatarImage src={t.avatar} alt={t.name} />}
               <AvatarFallback
                 style={{ backgroundColor: t.fallbackColor }}
@@ -158,15 +177,15 @@ function ReviewCard({ review: t }: { review: GoogleReviewItem }) {
               </AvatarFallback>
             </Avatar>
 
-            <div className="flex flex-col leading-tight">
+            <div className="flex flex-col leading-tight min-w-0">
               <div className="flex items-center gap-1">
-                <span className="text-foreground text-sm font-semibold">
+                <span className="text-foreground text-sm font-semibold truncate">
                   {t.name}
                 </span>
-                <CheckCircle className="h-3.5 w-3.5 fill-sky-500 text-white" />
+                <CheckCircle className="h-3.5 w-3.5 shrink-0 fill-sky-500 text-white" />
               </div>
 
-              <span className="text-muted-foreground text-xs mt-0.5">
+              <span className="text-muted-foreground text-xs mt-0.5 truncate">
                 {t.meta}
               </span>
             </div>
@@ -178,12 +197,14 @@ function ReviewCard({ review: t }: { review: GoogleReviewItem }) {
         {/* 5 Gold Google Stars */}
         <div className="flex items-center gap-1 px-4 mb-2.5">
           <div
+            role="img"
             className="flex items-center gap-0.5 text-[#FBBC05]"
             aria-label={`${t.rating} out of 5 stars`}
           >
             {Array.from({ length: t.rating }).map((_, starIdx) => (
               <Star
                 key={starIdx}
+                aria-hidden="true"
                 className="h-3.5 w-3.5 fill-[#FBBC05] text-[#FBBC05]"
               />
             ))}
@@ -202,21 +223,33 @@ function ReviewCard({ review: t }: { review: GoogleReviewItem }) {
         <div className="text-muted-foreground text-xs font-medium flex items-center gap-1.5">
           <span>Posted on Google</span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label={`Helpful review by ${t.name}`}
-            className="text-muted-foreground flex items-center gap-1 text-xs font-medium transition-colors hover:text-brand-red cursor-pointer"
+            onClick={() => setLiked((prev) => !prev)}
+            aria-pressed={liked}
+            aria-label={`${t.likes + (liked ? 1 : 0)} helpful votes for review by ${t.name}`}
+            className={`min-h-6 min-w-6 px-1 flex items-center justify-center gap-1 text-xs font-medium transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-95 cursor-pointer ${
+              liked
+                ? "text-brand-red"
+                : "text-muted-foreground hover:text-brand-red"
+            }`}
           >
-            <Heart className="h-3.5 w-3.5" />
-            <span>{t.likes}</span>
+            <Heart
+              aria-hidden="true"
+              className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                liked ? "fill-brand-red scale-110" : ""
+              }`}
+            />
+            <span className="tabular-nums">{t.likes + (liked ? 1 : 0)}</span>
           </button>
           <button
             type="button"
+            onClick={handleShare}
             aria-label={`Share review by ${t.name}`}
-            className="text-muted-foreground flex items-center gap-1 text-xs font-medium transition-colors hover:text-brand-navy cursor-pointer"
+            className="text-muted-foreground min-h-6 min-w-6 flex items-center justify-center gap-1 text-xs font-medium transition-[color,transform] duration-150 ease-[var(--ease-out)] hover:text-brand-navy active:scale-95 cursor-pointer"
           >
-            <Share2 className="h-3.5 w-3.5" />
+            <Share2 aria-hidden="true" className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -239,6 +272,28 @@ export default function Testimonials3({
 }: Testimonials3Props) {
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [isNearViewport, setIsNearViewport] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || isNearViewport) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setIsNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setIsNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "900px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isNearViewport]);
 
   useEffect(() => {
     if (!carouselApi) return;
@@ -260,6 +315,7 @@ export default function Testimonials3({
 
   return (
     <section
+      ref={sectionRef}
       id="testimonials"
       data-apple-manual="true"
       aria-labelledby="testimonials-heading"
@@ -282,67 +338,78 @@ export default function Testimonials3({
           </p>
         </AppleReveal>
 
-        {/* Mobile Carousel (< md) */}
-        <div className="md:hidden">
-          <Carousel
-            opts={{
-              align: "start",
-              loop: true,
-            }}
-            setApi={setCarouselApi}
-            className="w-full"
-          >
-            <CarouselContent className="-ml-4 py-1">
-              {reviews.map((review, idx) => (
-                <CarouselItem
-                  key={idx}
-                  className="pl-4 basis-[88%] sm:basis-[65%] flex"
-                >
-                  <ReviewCard review={review} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-
-            {/* Navigation Controls: Arrows + Pagination Dots */}
-            <div className="mt-6 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <CarouselPrevious className="relative inset-0 size-9 rounded-full border border-border/80 bg-white text-brand-navy hover:border-brand-navy/30 hover:bg-neutral-100 transition-colors cursor-pointer" />
-                <CarouselNext className="relative inset-0 size-9 rounded-full border-transparent bg-brand-red text-white shadow-[0_4px_12px_rgba(222,3,2,0.25)] hover:bg-brand-red-hover transition-all cursor-pointer" />
-              </div>
-
-              <div
-                className="flex items-center gap-1.5"
-                role="tablist"
-                aria-label="Google reviews carousel pagination"
+        {isNearViewport ? (
+          <>
+            {/* Mobile Carousel (< md) */}
+            <div className="md:hidden">
+              <Carousel
+                opts={{
+                  align: "start",
+                  loop: true,
+                }}
+                setApi={setCarouselApi}
+                className="w-full"
               >
-                {reviews.map((review, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeSlide === idx}
-                    aria-label={`Show review by ${review.name}`}
-                    onClick={() => carouselApi?.scrollTo(idx)}
-                    className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
-                      activeSlide === idx
-                        ? "w-6 bg-brand-red"
-                        : "w-2 bg-neutral-300 hover:bg-neutral-400"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          </Carousel>
-        </div>
+                <CarouselContent className="-ml-4 py-1">
+                  {reviews.map((review, idx) => (
+                    <CarouselItem
+                      key={idx}
+                      className="pl-4 basis-[88%] sm:basis-[65%] flex"
+                    >
+                      <ReviewCard review={review} />
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
 
-        {/* Desktop & Tablet Grid (>= md) */}
-        <div className="hidden md:grid mx-auto max-w-6xl md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {reviews.map((review, idx) => (
-            <div key={idx} className="flex">
-              <ReviewCard review={review} />
+                {/* Navigation Controls: Arrows + Pagination Dots */}
+                <div className="mt-6 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    <CarouselPrevious className="relative inset-0 size-9 rounded-full border border-border/80 bg-white text-brand-navy hover:border-brand-navy/30 hover:bg-neutral-100 transition-colors cursor-pointer" />
+                    <CarouselNext className="relative inset-0 size-9 rounded-full border-transparent bg-brand-red text-white shadow-[0_4px_12px_rgba(222,3,2,0.25)] hover:bg-brand-red-hover transition-all cursor-pointer" />
+                  </div>
+
+                  <div
+                    className="flex items-center gap-0.5"
+                    role="tablist"
+                    aria-label="Google reviews carousel pagination"
+                  >
+                    {reviews.map((review, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeSlide === idx}
+                        aria-label={`Show review by ${review.name}`}
+                        onClick={() => carouselApi?.scrollTo(idx)}
+                        className="min-w-6 min-h-6 flex items-center justify-center cursor-pointer"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`h-1.5 rounded-full transition-all duration-200 ${
+                            activeSlide === idx
+                              ? "w-6 bg-brand-red"
+                              : "w-2 bg-neutral-300 hover:bg-neutral-400"
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </Carousel>
             </div>
-          ))}
-        </div>
+
+            {/* Desktop & Tablet Grid (>= md) */}
+            <div className="hidden md:grid mx-auto max-w-6xl md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {reviews.map((review, idx) => (
+                <div key={idx} className="flex">
+                  <ReviewCard review={review} />
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="min-h-[340px] md:min-h-[680px] w-full" aria-hidden="true" />
+        )}
       </div>
     </section>
   );

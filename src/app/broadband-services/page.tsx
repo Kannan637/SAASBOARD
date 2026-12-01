@@ -148,13 +148,13 @@ export default function BroadbandServicesPage() {
                     className="group/cta btn-pill bg-linear-to-b from-brand-navy to-navy-80 text-white outline-2 -outline-offset-2 outline-white/20 hover:from-navy-80 hover:to-navy-80 w-full sm:w-auto font-medium"
                   >
                     <span>Enquire about OTT &amp; IPTV</span>
-                    <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-200 ease-out group-hover/cta:translate-x-0.5" />
+                    <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
                   </Link>
                   <a
                     href="https://wa.me/919003009353?text=Hi%20SASH%20Broadband%2C%20I%20would%20like%20to%20know%20more%20about%204K%20Smart%20TV%20and%20OTT%20IPTV%20plans."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group/wa btn-pill bg-white text-brand-navy hover:bg-neutral-50 border border-white w-full sm:w-auto font-semibold flex items-center justify-center gap-2.5 transition-all hover:scale-[1.02]"
+                    className="group/wa btn-pill bg-white text-brand-navy hover:bg-neutral-100 border border-white w-full sm:w-auto font-semibold flex items-center justify-center gap-2.5 motion-reduce:transition-none"
                   >
                     <svg
                       className="w-5 h-5 text-[#25D366] fill-current shrink-0"
@@ -164,7 +164,7 @@ export default function BroadbandServicesPage() {
                       <path d="M16.004 3.2c-7.068 0-12.8 5.732-12.8 12.8 0 2.257.589 4.46 1.708 6.404L3.092 28.8l6.556-1.72c1.883 1.028 4.004 1.57 6.356 1.57h.006c7.066 0 12.796-5.732 12.796-12.8 0-3.42-1.332-6.636-3.75-9.054C22.638 4.532 19.422 3.2 16.004 3.2zm0 23.29h-.005c-1.994 0-3.95-.536-5.656-1.548l-.406-.24-4.212 1.105 1.124-4.106-.264-.42c-1.112-1.768-1.7-3.812-1.7-5.914 0-5.876 4.782-10.658 10.664-10.658 2.848 0 5.524 1.11 7.538 3.124 2.012 2.014 3.12 4.692 3.12 7.54 0 5.878-4.782 10.66-10.203 10.66zm5.848-7.984c-.32-.16-1.896-.936-2.19-1.042-.294-.108-.508-.16-.722.16-.214.32-.828 1.042-1.016 1.256-.186.214-.374.24-.694.08-.32-.16-1.352-.498-2.576-1.59-.952-.848-1.594-1.898-1.782-2.218-.186-.32-.02-.494.14-.654.144-.144.32-.374.48-.562.16-.186.214-.32.32-.534.108-.214.054-.4-.026-.56-.08-.16-.722-1.738-.988-2.38-.26-.624-.526-.54-.722-.55-.186-.008-.4-.01-.614-.01-.214 0-.562.08-.856.4-.294.32-1.122 1.096-1.122 2.674s1.15 3.102 1.31 3.316c.16.214 2.262 3.454 5.48 4.844.766.33 1.364.528 1.83.676.768.244 1.468.21 2.02.128.616-.092 1.896-.776 2.164-1.524.268-.748.268-1.39.188-1.524-.08-.134-.294-.214-.614-.374z" />
                     </svg>
                     <span>Chat on WhatsApp</span>
-                    <ChevronRight className="size-4 stroke-[2.5] text-brand-navy/60 transition-transform duration-200 ease-out group-hover/wa:translate-x-0.5" />
+                    <ChevronRight className="size-4 stroke-[2.5] text-brand-navy/60 transition-transform duration-150 ease-[var(--ease-out)] group-hover/wa:translate-x-0.5 motion-reduce:transition-none" />
                   </a>
                 </div>
               </div>
@@ -178,6 +178,7 @@ export default function BroadbandServicesPage() {
                     width={736}
                     height={506}
                     loading="lazy"
+                    quality={100}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 500px, 560px"
                     className="relative z-10 w-full h-auto object-contain"
                   />

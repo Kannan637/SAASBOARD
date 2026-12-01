@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useCallback } from "react"
-import createGlobe from "cobe"
+import type createGlobeType from "cobe"
 
 export interface StickerMarker {
   id: string
@@ -24,6 +24,8 @@ export interface GlobeStickersProps {
   initialTheta?: number
   scale?: number
   opacity?: number
+  /** Controls whether the globe animation loop is active (stops rAF when false) */
+  active?: boolean
 }
 
 export const defaultMarkers: StickerMarker[] = [
@@ -87,7 +89,9 @@ export function GlobeStickers({
   initialTheta = 0.2,
   scale = 1,
   opacity = 0.85,
+  active = true,
 }: GlobeStickersProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const markerEls = useRef<Record<string, HTMLDivElement | null>>({})
   const pointerInteracting = useRef<{ x: number; y: number } | null>(null)
@@ -95,6 +99,19 @@ export function GlobeStickers({
   const phiOffsetRef = useRef(0)
   const thetaOffsetRef = useRef(0)
   const isPausedRef = useRef(false)
+  const activeRef = useRef(active)
+  const isVisibleRef = useRef(false)
+  const startLoopRef = useRef<(() => void) | null>(null)
+  const stopLoopRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    activeRef.current = active
+    if (active && isVisibleRef.current) {
+      startLoopRef.current?.()
+    } else {
+      stopLoopRef.current?.()
+    }
+  }, [active])
 
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
     pointerInteracting.current = { x: e.clientX, y: e.clientY }
@@ -133,13 +150,72 @@ export function GlobeStickers({
   useEffect(() => {
     if (!canvasRef.current) return
     const canvas = canvasRef.current
-    let globe: ReturnType<typeof createGlobe> | null = null
-    let animationId: number
+    const container = containerRef.current
+    let cancelled = false
+    let loadStarted = false
+    let globe: ReturnType<typeof createGlobeType> | null = null
+    let animationId = 0
     let phi = initialPhi
+    let resizeObserver: ResizeObserver | null = null
+    let fadeTimeoutId: ReturnType<typeof setTimeout> | null = null
 
-    function init() {
+    function renderFrame(advancePhi: boolean) {
+      if (!globe) return
+      if (advancePhi && !isPausedRef.current) phi += speed
+      const currentPhi = phi + phiOffsetRef.current + dragOffset.current.phi
+      const currentTheta =
+        initialTheta + thetaOffsetRef.current + dragOffset.current.theta
+      globe.update({
+        phi: currentPhi,
+        theta: currentTheta,
+      })
+      markers.forEach((m) => {
+        const el = markerEls.current[m.id]
+        if (el) {
+          const proj = projectPoint(m.location, currentPhi, currentTheta, scale)
+          el.style.left = `${proj.x}%`
+          el.style.top = `${proj.y}%`
+          el.style.opacity = proj.visible ? "1" : "0"
+        }
+      })
+    }
+
+    function animate() {
+      if (cancelled || !activeRef.current || !isVisibleRef.current) {
+        animationId = 0
+        return
+      }
+      renderFrame(true)
+      animationId = requestAnimationFrame(animate)
+    }
+
+    function startLoop() {
+      if (
+        cancelled ||
+        !globe ||
+        animationId !== 0 ||
+        !activeRef.current ||
+        !isVisibleRef.current
+      ) {
+        return
+      }
+      animationId = requestAnimationFrame(animate)
+    }
+
+    function stopLoop() {
+      if (animationId !== 0) {
+        cancelAnimationFrame(animationId)
+        animationId = 0
+      }
+    }
+
+    startLoopRef.current = startLoop
+    stopLoopRef.current = stopLoop
+
+    function init(createGlobe: typeof createGlobeType) {
+      if (cancelled || globe) return
       const width = canvas.offsetWidth
-      if (width === 0 || globe) return
+      if (width === 0) return
 
       globe = createGlobe(canvas, {
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
@@ -167,44 +243,102 @@ export function GlobeStickers({
         opacity,
         scale,
       })
-      function animate() {
-        if (!isPausedRef.current) phi += speed
-        const currentPhi = phi + phiOffsetRef.current + dragOffset.current.phi
-        const currentTheta = initialTheta + thetaOffsetRef.current + dragOffset.current.theta
-        globe!.update({
-          phi: currentPhi,
-          theta: currentTheta,
-        })
-        markers.forEach((m) => {
-          const el = markerEls.current[m.id]
-          if (el) {
-            const proj = projectPoint(m.location, currentPhi, currentTheta, scale)
-            el.style.left = `${proj.x}%`
-            el.style.top = `${proj.y}%`
-            el.style.opacity = proj.visible ? "1" : "0"
-          }
-        })
-        animationId = requestAnimationFrame(animate)
+
+      // Render a crisp initial static frame immediately, then only loop while visible & active
+      renderFrame(false)
+      fadeTimeoutId = setTimeout(() => {
+        if (!cancelled && canvas) {
+          canvas.style.opacity = "1"
+        }
+      }, 0)
+      if (activeRef.current && isVisibleRef.current) {
+        startLoop()
       }
-      animate()
-      setTimeout(() => canvas && (canvas.style.opacity = "1"))
     }
 
-    if (canvas.offsetWidth > 0) {
-      init()
-    } else {
-      const ro = new ResizeObserver((entries) => {
-        if (entries[0]?.contentRect.width > 0) {
-          ro.disconnect()
-          init()
+    let preloadObserver: IntersectionObserver | null = null
+
+    async function loadAndInitGlobe() {
+      if (loadStarted || cancelled) return
+      loadStarted = true
+      preloadObserver?.disconnect()
+
+      try {
+        const { default: createGlobe } = await import("cobe")
+        if (cancelled) return
+
+        if (canvas.offsetWidth > 0) {
+          init(createGlobe)
+        } else if (typeof ResizeObserver !== "undefined") {
+          resizeObserver = new ResizeObserver((entries) => {
+            if ((entries[0]?.contentRect.width ?? 0) > 0) {
+              resizeObserver?.disconnect()
+              if (!cancelled) {
+                init(createGlobe)
+              }
+            }
+          })
+          resizeObserver.observe(canvas)
         }
-      })
-      ro.observe(canvas)
+      } catch {
+        loadStarted = false
+      }
+    }
+
+    preloadObserver =
+      typeof IntersectionObserver !== "undefined" && container
+        ? new IntersectionObserver(
+            (entries) => {
+              if (entries[0]?.isIntersecting) {
+                void loadAndInitGlobe()
+              }
+            },
+            { rootMargin: "350px 0px" }
+          )
+        : null
+
+    const intersectionObserver =
+      typeof IntersectionObserver !== "undefined" && container
+        ? new IntersectionObserver(
+            (entries) => {
+              const visible = Boolean(entries[0]?.isIntersecting)
+              isVisibleRef.current = visible
+              if (visible && activeRef.current) {
+                void loadAndInitGlobe()
+                startLoop()
+              } else {
+                stopLoop()
+              }
+            },
+            { threshold: 0.1 }
+          )
+        : null
+
+    if (preloadObserver && container) {
+      preloadObserver.observe(container)
+    } else {
+      void loadAndInitGlobe()
+    }
+
+    if (intersectionObserver && container) {
+      intersectionObserver.observe(container)
+    } else {
+      isVisibleRef.current = true
     }
 
     return () => {
-      if (animationId) cancelAnimationFrame(animationId)
-      if (globe) globe.destroy()
+      cancelled = true
+      if (fadeTimeoutId !== null) clearTimeout(fadeTimeoutId)
+      stopLoop()
+      startLoopRef.current = null
+      stopLoopRef.current = null
+      preloadObserver?.disconnect()
+      intersectionObserver?.disconnect()
+      resizeObserver?.disconnect()
+      if (globe) {
+        globe.destroy()
+        globe = null
+      }
     }
   }, [
     markers,
@@ -213,14 +347,16 @@ export function GlobeStickers({
     markerColor,
     glowColor,
     dark,
+    diffuse,
     mapBrightness,
     initialPhi,
     initialTheta,
     scale,
+    opacity,
   ])
 
   return (
-    <div className={`relative aspect-square select-none ${className}`}>
+    <div ref={containerRef} className={`relative aspect-square select-none ${className}`}>
       <svg width="0" height="0" style={{ position: "absolute" }}>
         <defs>
           <filter id="sticker-outline">

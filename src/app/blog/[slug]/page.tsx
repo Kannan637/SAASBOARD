@@ -3,10 +3,19 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, CheckCircle2, Clock, User } from "lucide-react";
+import {
+  ArrowLeft,
+  Calendar,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  User,
+} from "lucide-react";
 import { BLOG_POSTS, getBlogPostBySlug } from "@/data/blog-posts";
 import { BlogPostCard } from "@/components/Blog/BlogListingClient";
 import Contactus from "@/components/Home/Contactus";
+import JsonLd from "@/components/seo/JsonLd";
+import { blogPostingSchema, breadcrumbSchema } from "@/lib/schema";
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({
@@ -33,6 +42,20 @@ export async function generateMetadata({
     description: post.description,
     alternates: {
       canonical: `/blog/${post.slug}`,
+      languages: { "en-IN": `/blog/${post.slug}` },
+    },
+    openGraph: {
+      type: "article",
+      title: post.title,
+      description: post.description,
+      url: `/blog/${post.slug}`,
+      publishedTime: post.isoDate,
+      images: [
+        {
+          url: post.imageSrc,
+          alt: post.imageAlt,
+        },
+      ],
     },
   };
 }
@@ -56,6 +79,23 @@ export default async function BlogPostDetailPage({
 
   return (
     <>
+      <JsonLd
+        data={[
+          blogPostingSchema({
+            slug: post.slug,
+            title: post.title,
+            description: post.description,
+            isoDate: post.isoDate,
+            imageSrc: post.imageSrc,
+            authorName: post.publisherName,
+          }),
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blog" },
+            { name: post.title, path: `/blog/${post.slug}` },
+          ]),
+        ]}
+      />
       <article className="bg-white text-brand-navy pt-10 sm:pt-14 pb-16 sm:pb-24">
         <div className="container-sash">
           <div className="max-w-4xl mx-auto">
@@ -63,9 +103,9 @@ export default async function BlogPostDetailPage({
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-brand-red transition-colors"
+                className="group/back inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-brand-red transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
               >
-                <ArrowLeft className="size-4" />
+                <ArrowLeft className="size-4 transition-transform duration-150 ease-[var(--ease-out)] group-hover/back:-translate-x-0.5 motion-reduce:transition-none" />
                 <span>Back to all articles</span>
               </Link>
 
@@ -104,13 +144,14 @@ export default async function BlogPostDetailPage({
               </span>
             </div>
 
-            {/* Featured Cover Image */}
-            <div className="relative w-full h-64 sm:h-96 lg:h-[440px] rounded-[28px] overflow-hidden border border-black/[0.07] bg-neutral-100 mb-10 sm:mb-12">
+            {/* Featured Cover Image (16:9 Aspect Ratio) */}
+            <div className="relative w-full aspect-video rounded-[28px] overflow-hidden border border-black/[0.07] bg-neutral-100 mb-10 sm:mb-12">
               <Image
                 src={post.imageSrc}
                 alt={post.imageAlt}
                 fill
                 priority
+                quality={100}
                 sizes="(max-width: 1024px) 100vw, 896px"
                 className="object-cover object-center"
               />
@@ -157,11 +198,32 @@ export default async function BlogPostDetailPage({
                 </section>
               ))}
             </div>
+
+            {/* Related Commercial Service Call-to-Action Block */}
+            {post.relatedService && (
+              <aside className="mt-10 rounded-[24px] border border-brand-red/20 bg-[#FFF3F4] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-red mb-1">
+                    Related SASH Service
+                  </p>
+                  <p className="text-base sm:text-lg font-semibold text-brand-navy">
+                    Need this solution for your home or business in Tamil Nadu?
+                  </p>
+                </div>
+                <Link
+                  href={post.relatedService.href}
+                  className="group/cta inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-6 text-sm font-medium text-white shrink-0 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
+                >
+                  <span>{post.relatedService.label}</span>
+                  <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
+                </Link>
+              </aside>
+            )}
           </div>
         </div>
       </article>
 
-      {/* Related Articles (2-Card Horizontal Grid) */}
+      {/* Related Articles (2-Card Balanced Row) */}
       <section
         aria-labelledby="related-articles-heading"
         className="bg-neutral-100/50 border-t border-black/[0.06] py-16 sm:py-20"

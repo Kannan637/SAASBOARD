@@ -65,7 +65,7 @@ export const BROADBAND_PLANS: BroadbandPlan[] = [
   {
     id: "corporate-pack",
     name: "Corporate Pack",
-    speed: "Speed: To be confirmed",
+    speed: "Custom Speed",
     speedNote: "Bandwidth tier confirmed upon technical feasibility check",
     price: "₹1,499",
     period: "per month",
@@ -119,7 +119,7 @@ export default function Pricing() {
       <div className="container-sash">
         {/* Section Header */}
         <AppleReveal className="max-w-2xl mx-auto text-center flex flex-col items-center mb-12 sm:mb-16 lg:mb-20">
-          <p className="eyebrow-label text-brand-red mb-3.5">
+          <p className="eyebrow-label text-brand-red-hover mb-3.5">
             Transparent Fibre Tariffs
           </p>
           <h2 id="pricing-heading" className="text-brand-navy font-semibold text-3xl sm:text-4xl lg:text-[44px] tracking-normal leading-[1.15] mb-3.5">
@@ -141,7 +141,7 @@ export default function Pricing() {
               <article
                 data-apple-manual="true"
                 aria-label={`${plan.name} - ${plan.price} ${plan.period}`}
-                className={`rounded-[28px] min-h-[540px] sm:min-h-[580px] lg:min-h-[620px] px-7 py-9 sm:px-8 sm:py-10 lg:px-10 lg:py-12 flex flex-col justify-between relative w-full transition-transform duration-300 hover:-translate-y-1.5 ${plan.featured
+                className={`rounded-[28px] min-h-[540px] sm:min-h-[580px] lg:min-h-[620px] px-7 py-9 sm:px-8 sm:py-10 lg:px-10 lg:py-12 flex flex-col justify-between relative w-full transition-transform duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1.5 ${plan.featured
                   ? "bg-brand-navy text-white border border-brand-navy/60 shadow-[0_16px_40px_rgba(1,13,59,0.18)]"
                   : "bg-white text-brand-navy border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.02)]"
                   }`}
@@ -155,7 +155,10 @@ export default function Pricing() {
                       src="/Footer/footer-9-sash-bg.svg"
                       alt=""
                       fill
+                      quality={100}
                       sizes="(max-width: 1024px) 100vw, 33vw"
+                      loading="lazy"
+                      decoding="async"
                       className="object-cover select-none"
                     />
                     <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-brand-navy/55 to-black/25" />
@@ -219,7 +222,7 @@ export default function Pricing() {
                       <p
                         className={`text-xs font-medium mt-3 px-3 py-1 rounded-full inline-block ${plan.featured
                           ? "text-white bg-white/15"
-                          : "text-brand-red bg-red-10"
+                          : "text-brand-red-hover bg-red-10"
                           }`}
                       >
                         Note: {plan.speedNote}
@@ -264,7 +267,10 @@ export default function Pricing() {
                     }`}
                 >
                   <span>Order this plan</span>
-                  <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-200 ease-out group-hover/plan:translate-x-0.5" />
+                  <span className="sr-only">
+                    {` — ${plan.name} (${plan.speed} at ${plan.price} ${plan.period})`}
+                  </span>
+                  <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/plan:translate-x-0.5 motion-reduce:transition-none" />
                 </button>
               </article>
             </AppleStaggerItem>

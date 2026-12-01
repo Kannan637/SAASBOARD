@@ -1,27 +1,36 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Calendar, ChevronLeft, ChevronRight, User } from "lucide-react";
-import CardCanvasPattern from "@/components/ui/card-canvas-pattern";
+import { Calendar, ChevronLeft, ChevronRight, Star, User } from "lucide-react";
 import { BLOG_POSTS, type BlogPost } from "@/data/blog-posts";
+import { ProgressiveBlur } from "@/components/ui/progressive-blur";
+import { AvatarCircles } from "@/components/ui/avatar-circles";
+import SingleClientMarquee from "@/components/Service/SingleClientMarquee";
 
-const MAX_CARDS_PER_PAGE = 8;
+const DEFAULT_CARDS_PER_PAGE = 8;
+
+const BLOG_HERO_AVATAR_URLS = [
+  { imageUrl: "/avatars/avatar-1.png", profileUrl: "#blog-feed" },
+  { imageUrl: "/avatars/avatar-2.png", profileUrl: "#blog-feed" },
+  { imageUrl: "/avatars/avatar-3.png", profileUrl: "#blog-feed" },
+];
 
 export function BlogPostCard({ post }: { post: BlogPost }) {
   return (
-    <article className="md:col-span-6 group/blog rounded-[28px] bg-white border border-black/[0.07] shadow-[0_6px_28px_rgba(1,13,59,0.05)] hover:shadow-[0_14px_38px_rgba(1,13,59,0.10)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col h-full">
-      {/* Top Section: Article Cover Image */}
+    <article className="md:col-span-6 group/blog rounded-[28px] bg-white border border-black/[0.07] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col h-full">
+      {/* Top Section: Article Cover Image (16:9 Aspect Ratio) */}
       <Link
         href={`/blog/${post.slug}`}
         aria-label={`Read ${post.title}`}
-        className="relative block w-full h-56 sm:h-64 lg:h-[275px] overflow-hidden bg-neutral-100 shrink-0"
+        className="relative block w-full aspect-video overflow-hidden bg-neutral-100 shrink-0"
       >
         <Image
           src={post.imageSrc}
           alt={post.imageAlt}
           fill
+          quality={100}
           sizes="(max-width: 768px) 100vw, 50vw"
           className="object-cover object-center select-none transition-transform duration-500 ease-out group-hover/blog:scale-[1.04]"
         />
@@ -29,7 +38,7 @@ export function BlogPostCard({ post }: { post: BlogPost }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"
         />
-        <span className="absolute top-4 left-4 z-10 inline-flex items-center rounded-full bg-white/92 backdrop-blur-xs px-3 py-1 text-xs font-medium text-brand-navy border border-black/[0.06] shadow-xs">
+        <span className="absolute top-4 left-4 z-10 inline-flex items-center rounded-full bg-white/92 backdrop-blur-xs px-3 py-1 text-xs font-medium text-brand-navy border border-black/[0.06]">
           {post.category}
         </span>
       </Link>
@@ -71,10 +80,10 @@ export function BlogPostCard({ post }: { post: BlogPost }) {
         <div className="pt-2 border-t border-neutral-100 flex items-center justify-between gap-4 mt-auto">
           <Link
             href={`/blog/${post.slug}`}
-            className="group/btn inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white transition-all duration-200 ease-out active:scale-[0.98]"
+            className="group/btn inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
           >
             <span>Read article</span>
-            <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-200 ease-out group-hover/btn:translate-x-0.5" />
+            <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/btn:translate-x-0.5 motion-reduce:transition-none" />
           </Link>
 
           <span className="text-xs font-mono text-neutral-400 hidden sm:inline">
@@ -86,33 +95,24 @@ export function BlogPostCard({ post }: { post: BlogPost }) {
   );
 }
 
+const hrefForPage = (n: number) => (n <= 1 ? "/blog" : `/blog?page=${n}`);
+
 export default function BlogListingClient({
   posts = BLOG_POSTS,
+  currentPage = 1,
+  perPage = DEFAULT_CARDS_PER_PAGE,
 }: {
   posts?: BlogPost[];
+  currentPage?: number;
+  perPage?: number;
 }) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const feedSectionRef = useRef<HTMLElement>(null);
-
   const totalPosts = posts.length;
-  const totalPages = Math.max(1, Math.ceil(totalPosts / MAX_CARDS_PER_PAGE));
-  const safePage = Math.min(currentPage, totalPages);
+  const totalPages = Math.max(1, Math.ceil(totalPosts / perPage));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
 
-  const startIndex = (safePage - 1) * MAX_CARDS_PER_PAGE;
-  const endIndex = Math.min(startIndex + MAX_CARDS_PER_PAGE, totalPosts);
+  const startIndex = (safePage - 1) * perPage;
+  const endIndex = Math.min(startIndex + perPage, totalPosts);
   const paginatedPosts = posts.slice(startIndex, endIndex);
-
-  const goToPage = (page: number) => {
-    const clamped = Math.max(1, Math.min(page, totalPages));
-    if (clamped === safePage) return;
-    setCurrentPage(clamped);
-
-    if (typeof window !== "undefined" && feedSectionRef.current) {
-      const yOffset =
-        feedSectionRef.current.getBoundingClientRect().top + window.scrollY - 24;
-      window.scrollTo({ top: Math.max(0, yOffset), behavior: "smooth" });
-    }
-  };
 
   return (
     <>
@@ -120,111 +120,102 @@ export default function BlogListingClient({
       <section
         data-apple-manual="true"
         aria-labelledby="blog-hero-heading"
-        data-pattern="purple-grid"
-        className="relative w-full h-[760px] sm:h-[800px] lg:h-[640px] xl:h-[680px] overflow-hidden select-none font-sans antialiased"
-        style={{
-          background:
-            "linear-gradient(180deg, #E6CBF8 0%, #C1ABDA 15%, #9287B8 32%, #686193 50%, #444374 68%, #242859 84%, #081141 100%)",
-        }}
+        className="relative w-full min-h-[520px] sm:min-h-[560px] lg:h-[600px] xl:h-[624px] flex flex-col justify-center overflow-hidden select-none font-sans antialiased bg-brand-navy"
       >
-        {/* Procedural Canvas Pattern + Readability Scrim */}
+        {/* Full-Bleed Background Image + Readability Scrim */}
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none z-0">
-          <CardCanvasPattern pattern="purple-grid" patternOpacity={0.75} />
+          <Image
+            src="/Blog/blog-hero-bg.jpg"
+            alt=""
+            fill
+            priority
+            quality={100}
+            sizes="100vw"
+            className="object-cover object-center select-none"
+          />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-black/20 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/50 lg:via-black/25 lg:to-transparent pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/60 pointer-events-none"
           />
         </div>
 
-        <div className="container-sash h-full relative z-10">
-          <div className="w-full h-full flex flex-col justify-between lg:grid lg:grid-cols-12 items-stretch relative">
-            {/* Left Content Column (7 of 12 cols) */}
-            <div className="lg:col-span-7 flex flex-col justify-center items-center lg:items-start text-center lg:text-left py-8 px-2 sm:py-10 sm:px-0 lg:py-14 xl:py-16 z-20 flex-1 lg:flex-none min-h-0">
-              {/* Breadcrumb */}
-              <nav
-                aria-label="Breadcrumb"
-                className="text-xs sm:text-sm text-white/75 mb-4 flex items-center justify-center lg:justify-start"
-              >
-                <ol className="flex items-center gap-2">
-                  <li>
-                    <Link href="/" className="hover:text-white transition-colors">
-                      Home
-                    </Link>
-                  </li>
-                  <li aria-hidden="true" className="text-white/45">
-                    /
-                  </li>
-                  <li className="text-white font-medium" aria-current="page">
-                    Blog
-                  </li>
-                </ol>
-              </nav>
-
-              {/* Eyebrow Pill */}
-              <div className="inline-flex min-h-6 items-center justify-center gap-1.5 rounded-full bg-brand-red px-3.5 py-1 text-xs leading-none font-medium text-white tracking-wide">
-                NETWORK ENGINEERING &amp; FIBRE JOURNAL
-              </div>
-
-              {/* Headline */}
-              <h1
-                id="blog-hero-heading"
-                className="mt-3.5 sm:mt-4 text-2xl sm:text-3xl lg:text-[42px] xl:text-[46px] lg:leading-[52px] font-medium tracking-[-0.05px] text-white text-center lg:text-left text-balance"
-              >
-                Insights &amp; Guides for Faster Connectivity.
-              </h1>
-
-              {/* Subtitle */}
-              <p className="mt-3.5 sm:mt-4 max-w-xl text-sm sm:text-base leading-relaxed font-normal text-white/85 tracking-[-0.05px] text-center lg:text-left">
-                Field-tested guides on pure FTTH broadband, 1:1 enterprise leased
-                lines, dual-band Wi-Fi optimization, and smart IP CCTV surveillance
-                from SASH Broadband engineers across Tamil Nadu.
-              </p>
-
-              {/* Action Buttons */}
-              <div className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-3.5 sm:gap-4 w-full">
-                <a
-                  href="#blog-articles"
-                  className="inline-flex h-10 sm:h-11 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-all duration-150 ease-out active:scale-[0.97]"
-                >
-                  <span>Browse Latest Articles</span>
-                  <ChevronRight className="size-3.5 stroke-[2.5]" />
-                </a>
-
-                <Link
-                  href="/contact"
-                  className="group/sec inline-flex h-10 sm:h-11 min-h-[40px] items-center justify-center gap-1.5 text-sm font-medium text-white hover:text-white/80 transition-colors"
-                >
-                  <span>Check Fibre Availability</span>
-                  <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 group-hover/sec:translate-x-0.5" />
-                </Link>
-              </div>
+        {/* Centered Single-Column Foreground Content Container */}
+        <div className="container-sash relative z-30 flex-1 w-full h-full flex flex-col items-center justify-center text-center py-12 sm:py-16 lg:py-12">
+          <div className="max-w-3xl w-full mx-auto flex flex-col items-center justify-center text-center">
+            {/* Eyebrow Badge: Solid Red Pill with White Text matching Landing & Service Heroes */}
+            <div className="inline-flex min-h-6 items-center justify-center gap-1.5 rounded-full bg-brand-red px-3.5 py-1 text-xs leading-none font-medium text-white tracking-wide uppercase">
+              SASH ENGINEERING &amp; NETWORK INSIGHTS
             </div>
 
-            {/* Right Visual Column (5 of 12 cols) */}
-            <div className="lg:col-span-5 relative w-full h-[260px] sm:h-[320px] lg:h-full min-h-0 flex items-end justify-center lg:justify-end px-4 pt-2 pb-0 sm:px-6 sm:pt-4 sm:pb-0 lg:p-0 shrink-0">
-              <div className="relative w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[520px] xl:max-w-[560px] h-full flex items-end justify-center lg:justify-end pointer-events-none select-none">
-                <Image
-                  src="/Hero/intranet.png"
-                  alt="SASH Broadband optical engineering insights and guides"
-                  width={1840}
-                  height={1842}
-                  priority
-                  sizes="(max-width: 640px) 320px, (max-width: 1024px) 420px, 560px"
-                  className="block w-full h-auto max-h-[260px] sm:max-h-[320px] lg:max-h-[540px] xl:max-h-[580px] object-contain object-bottom align-bottom mx-auto lg:mx-0"
-                />
+            {/* Headline: Clean, Crisp White Typography */}
+            <h1
+              id="blog-hero-heading"
+              className="mt-3 sm:mt-4 text-3xl sm:text-4xl lg:text-[44px] xl:text-[48px] lg:leading-[54px] font-medium tracking-[-0.02em] text-white text-center text-balance"
+            >
+              <span>Insights built for </span>
+              <span>faster networks.</span>
+            </h1>
+
+            {/* Subtitle Description */}
+            <p className="mt-3 sm:mt-4 max-w-2xl text-sm sm:text-base leading-relaxed font-normal text-white/90 tracking-[-0.05px] text-center">
+              Field-tested guides on pure FTTH optical fibre, 1:1 enterprise leased lines, dual-band Wi-Fi coverage, and 4K IP CCTV security across Tamil Nadu.
+            </p>
+
+            {/* Action Buttons: Centered across all viewports */}
+            <div className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full">
+              <a
+                href="#blog-feed"
+                className="group/cta inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
+              >
+                <span>Browse Articles</span>
+                <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
+              </a>
+
+              <Link
+                href="/broadband-services"
+                className="group/sec inline-flex h-10 min-h-[40px] items-center justify-center gap-1.5 px-2 text-sm font-medium text-white hover:text-white/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
+              >
+                <span>Explore Fibre Plans</span>
+                <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/sec:translate-x-0.5 motion-reduce:transition-none" />
+              </Link>
+            </div>
+
+            {/* Social Proof Rating Row with AvatarCircles matching Landing & Service Heroes */}
+            <div className="mt-6 sm:mt-8 flex items-center justify-center gap-3 w-full">
+              <AvatarCircles
+                numPeople={99}
+                avatarUrls={BLOG_HERO_AVATAR_URLS}
+              />
+              <div className="flex items-center gap-1.5 text-sm font-normal text-white/90">
+                <Star className="size-4 text-amber-400 fill-amber-400" />
+                <span>4.8 engineering guides rating</span>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Magic UI ProgressiveBlur at Hero Bottom (above hero background z-0, below hero text & UI z-30) */}
+        <ProgressiveBlur
+          position="bottom"
+          height="110px"
+          blurLevels={[1, 3, 6, 12]}
+          className="z-15"
+        />
       </section>
 
-      {/* 2. Paginated Blog Articles Grid (Strictly 2 Horizontal Cards, Max 8 Cards Per Page) */}
+      {/* Trusted Company Logos Grid below Blog Hero */}
+      <SingleClientMarquee
+        heading="Trusted by leading companies and institutions across Tamil Nadu"
+        headingClassName="text-center text-xs sm:text-sm font-normal text-neutral-500 tracking-[-0.05px]"
+        variant="grid"
+        className="border-b border-black/[0.05] py-10 sm:py-14"
+      />
+
+      {/* 2. Blog Cards Grid Section (2 Horizontal Cards per Row, Paginated) */}
       <section
-        id="blog-articles"
-        ref={feedSectionRef}
-        data-apple-manual="true"
+        id="blog-feed"
         aria-labelledby="blog-grid-heading"
-        className="bg-white text-brand-navy section-padding"
+        className="bg-neutral-100/55 text-brand-navy section-padding"
       >
         <div className="container-sash">
           {/* Section Header + Top Page Status */}
@@ -247,15 +238,15 @@ export default function BlogListingClient({
             </p>
           </div>
 
-          {/* 12-Column Grid: Strictly 2 Cards Horizontally (md:col-span-6), Max 8 Cards Per Page */}
+          {/* 12-Column Grid: 2 Cards Horizontally (md:col-span-6) */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 lg:gap-9 items-stretch">
             {paginatedPosts.map((post) => (
               <BlogPostCard key={post.id} post={post} />
             ))}
           </div>
 
-          {/* Pagination UI (Displayed whenever total cards exceed 8) */}
-          {totalPosts > MAX_CARDS_PER_PAGE && (
+          {/* Crawlable Pagination UI with <Link href="/blog?page=N"> */}
+          {totalPosts > perPage && (
             <nav
               aria-label="Blog pagination"
               className="mt-12 sm:mt-16 pt-8 border-t border-neutral-200/80 flex flex-col sm:flex-row items-center justify-between gap-5"
@@ -266,53 +257,69 @@ export default function BlogListingClient({
               </p>
 
               <div className="flex items-center gap-2 order-1 sm:order-2">
-                {/* Previous Page Button */}
-                <button
-                  type="button"
-                  onClick={() => goToPage(safePage - 1)}
-                  disabled={safePage <= 1}
-                  aria-label="Previous page"
-                  className="inline-flex h-10 sm:h-11 items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-4 sm:px-5 text-sm font-medium text-brand-navy transition-colors hover:bg-neutral-100 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-                >
-                  <ChevronLeft className="size-4" />
-                  <span>Previous</span>
-                </button>
+                {/* Previous Page Link */}
+                {safePage > 1 ? (
+                  <Link
+                    href={hrefForPage(safePage - 1)}
+                    rel="prev"
+                    aria-label="Previous page"
+                    className="group/prev inline-flex h-10 sm:h-11 items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-4 sm:px-5 text-sm font-medium text-brand-navy transition-[background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-neutral-100 active:scale-[0.97] motion-reduce:transition-none"
+                  >
+                    <ChevronLeft className="size-4 transition-transform duration-150 ease-[var(--ease-out)] group-hover/prev:-translate-x-0.5 motion-reduce:transition-none" />
+                    <span>Previous</span>
+                  </Link>
+                ) : (
+                  <span
+                    aria-disabled="true"
+                    className="inline-flex h-10 sm:h-11 items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-4 sm:px-5 text-sm font-medium text-brand-navy opacity-40 pointer-events-none"
+                  >
+                    <ChevronLeft className="size-4" />
+                    <span>Previous</span>
+                  </span>
+                )}
 
-                {/* Page Number Pills */}
+                {/* Crawlable Page Number Links */}
                 <div className="flex items-center gap-1.5">
                   {Array.from({ length: totalPages }, (_, idx) => {
                     const pageNum = idx + 1;
                     const isActive = pageNum === safePage;
                     return (
-                      <button
+                      <Link
                         key={`blog-page-${pageNum}`}
-                        type="button"
-                        onClick={() => goToPage(pageNum)}
+                        href={hrefForPage(pageNum)}
                         aria-label={`Page ${pageNum}`}
                         aria-current={isActive ? "page" : undefined}
-                        className={`inline-flex size-10 sm:size-11 items-center justify-center rounded-full text-sm font-medium transition-all cursor-pointer ${
-                          isActive
-                            ? "bg-brand-red text-white shadow-[0_4px_14px_rgba(222,3,2,0.28)]"
-                            : "bg-white text-brand-navy border border-black/[0.08] hover:bg-neutral-100"
-                        }`}
+                        className={`inline-flex size-10 sm:size-11 items-center justify-center rounded-full text-sm font-medium transition-[background-color,color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none ${isActive
+                          ? "bg-brand-red text-white font-bold shadow-[0_4px_14px_rgba(222,3,2,0.28)]"
+                          : "bg-white text-brand-navy border border-black/[0.08] hover:bg-neutral-100"
+                          }`}
                       >
                         {pageNum}
-                      </button>
+                      </Link>
                     );
                   })}
                 </div>
 
-                {/* Next Page Button */}
-                <button
-                  type="button"
-                  onClick={() => goToPage(safePage + 1)}
-                  disabled={safePage >= totalPages}
-                  aria-label="Next page"
-                  className="inline-flex h-10 sm:h-11 items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-4 sm:px-5 text-sm font-medium text-brand-navy transition-colors hover:bg-neutral-100 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="size-4" />
-                </button>
+                {/* Next Page Link */}
+                {safePage < totalPages ? (
+                  <Link
+                    href={hrefForPage(safePage + 1)}
+                    rel="next"
+                    aria-label="Next page"
+                    className="group/next inline-flex h-10 sm:h-11 items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-4 sm:px-5 text-sm font-medium text-brand-navy transition-[background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-neutral-100 active:scale-[0.97] motion-reduce:transition-none"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="size-4 transition-transform duration-150 ease-[var(--ease-out)] group-hover/next:translate-x-0.5 motion-reduce:transition-none" />
+                  </Link>
+                ) : (
+                  <span
+                    aria-disabled="true"
+                    className="inline-flex h-10 sm:h-11 items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-4 sm:px-5 text-sm font-medium text-brand-navy opacity-40 pointer-events-none"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="size-4" />
+                  </span>
+                )}
               </div>
             </nav>
           )}

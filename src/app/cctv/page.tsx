@@ -23,7 +23,6 @@ const CAMERA_SOLUTIONS: ServiceDeliverableItem[] = [
   {
     title: "Indoor & Outdoor HD IP Cameras",
     tag: "IP67 Weatherproof",
-    imageSrc: "/Cards/Minimalist Icy-Blue CCTV Camera.png",
     description:
       "Weatherproof (IP67) bullet and dome cameras with infrared night vision for clear 24-hour perimeter security.",
     points: [
@@ -36,7 +35,6 @@ const CAMERA_SOLUTIONS: ServiceDeliverableItem[] = [
   {
     title: "NVR Storage & Cloud Backup",
     tag: "24/7 Recording",
-    imageSrc: "/Cards/Cloud-Connected Storage System.png",
     description:
       "Multi-week continuous and motion-triggered recording on high-reliability Network Video Recorders (NVRs).",
     points: [
@@ -49,7 +47,6 @@ const CAMERA_SOLUTIONS: ServiceDeliverableItem[] = [
   {
     title: "Live Smartphone Monitoring",
     tag: "iOS & Android",
-    imageSrc: "/Cards/Live Security Camera App.png",
     description:
       "Paired with your SASH Broadband fibre line for smooth, zero-lag live viewing on Android and iOS devices from anywhere.",
     points: [
@@ -62,7 +59,6 @@ const CAMERA_SOLUTIONS: ServiceDeliverableItem[] = [
   {
     title: "Clean Cabling & Local AMC Support",
     tag: "PoE & Maintenance",
-    imageSrc: "/Cards/Clean NVR with Organized Blue Cabling.png",
     description:
       "Neat conduit routing, PoE switch setup, and ongoing maintenance by our Thiruvallur technical team.",
     points: [

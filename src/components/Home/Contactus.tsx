@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   CheckCircle2,
   ChevronDown,
@@ -17,6 +18,9 @@ import {
   AppleReveal,
 } from "@/components/ui/apple-scroll";
 import { Button } from "@/components/ui/button";
+import LoadingState from "@/components/ui/loading-state";
+import { BUSINESS, getPrimaryGbpOffice } from "@/lib/site";
+import { trackLead, trackPhoneClick } from "@/lib/analytics";
 
 export const PLAN_DROPDOWN_OPTIONS = [
   "Personal Pack — 50 Mbps (₹650/month)",
@@ -28,15 +32,14 @@ export const PLAN_DROPDOWN_OPTIONS = [
   "Private Multi-Site Intranet",
 ] as const;
 
-export const SASH_OFFICE_NAME = "Sash Broadband Pvt Ltd";
-export const SASH_OFFICE_ADDRESS =
-  "No. 1/401, Kondancheri Post, Perambakkam (Via Tiruvallur District - 631 402 Kadambattur, Block, Kondancheri, Kondanjerry, Tamil Nadu 631402";
+const primaryOffice = getPrimaryGbpOffice();
 
-export const SASH_GOOGLE_MAPS_EMBED_URL =
-  "https://maps.google.com/maps?q=Sash%20Broadband%20Pvt%20Ltd%2C%20No.%201%2F401%2C%20Kondancheri%20Post%2C%20Perambakkam%2C%20Tiruvallur%20District%20631402%2C%20Kadambattur%20Block%2C%20Kondancheri%2C%20Kondanjerry%2C%20Tamil%20Nadu%20631402&t=&z=15&ie=UTF8&iwloc=&output=embed";
+export const SASH_OFFICE_NAME = BUSINESS.legalName;
+export const SASH_OFFICE_ADDRESS = primaryOffice.fullFormatted;
 
-export const SASH_GOOGLE_MAPS_SEARCH_URL =
-  "https://www.google.com/maps/search/?api=1&query=Sash+Broadband+Pvt+Ltd+No.+1%2F401+Kondancheri+Post+Perambakkam+Tiruvallur+District+631402+Kadambattur+Block+Kondancheri+Kondanjerry+Tamil+Nadu+631402";
+export const SASH_GOOGLE_MAPS_EMBED_URL = primaryOffice.mapsEmbedUrl;
+
+export const SASH_GOOGLE_MAPS_SEARCH_URL = primaryOffice.mapsSearchUrl;
 
 function resolveMatchingPlanOption(
   planHint?: string,
@@ -73,6 +76,7 @@ interface FormState {
   selectedPlan: string;
   email: string;
   message: string;
+  website: string;
 }
 
 interface FormErrors {
@@ -80,8 +84,35 @@ interface FormErrors {
   mobile?: string;
   selectedPlan?: string;
   email?: string;
+  captcha?: string;
   form?: string;
 }
+
+interface TurnstileRenderOptions {
+  sitekey: string;
+  theme?: "light" | "dark" | "auto";
+  callback?: (token: string) => void;
+  "expired-callback"?: () => void;
+  "error-callback"?: () => void;
+}
+
+interface TurnstileApi {
+  render: (container: HTMLElement, options: TurnstileRenderOptions) => string;
+  reset: (widgetId?: string) => void;
+  remove: (widgetId?: string) => void;
+}
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
+}
+
+const TURNSTILE_SITE_KEY = (
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""
+).trim();
+const TURNSTILE_SCRIPT_SRC =
+  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 export default function Contactus({
   defaultInterest = "Home broadband",
@@ -96,11 +127,179 @@ export default function Contactus({
     selectedPlan: resolveMatchingPlanOption(defaultPlan, defaultInterest),
     email: "",
     message: "",
+    website: "",
   });
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStage, setSubmitStage] = useState<"sending" | "confirming">(
+    "sending"
+  );
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
+  const [shouldLoadMap, setShouldLoadMap] = useState(false);
+  const [shouldLoadTurnstile, setShouldLoadTurnstile] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const contactSectionRef = useRef<HTMLElement>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
+  const formLoadedAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    formLoadedAtRef.current = Date.now();
+  }, []);
+
+  useEffect(() => {
+    if (!isSubmitting) return;
+    const timerId = window.setTimeout(() => {
+      setSubmitStage("confirming");
+    }, 1200);
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [isSubmitting]);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || shouldLoadTurnstile) return;
+    const el = contactSectionRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const rafId = window.requestAnimationFrame(() => {
+        setShouldLoadTurnstile(true);
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadTurnstile(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "350px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoadTurnstile]);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || !shouldLoadTurnstile) return;
+
+    let cancelled = false;
+
+    const renderWidget = () => {
+      if (cancelled) return;
+      const container = turnstileContainerRef.current;
+      if (!container || !window.turnstile) return;
+      if (turnstileWidgetIdRef.current !== null) return;
+
+      turnstileWidgetIdRef.current = window.turnstile.render(container, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: "light",
+        callback: (token: string) => {
+          setCaptchaToken(token);
+          setErrors((prev) =>
+            prev.captcha ? { ...prev, captcha: undefined } : prev
+          );
+        },
+        "expired-callback": () => {
+          setCaptchaToken("");
+          if (turnstileWidgetIdRef.current && window.turnstile) {
+            window.turnstile.reset(turnstileWidgetIdRef.current);
+          }
+        },
+        "error-callback": () => {
+          setCaptchaToken("");
+        },
+      });
+    };
+
+    if (window.turnstile) {
+      renderWidget();
+      return () => {
+        cancelled = true;
+        if (turnstileWidgetIdRef.current !== null && window.turnstile) {
+          window.turnstile.remove(turnstileWidgetIdRef.current);
+          turnstileWidgetIdRef.current = null;
+        }
+      };
+    }
+
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      `script[src="${TURNSTILE_SCRIPT_SRC}"]`
+    );
+
+    const handleScriptLoad = () => {
+      renderWidget();
+    };
+
+    const handleScriptError = () => {
+      if (!cancelled) {
+        setCaptchaToken("");
+      }
+    };
+
+    if (existingScript) {
+      existingScript.addEventListener("load", handleScriptLoad);
+      existingScript.addEventListener("error", handleScriptError);
+      return () => {
+        cancelled = true;
+        existingScript.removeEventListener("load", handleScriptLoad);
+        existingScript.removeEventListener("error", handleScriptError);
+        if (turnstileWidgetIdRef.current !== null && window.turnstile) {
+          window.turnstile.remove(turnstileWidgetIdRef.current);
+          turnstileWidgetIdRef.current = null;
+        }
+      };
+    }
+
+    const script = document.createElement("script");
+    script.src = TURNSTILE_SCRIPT_SRC;
+    script.async = true;
+    script.defer = true;
+    script.dataset.turnstileScript = "true";
+    script.addEventListener("load", handleScriptLoad);
+    script.addEventListener("error", handleScriptError);
+    document.head.appendChild(script);
+
+    return () => {
+      cancelled = true;
+      script.removeEventListener("load", handleScriptLoad);
+      script.removeEventListener("error", handleScriptError);
+      if (turnstileWidgetIdRef.current !== null && window.turnstile) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, [shouldLoadTurnstile]);
+
+  const handleFormFocusCapture = () => {
+    if (TURNSTILE_SITE_KEY && !shouldLoadTurnstile) {
+      setShouldLoadTurnstile(true);
+    }
+  };
+
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!el || shouldLoadMap) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const rafId = window.requestAnimationFrame(() => {
+        setShouldLoadMap(true);
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "350px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoadMap]);
 
   // Sync optional query params (?plan=...&interest=...) when navigated from inner/other pages
   useEffect(() => {
@@ -174,18 +373,36 @@ export default function Contactus({
       newErrors.email = "Please enter a valid email address.";
     }
 
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      newErrors.captcha =
+        "Please complete the verification check before submitting.";
+    }
+
     return newErrors;
+  };
+
+  const resetCaptcha = () => {
+    if (!TURNSTILE_SITE_KEY) return;
+    setCaptchaToken("");
+    if (turnstileWidgetIdRef.current !== null && window.turnstile) {
+      window.turnstile.reset(turnstileWidgetIdRef.current);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
+      setSubmittedSuccess(false);
       setErrors(validationErrors);
       return;
     }
 
+    setSubmittedSuccess(false);
     setErrors({});
+    setSubmitStage("sending");
     setIsSubmitting(true);
 
     try {
@@ -198,6 +415,12 @@ export default function Contactus({
           selectedPlan: form.selectedPlan,
           email: form.email.trim(),
           message: form.message.trim(),
+          sourcePage:
+            typeof window !== "undefined" ? window.location.pathname : "/",
+          website: form.website,
+          formLoadedAt: formLoadedAtRef.current ?? Date.now(),
+          consentTimestamp: new Date().toISOString(),
+          ...(TURNSTILE_SITE_KEY ? { captchaToken } : {}),
         }),
       });
 
@@ -210,13 +433,16 @@ export default function Contactus({
             "Could not submit your request. Please call us at +91 90030 09353.",
         });
       } else {
+        trackLead(form.selectedPlan);
         setSubmittedSuccess(true);
+        formLoadedAtRef.current = Date.now();
         setForm({
           fullName: "",
           mobile: "",
           selectedPlan: PLAN_DROPDOWN_OPTIONS[0],
           email: "",
           message: "",
+          website: "",
         });
       }
     } catch {
@@ -224,12 +450,14 @@ export default function Contactus({
         form: "Network error while submitting. Please call +91 90030 09353 or chat on WhatsApp.",
       });
     } finally {
+      resetCaptcha();
       setIsSubmitting(false);
+      setSubmitStage("sending");
     }
   };
 
   const baseInputClass = (hasError?: boolean) =>
-    `w-full h-10 pl-9 pr-3.5 rounded-xl bg-white border text-sm font-normal text-brand-navy placeholder:text-neutral-600/55 transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-3 ${hasError
+    `w-full h-11 pl-9 pr-3.5 rounded-xl bg-white border text-base sm:text-sm font-normal text-brand-navy placeholder:text-neutral-600/55 transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-3 ${hasError
       ? "border-brand-red focus:border-brand-red focus:ring-brand-red/15"
       : "border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-brand-red/12"
     }`;
@@ -237,6 +465,7 @@ export default function Contactus({
   return (
     <section
       id="contact"
+      ref={contactSectionRef}
       data-apple-manual="true"
       aria-labelledby="contact-heading"
       className="bg-white text-brand-navy section-padding"
@@ -270,6 +499,7 @@ export default function Contactus({
               src="/Footer/footer-9-sash-bg.svg"
               alt=""
               fill
+              quality={100}
               sizes="100vw"
               aria-hidden="true"
               className="object-cover select-none opacity-90"
@@ -282,27 +512,34 @@ export default function Contactus({
             {/* Left Column (6 of 12 cols): SASH Office Location & Contact Details on Footer Background */}
             <div className="lg:col-span-6 flex">
               <div className="w-full p-2 sm:p-4 lg:p-6 flex flex-col justify-between divide-y divide-white/15 text-white">
-                {/* Registered Office Address */}
+                {/* Office Locations (Centralized from src/lib/site.ts) */}
                 <div className="flex items-start gap-4 pb-7">
                   <div className="w-10 h-10 rounded-lg bg-brand-red text-white flex items-center justify-center shrink-0 mt-0.5">
                     <MapPin className="w-4 h-4" aria-hidden="true" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 space-y-3">
                     <h3 className="text-white !text-base sm:!text-lg font-semibold leading-snug tracking-normal">
                       {SASH_OFFICE_NAME}
                     </h3>
-                    <address className="not-italic text-white/80 text-sm mt-1.5 leading-relaxed font-normal">
-                      {SASH_OFFICE_ADDRESS}
-                    </address>
-                    <a
-                      href={SASH_GOOGLE_MAPS_SEARCH_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-white hover:text-brand-red transition-colors underline underline-offset-4"
-                    >
-                      <span>Open in Google Maps</span>
-                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                    </a>
+                    {BUSINESS.offices.map((office) => (
+                      <div key={office.id} className="space-y-1">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[#FF6B6A]">
+                          {office.label}
+                        </p>
+                        <address className="not-italic text-white/80 text-sm leading-relaxed font-normal">
+                          {office.fullFormatted}
+                        </address>
+                        <a
+                          href={office.mapsSearchUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-white hover:text-brand-red transition-colors underline underline-offset-4"
+                        >
+                          <span>Open {office.city} in Google Maps</span>
+                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                        </a>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -317,10 +554,11 @@ export default function Contactus({
                     </h3>
                     <p className="mt-1">
                       <a
-                        href="tel:+919003009353"
+                        href={BUSINESS.phoneTel}
+                        onClick={trackPhoneClick}
                         className="text-white font-medium text-base sm:text-lg hover:underline tabular-nums"
                       >
-                        +91 90030 09353
+                        {BUSINESS.phoneDisplay}
                       </a>
                     </p>
                   </div>
@@ -337,10 +575,10 @@ export default function Contactus({
                     </h3>
                     <p className="mt-1">
                       <a
-                        href="mailto:sashbroadband@gmail.com"
+                        href={`mailto:${BUSINESS.email}`}
                         className="text-white/90 font-normal text-sm sm:text-base underline underline-offset-4 hover:text-white transition-colors break-all"
                       >
-                        sashbroadband@gmail.com
+                        {BUSINESS.email}
                       </a>
                     </p>
                   </div>
@@ -365,10 +603,10 @@ export default function Contactus({
 
             {/* Right Column (6 of 12 cols): White Form Container */}
             <div className="lg:col-span-6 flex">
-              <div className="w-full rounded-[28px] bg-white border border-black/[0.06] p-4 min-[360px]:p-6 sm:p-8 lg:p-10 xl:p-11 flex flex-col shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
+              <div className="relative overflow-hidden w-full rounded-[28px] bg-white border border-black/[0.06] p-4 min-[360px]:p-6 sm:p-8 lg:p-10 xl:p-11 flex flex-col shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
                 {/* Form Header */}
                 <div className="pb-5 mb-6 border-b border-brand-navy/10">
-                  <span className="inline-flex min-h-7 items-center justify-center rounded-full bg-red-10 px-3 font-mono text-xs font-semibold uppercase tracking-wider text-brand-red mb-2">
+                  <span className="inline-flex min-h-7 items-center justify-center rounded-full bg-red-10 px-3 font-mono text-xs font-semibold uppercase tracking-wider text-brand-red-hover mb-2">
                     Enquiry Form
                   </span>
                   <h3 className="text-brand-navy !text-xl sm:!text-2xl font-semibold tracking-normal leading-snug">
@@ -421,10 +659,30 @@ export default function Contactus({
 
                 <form
                   onSubmit={handleSubmit}
+                  onFocusCapture={handleFormFocusCapture}
                   noValidate
-                  className="flex-1 flex flex-col justify-between gap-5"
+                  aria-busy={isSubmitting}
+                  className="relative flex-1 flex flex-col justify-between gap-5"
                 >
-                  <div className="space-y-4.5">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -left-[9999px] w-px h-px opacity-0 pointer-events-none overflow-hidden"
+                  >
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.website}
+                      onChange={(e) =>
+                        setForm({ ...form, website: e.target.value })
+                      }
+                    />
+                  </div>
+                  <fieldset
+                    disabled={isSubmitting}
+                    className="space-y-4.5 min-w-0 transition-opacity duration-200 disabled:opacity-60"
+                  >
                     {/* 1 & 2: Name + Number */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
@@ -444,6 +702,7 @@ export default function Contactus({
                             name="fullName"
                             type="text"
                             required
+                            maxLength={100}
                             autoComplete="name"
                             value={form.fullName}
                             onChange={(e) => {
@@ -486,7 +745,9 @@ export default function Contactus({
                             id="lead-mobile"
                             name="mobile"
                             type="tel"
+                            inputMode="tel"
                             required
+                            maxLength={20}
                             autoComplete="tel"
                             value={form.mobile}
                             onChange={(e) => {
@@ -542,7 +803,7 @@ export default function Contactus({
                                 ? "error-selectedPlan"
                                 : undefined
                             }
-                            className={`w-full h-10 pl-3.5 pr-9 truncate appearance-none rounded-lg bg-white border text-sm font-normal text-brand-navy transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-3 cursor-pointer ${errors.selectedPlan
+                            className={`w-full h-11 pl-3.5 pr-9 truncate appearance-none rounded-xl bg-white border text-base sm:text-sm font-normal text-brand-navy transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-3 cursor-pointer ${errors.selectedPlan
                                 ? "border-brand-red focus:border-brand-red focus:ring-brand-red/15"
                                 : "border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-brand-red/12"
                               }`}
@@ -589,6 +850,7 @@ export default function Contactus({
                             id="lead-email"
                             name="email"
                             type="email"
+                            maxLength={254}
                             autoComplete="email"
                             value={form.email}
                             onChange={(e) => {
@@ -628,32 +890,77 @@ export default function Contactus({
                         id="lead-message"
                         name="message"
                         rows={4}
+                        maxLength={2000}
+                        enterKeyHint="send"
                         value={form.message}
                         onChange={(e) =>
                           setForm({ ...form, message: e.target.value })
                         }
                         placeholder="Write your message or installation address details..."
-                        className="w-full p-3.5 rounded-xl bg-white border border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-3 focus:ring-brand-red/12 focus:outline-none text-sm font-normal text-brand-navy placeholder:text-neutral-600/55 transition-[border-color,box-shadow] duration-150 resize-none"
+                        className="w-full p-3.5 rounded-xl bg-white border border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-3 focus:ring-brand-red/12 focus:outline-none text-base sm:text-sm font-normal text-brand-navy placeholder:text-neutral-600/55 transition-[border-color,box-shadow] duration-150 resize-none"
                       />
                     </div>
-                  </div>
+                  </fieldset>
 
                   {/* Send Message Submit CTA Button */}
-                  <div className="pt-2">
+                  <div className="pt-2 space-y-3">
+                    {TURNSTILE_SITE_KEY ? (
+                      <div className="space-y-1.5">
+                        <div
+                          ref={turnstileContainerRef}
+                          className="min-h-[65px] flex items-center"
+                        />
+                        {errors.captcha && (
+                          <p
+                            id="error-captcha"
+                            role="alert"
+                            className="text-xs font-medium text-brand-red"
+                          >
+                            {errors.captcha}
+                          </p>
+                        )}
+                      </div>
+                    ) : null}
                     <Button
                       type="submit"
                       size="lg"
                       disabled={isSubmitting}
-                      className="w-full h-12 min-h-[48px] text-base group/primary cursor-pointer font-medium rounded-full"
+                      aria-busy={isSubmitting}
+                      className="w-full h-12 min-h-[48px] text-base group/primary cursor-pointer font-medium rounded-full disabled:opacity-90 disabled:cursor-wait"
                     >
-                      <span>
-                        {isSubmitting ? "Sending message..." : "Send Message"}
-                      </span>
-                      <ChevronRight
-                        className="size-4 stroke-[2.5] transition-transform duration-200 ease-out group-hover/primary:translate-x-0.5"
-                        aria-hidden="true"
-                      />
+                      {isSubmitting ? (
+                        <LoadingState
+                          variant="Drive"
+                          tone="inverted"
+                          label={
+                            submitStage === "confirming"
+                              ? "Confirming with SASH team..."
+                              : "Sending your enquiry..."
+                          }
+                          labelClassName="text-base font-medium"
+                        />
+                      ) : (
+                        <>
+                          <span>Send Message</span>
+                          <ChevronRight
+                            className="size-4 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/primary:translate-x-0.5 motion-reduce:transition-none"
+                            aria-hidden="true"
+                          />
+                        </>
+                      )}
                     </Button>
+                    <p className="text-[11px] sm:text-xs text-neutral-600 leading-relaxed text-center">
+                      By submitting this form, you consent to SASH Broadband
+                      contacting you via phone, SMS, or WhatsApp regarding plans
+                      and availability in accordance with our{" "}
+                      <Link
+                        href="/privacy-policy"
+                        className="underline hover:text-brand-red transition-colors"
+                      >
+                        Privacy Policy
+                      </Link>
+                      .
+                    </p>
                   </div>
                 </form>
               </div>
@@ -664,18 +971,23 @@ export default function Contactus({
         {/* Full-Width 12-Column Google Map Row */}
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <AppleReveal className="lg:col-span-12">
-            <div className="rounded-[32px] overflow-hidden border border-black/[0.06] bg-neutral-100 h-[360px] sm:h-[420px] w-full shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
-              <iframe
-                title="Sash Broadband Pvt Ltd Google Map Location - Kondancheri, Perambakkam, Tiruvallur District 631402"
-                src={SASH_GOOGLE_MAPS_EMBED_URL}
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="w-full h-full"
-              />
+            <div
+              ref={mapContainerRef}
+              className="rounded-[32px] overflow-hidden border border-black/[0.06] bg-neutral-100 h-[360px] sm:h-[420px] w-full shadow-[0_4px_24px_rgba(0,0,0,0.04)]"
+            >
+              {shouldLoadMap ? (
+                <iframe
+                  title="SASH Broadband Private Limited Google Map Location - 184/12B, Jaya Nagar Main Road, Jaya Nagar, Thiruvallur-602001."
+                  src={SASH_GOOGLE_MAPS_EMBED_URL}
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="w-full h-full"
+                />
+              ) : null}
             </div>
           </AppleReveal>
         </div>

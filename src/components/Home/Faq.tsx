@@ -6,6 +6,7 @@ import {
   AppleStagger,
   AppleStaggerItem,
 } from "@/components/ui/apple-scroll";
+import JsonLd from "@/components/seo/JsonLd";
 
 export interface FaqItem {
   question: string;
@@ -84,10 +85,7 @@ export default function Faq({
       aria-labelledby="faq-heading"
       className="bg-white text-brand-navy section-padding"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
+      <JsonLd data={faqJsonLd} />
       <div className="container-sash">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 xl:gap-20 items-start">
           {/* Left Side: Eyebrow badge, Title, and Description */}

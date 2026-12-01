@@ -17,56 +17,56 @@ const CLIENT_MAP_ICONS: ClientMapIcon[] = [
   {
     id: "client-1",
     src: "/Marquee/1.jpg",
-    alt: "Client Partner 1",
+    alt: "ETS GRE",
     className: "top-[16%] right-[8%] sm:right-[14%]",
     shape: "pill",
   },
   {
     id: "client-2",
     src: "/Marquee/2.jpg",
-    alt: "Client Partner 2",
+    alt: "DAS",
     className: "top-[22%] left-[44%] sm:left-[46%]",
     shape: "circle",
   },
   {
     id: "client-3",
     src: "/Marquee/3.jpg",
-    alt: "Client Partner 3",
+    alt: "Johnson Lifts & Escalators",
     className: "top-[38%] left-[14%] sm:left-[18%]",
     shape: "large-circle",
   },
   {
     id: "client-4",
     src: "/Marquee/4.jpg",
-    alt: "Client Partner 4",
+    alt: "Hwaseung HSI Auto",
     className: "top-[46%] left-[42%]",
     shape: "pill",
   },
   {
     id: "client-5",
     src: "/Marquee/5.jpg",
-    alt: "Client Partner 5",
+    alt: "Sakthi Ferro Alloys",
     className: "top-[48%] right-[10%] sm:right-[16%]",
     shape: "circle",
   },
   {
     id: "client-6",
     src: "/Marquee/6.jpg",
-    alt: "Client Partner 6",
+    alt: "Sanoh",
     className: "top-[64%] left-[46%]",
     shape: "pill",
   },
   {
     id: "client-7",
     src: "/Marquee/7.jpg",
-    alt: "Client Partner 7",
+    alt: "Indutch Composites Technology",
     className: "top-[70%] left-[24%] sm:left-[28%]",
     shape: "circle",
   },
   {
     id: "client-8",
     src: "/Marquee/8.jpg",
-    alt: "Client Partner 8",
+    alt: "Top Run Energy Solution",
     className: "top-[82%] left-[42%] sm:left-[46%]",
     shape: "pill",
   },
@@ -88,7 +88,7 @@ export default function Aboutus() {
             {/* Left Column (6 of 12 grid): Typographic & Value Proposition Content */}
             <div className="lg:col-span-6 flex flex-col items-start text-left z-10 py-4 lg:py-8">
               {/* Eyebrow Badge: ABOUT US */}
-              <span className="eyebrow-label mb-5 sm:mb-6">
+              <span className="eyebrow-label text-brand-red-hover mb-5 sm:mb-6">
                 ABOUT US
               </span>
 
@@ -110,21 +110,22 @@ export default function Aboutus() {
               <div className="grid grid-cols-2 gap-8 sm:gap-12 mb-9 sm:mb-12 w-full max-w-md">
                 <div>
                   <p className="text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-navy tracking-tight">100+</p>
-                  <p className="text-xs sm:text-sm text-neutral-500 font-medium mt-1.5">Clients</p>
+                  <p className="text-xs sm:text-sm text-neutral-600 font-medium mt-1.5">Clients</p>
                 </div>
                 <div>
                   <p className="text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-navy tracking-tight">99%</p>
-                  <p className="text-xs sm:text-sm text-neutral-500 font-medium mt-1.5">Success rate</p>
+                  <p className="text-xs sm:text-sm text-neutral-600 font-medium mt-1.5">Success rate</p>
                 </div>
               </div>
 
               {/* CTA Button: Official SASH Brand Red Pill Button */}
               <Link
                 href="/#contact"
-                className="inline-flex h-11 min-h-[44px] sm:h-12 sm:min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-6 sm:px-8 text-sm sm:text-base font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-all duration-150 ease-out active:scale-[0.97] group"
+                prefetch={false}
+                className="group/cta inline-flex h-11 min-h-[44px] sm:h-12 sm:min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-6 sm:px-8 text-sm sm:text-base font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
               >
                 <span>Schedule a feasibility call</span>
-                <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-150 group-hover:translate-x-0.5" />
+                <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
               </Link>
             </div>
 
@@ -136,8 +137,10 @@ export default function Aboutus() {
                   src="/map/Tamil Nadu Halftone Silhouette.png"
                   alt="Tamil Nadu Halftone Optical Network Coverage Map"
                   fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
+                  sizes="(max-width: 640px) 340px, (max-width: 1024px) 480px, 580px"
+                  quality={100}
                   loading="lazy"
+                  decoding="async"
                   className="object-contain object-center pointer-events-none select-none opacity-90"
                 />
               </div>
@@ -149,37 +152,46 @@ export default function Aboutus() {
                   className={`absolute ${client.className} -translate-x-1/2 -translate-y-1/2 z-20`}
                 >
                   {client.shape === "pill" ? (
-                    <div className="rounded-full bg-white border border-neutral-200 px-3.5 py-1.5 sm:px-4 sm:py-2 flex items-center justify-center transition-transform duration-200 hover:scale-105 cursor-pointer">
+                    <div className="rounded-full bg-white border border-neutral-200 px-3.5 py-1.5 sm:px-4 sm:py-2 flex items-center justify-center transition-transform duration-200 hover:scale-105">
                       <div className="relative w-14 sm:w-16 h-6 sm:h-7 flex items-center justify-center">
                         <Image
                           src={client.src}
                           alt={client.alt}
                           fill
                           sizes="(max-width: 640px) 56px, 64px"
+                          quality={100}
+                          loading="lazy"
+                          decoding="async"
                           className="object-contain"
                         />
                       </div>
                     </div>
                   ) : client.shape === "large-circle" ? (
-                    <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-white border border-neutral-200 p-2 flex items-center justify-center transition-transform duration-200 hover:scale-105 cursor-pointer">
+                    <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-white border border-neutral-200 p-2 flex items-center justify-center transition-transform duration-200 hover:scale-105">
                       <div className="relative w-8 sm:w-9 h-8 sm:h-9 flex items-center justify-center">
                         <Image
                           src={client.src}
                           alt={client.alt}
                           fill
                           sizes="(max-width: 640px) 32px, 36px"
+                          quality={100}
+                          loading="lazy"
+                          decoding="async"
                           className="object-contain"
                         />
                       </div>
                     </div>
                   ) : (
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border border-neutral-200 p-1.5 flex items-center justify-center transition-transform duration-200 hover:scale-105 cursor-pointer">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border border-neutral-200 p-1.5 flex items-center justify-center transition-transform duration-200 hover:scale-105">
                       <div className="relative w-7 sm:w-8 h-7 sm:h-8 flex items-center justify-center">
                         <Image
                           src={client.src}
                           alt={client.alt}
                           fill
                           sizes="(max-width: 640px) 28px, 32px"
+                          quality={100}
+                          loading="lazy"
+                          decoding="async"
                           className="object-contain"
                         />
                       </div>

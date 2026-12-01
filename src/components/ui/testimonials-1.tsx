@@ -234,6 +234,7 @@ export default function Testimonials1({
                     alt=""
                     width={120}
                     height={60}
+                    quality={100}
                     className="object-contain max-h-11 w-auto opacity-75"
                   />
                 </div>
@@ -289,6 +290,7 @@ export default function Testimonials1({
                           src="/Footer/footer-9-sash-bg.svg"
                           alt=""
                           fill
+                          quality={100}
                           sizes="(max-width: 768px) 100vw, 30vw"
                           className="object-cover select-none"
                         />
@@ -321,6 +323,7 @@ export default function Testimonials1({
                           alt={current.company}
                           width={150}
                           height={75}
+                          quality={100}
                           className="max-h-20 max-w-full object-contain select-none pointer-events-none"
                         />
                       </div>
