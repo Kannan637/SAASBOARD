@@ -1,5 +1,7 @@
+const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.sashbroadband.com"
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+  (vercelProdUrl ? `https://${vercelProdUrl}` : "https://www.sashbroadband.com")
 ).replace(/\/+$/, "");
 
 export interface OfficeLocation {
