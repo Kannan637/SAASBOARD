@@ -472,7 +472,7 @@ export default function Contactus({
     >
       <div className="container-sash">
         {/* Centered Section Header */}
-        <AppleReveal className="max-w-2xl mx-auto text-center flex flex-col items-center mb-12 sm:mb-16 lg:mb-20">
+        <AppleReveal className="max-w-2xl mx-auto text-center flex flex-col items-center mb-8 sm:mb-16 lg:mb-20">
           <p className="eyebrow-label mb-3.5">Contact &amp; Location</p>
           <h2
             id="contact-heading"
@@ -487,8 +487,8 @@ export default function Contactus({
           </p>
         </AppleReveal>
 
-        {/* Unified Outer Container with Footer Background; Right Side Form Container in White */}
-        <div className="relative overflow-hidden rounded-[32px] bg-brand-navy p-4 sm:p-8 lg:p-12 xl:p-14 mb-14 lg:mb-16 shadow-[0_16px_40px_rgba(1,13,59,0.18)]">
+        {/* Unified Outer Container with Footer Background; Mobile: Form First, Company Info Bottom; Desktop: Info Left, Form Right */}
+        <div className="relative overflow-hidden rounded-[26px] sm:rounded-[32px] bg-brand-navy p-3 sm:p-8 lg:p-12 xl:p-14 mb-10 sm:mb-14 lg:mb-16 shadow-[0_16px_40px_rgba(1,13,59,0.18)]">
           {/* Footer-Matching Gradient & Arch Background */}
           <div
             aria-hidden="true"
@@ -508,12 +508,12 @@ export default function Contactus({
             <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/75 via-black/25 to-transparent" />
           </div>
 
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-14 items-stretch">
-            {/* Left Column (6 of 12 cols): SASH Office Location & Contact Details on Footer Background */}
-            <div className="lg:col-span-6 flex">
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 xl:gap-14 items-stretch">
+            {/* Company Information Column (Bottom on mobile, Left on desktop) */}
+            <div className="lg:col-span-6 flex order-2 lg:order-1">
               <div className="w-full p-2 sm:p-4 lg:p-6 flex flex-col justify-between divide-y divide-white/15 text-white">
                 {/* Office Locations (Centralized from src/lib/site.ts) */}
-                <div className="flex items-start gap-4 pb-7">
+                <div className="flex items-start gap-3.5 sm:gap-4 pb-5 sm:pb-7">
                   <div className="w-10 h-10 rounded-lg bg-brand-red text-white flex items-center justify-center shrink-0 mt-0.5">
                     <MapPin className="w-4 h-4" aria-hidden="true" />
                   </div>
@@ -544,7 +544,7 @@ export default function Contactus({
                 </div>
 
                 {/* Phone (Tap to call) */}
-                <div className="flex items-start gap-4 py-7">
+                <div className="flex items-start gap-3.5 sm:gap-4 py-5 sm:py-7">
                   <div className="w-10 h-10 rounded-lg bg-brand-red text-white flex items-center justify-center shrink-0 mt-0.5">
                     <Phone className="w-4 h-4" aria-hidden="true" />
                   </div>
@@ -565,7 +565,7 @@ export default function Contactus({
                 </div>
 
                 {/* Email */}
-                <div className="flex items-start gap-4 py-7">
+                <div className="flex items-start gap-3.5 sm:gap-4 py-5 sm:py-7">
                   <div className="w-10 h-10 rounded-lg bg-brand-red text-white flex items-center justify-center shrink-0 mt-0.5">
                     <Mail className="w-4 h-4" aria-hidden="true" />
                   </div>
@@ -585,7 +585,7 @@ export default function Contactus({
                 </div>
 
                 {/* Office Hours & 24/7 Support */}
-                <div className="flex items-start gap-4 pt-7">
+                <div className="flex items-start gap-3.5 sm:gap-4 pt-5 sm:pt-7">
                   <div className="w-10 h-10 rounded-lg bg-brand-red text-white flex items-center justify-center shrink-0 mt-0.5">
                     <Clock className="w-4 h-4" aria-hidden="true" />
                   </div>
@@ -601,11 +601,11 @@ export default function Contactus({
               </div>
             </div>
 
-            {/* Right Column (6 of 12 cols): White Form Container */}
-            <div className="lg:col-span-6 flex">
-              <div className="relative overflow-hidden w-full rounded-[28px] bg-white border border-black/[0.06] p-4 min-[360px]:p-6 sm:p-8 lg:p-10 xl:p-11 flex flex-col shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
+            {/* White Form Container (First on mobile, Right on desktop) */}
+            <div className="lg:col-span-6 flex order-1 lg:order-2">
+              <div className="relative overflow-hidden w-full rounded-[24px] sm:rounded-[28px] bg-white border border-black/[0.06] p-5 sm:p-8 lg:p-10 xl:p-11 flex flex-col shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
                 {/* Form Header */}
-                <div className="pb-5 mb-6 border-b border-brand-navy/10">
+                <div className="pb-4 mb-5 sm:pb-5 sm:mb-6 border-b border-brand-navy/10">
                   <span className="inline-flex min-h-7 items-center justify-center rounded-full bg-red-10 px-3 font-mono text-xs font-semibold uppercase tracking-wider text-brand-red-hover mb-2">
                     Enquiry Form
                   </span>
@@ -681,10 +681,10 @@ export default function Contactus({
                   </div>
                   <fieldset
                     disabled={isSubmitting}
-                    className="space-y-4.5 min-w-0 transition-opacity duration-200 disabled:opacity-60"
+                    className="space-y-3.5 sm:space-y-4.5 min-w-0 transition-opacity duration-200 disabled:opacity-60"
                   >
                     {/* 1 & 2: Name + Number */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                       <div>
                         <label
                           htmlFor="lead-fullName"
@@ -776,7 +776,7 @@ export default function Contactus({
                     </div>
 
                     {/* 3 & 4: Dropdown Plan Options + Email */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                       <div>
                         <label
                           htmlFor="lead-selectedPlan"
@@ -889,7 +889,7 @@ export default function Contactus({
                       <textarea
                         id="lead-message"
                         name="message"
-                        rows={4}
+                        rows={3}
                         maxLength={2000}
                         enterKeyHint="send"
                         value={form.message}
@@ -897,7 +897,7 @@ export default function Contactus({
                           setForm({ ...form, message: e.target.value })
                         }
                         placeholder="Write your message or installation address details..."
-                        className="w-full p-3.5 rounded-xl bg-white border border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-3 focus:ring-brand-red/12 focus:outline-none text-base sm:text-sm font-normal text-brand-navy placeholder:text-neutral-600/55 transition-[border-color,box-shadow] duration-150 resize-none"
+                        className="w-full min-h-[96px] sm:min-h-[112px] p-3.5 rounded-xl bg-white border border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-3 focus:ring-brand-red/12 focus:outline-none text-base sm:text-sm font-normal text-brand-navy placeholder:text-neutral-600/55 transition-[border-color,box-shadow] duration-150 resize-none"
                       />
                     </div>
                   </fieldset>
