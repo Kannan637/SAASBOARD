@@ -9,6 +9,7 @@ import {
   AppleStagger,
   AppleStaggerItem,
 } from "@/components/ui/apple-scroll";
+import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
 
 export interface BroadbandPlan {
   id: string;
@@ -105,9 +106,11 @@ export default function Pricing() {
           <p className="eyebrow-label text-brand-red-hover mb-3.5">
             Transparent Fibre Tariffs
           </p>
-          <h2 id="pricing-heading" className="text-brand-navy font-semibold text-3xl sm:text-4xl lg:text-[44px] tracking-normal leading-[1.15] mb-3.5">
-            Choose your broadband plan
-          </h2>
+          <ScrollTriggerTitle
+            id="pricing-heading"
+            text="Choose your broadband plan"
+            className="text-brand-navy text-3xl sm:text-4xl lg:text-[44px] mb-3.5"
+          />
           <p className="text-neutral-600 text-sm sm:text-base font-normal leading-relaxed">
             Simple monthly pricing with zero data caps, free setup, and guaranteed
             price protection across Thiruvallur and Tamil Nadu.

@@ -29,6 +29,7 @@ interface ServiceHeroSlide {
   pattern: CardPatternType;
   backgroundImageSrc?: string;
   backgroundImageClassName?: string;
+  hideForegroundImage?: boolean;
   ratingScore: string;
   ratingLabel: string;
   imageSrc: string;
@@ -78,7 +79,7 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
     bottomTintRgb: "6, 24, 59",
     pattern: "blue-arcs",
     backgroundImageSrc: "/Hero/leased-line-bg.jpg",
-    backgroundImageClassName: "blur-[3px] scale-105",
+    backgroundImageClassName: "object-center",
     ratingScore: "4.9",
     ratingLabel: "enterprise rating",
     imageSrc: "/Hero/1to1.png",
@@ -100,8 +101,11 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
     secondaryCtaHref: "/contact",
     cardGradient:
       "linear-gradient(180deg, #D5F6EC 0%, #B2EAD8 15%, #7BCBBA 32%, #4DA59A 50%, #2E7976 68%, #144C51 84%, #06242B 100%)",
-    bottomTintRgb: "6, 36, 43",
+    bottomTintRgb: "38, 28, 22",
     pattern: "glass",
+    backgroundImageSrc: "/Hero/Right-framed cinematic webcam lifestyle photo (1).png",
+    backgroundImageClassName: "object-[72%_25%]",
+    hideForegroundImage: true,
     ratingScore: "4.8",
     ratingLabel: "business rating",
     imageSrc: "/Hero/Business.png",
@@ -301,7 +305,7 @@ export default function Hero() {
           backgroundImage: currentSlide.cardGradient,
           backgroundColor: "#081141",
         }}
-        className="relative w-full min-h-[460px] sm:min-h-[500px] md:min-h-[520px] lg:min-h-0 lg:h-[620px] xl:h-[648px] flex flex-col overflow-hidden select-none font-sans antialiased"
+        className="relative w-full min-h-[600px] sm:min-h-[620px] md:min-h-[640px] lg:min-h-0 lg:h-[620px] xl:h-[648px] flex flex-col overflow-hidden select-none font-sans antialiased"
       >
         {/* 5 Distinct Full-Bleed Canvas Background Pattern Layers with Smooth 700ms GPU Cross-Fade */}
         {HERO_SERVICE_SLIDES.map((slide, idx) => {
@@ -312,9 +316,8 @@ export default function Hero() {
               key={`canvas-bg-${slide.id}`}
               aria-hidden="true"
               data-pattern={slide.pattern}
-              className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ease-in-out pointer-events-none contain-paint transform-gpu will-change-[opacity] z-0 ${
-                isCurrent ? "opacity-100" : "opacity-0"
-              }`}
+              className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ease-in-out pointer-events-none contain-paint transform-gpu will-change-[opacity] z-0 ${isCurrent ? "opacity-100" : "opacity-0"
+                }`}
             >
               {slide.backgroundImageSrc ? (
                 <>
@@ -323,14 +326,16 @@ export default function Hero() {
                     alt=""
                     fill
                     quality={100}
+                    priority={idx === 0}
+                    fetchPriority={idx === 0 ? "high" : "auto"}
                     sizes="100vw"
                     decoding={idx === 0 ? "sync" : "async"}
-                    className={`object-cover object-center select-none ${slide.backgroundImageClassName ?? ""}`}
+                    className={`object-cover select-none ${slide.backgroundImageClassName ?? "object-center"}`}
                   />
-                  {/* Clean Content Contrast Scrim for Text & Foreground Image Readability */}
+                  {/* Subtle Left-Edge Scrim for Text Legibility without Dimming the Image */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-black/30 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/60 lg:via-black/35 lg:to-black/15 pointer-events-none"
+                    className="absolute inset-0 bg-black/15 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/35 lg:via-transparent lg:to-transparent pointer-events-none"
                   />
                 </>
               ) : (
@@ -359,13 +364,12 @@ export default function Hero() {
             <div className="lg:col-span-7 relative z-30 flex flex-col justify-between items-center lg:items-start text-center lg:text-left py-10 px-2 sm:py-12 sm:px-0 md:py-14 lg:py-10 xl:py-12 flex-1 lg:flex-none min-h-0">
               <div
                 key={currentSlide.id}
-                className={`my-auto max-w-2xl w-full flex flex-col items-center lg:items-start text-center lg:text-left ${
-                  hasTransitioned
+                className={`my-auto max-w-2xl w-full flex flex-col items-center lg:items-start text-center lg:text-left ${hasTransitioned
                     ? direction >= 0
                       ? "animate-hero-slide-in-next"
                       : "animate-hero-slide-in-prev"
                     : ""
-                }`}
+                  }`}
               >
                 {/* Eyebrow Badge: Solid Red Pill with White Text matching reference */}
                 <div className="inline-flex min-h-6 items-center justify-center gap-1.5 rounded-full bg-brand-red px-3.5 py-1 text-xs leading-none font-medium text-white tracking-wide">
@@ -375,7 +379,7 @@ export default function Hero() {
                 {/* Headline: Clean, Crisp White Typography (wrapped & centered on mobile, single line on xl desktop) */}
                 <h1
                   id="hero-heading"
-                  className="mt-3 sm:mt-4 text-2xl sm:text-3xl lg:text-[40px] xl:text-[44px] lg:leading-[50px] font-medium tracking-[-0.02em] text-white text-center lg:text-left text-balance xl:whitespace-nowrap"
+                  className="mt-3 sm:mt-4 text-2xl sm:text-3xl lg:text-[40px] xl:text-[44px] leading-[1.02em] font-normal tracking-[-0.035em] text-white text-center lg:text-left text-balance xl:whitespace-nowrap"
                 >
                   <span>{currentSlide.headlinePrefix} </span>
                   <span>{currentSlide.headlineHighlight}</span>
@@ -487,11 +491,10 @@ export default function Hero() {
                     >
                       <span
                         aria-hidden="true"
-                        className={`transition-[width,background-color] duration-200 ease-[var(--ease-out)] rounded-full ${
-                          idx === activeIndex
+                        className={`transition-[width,background-color] duration-200 ease-[var(--ease-out)] rounded-full ${idx === activeIndex
                             ? "w-6 sm:w-7 h-1.5 bg-white"
                             : "w-1.5 h-1.5 bg-white/45 group-hover/dot:bg-white/75"
-                        }`}
+                          }`}
                       />
                     </button>
                   ))}
@@ -520,17 +523,17 @@ export default function Hero() {
             <div className="lg:col-span-5 relative z-10 w-full h-[312px] sm:h-[384px] lg:h-full min-h-0 hidden lg:flex items-end justify-center lg:justify-end px-4 pt-2 pb-0 sm:px-6 sm:pt-4 sm:pb-0 lg:p-0 shrink-0">
               <div className="relative w-full max-w-[384px] sm:max-w-[504px] lg:max-w-[624px] xl:max-w-[672px] h-full pointer-events-none select-none">
                 {HERO_SERVICE_SLIDES.map((slide, idx) => {
+                  if (slide.hideForegroundImage) return null;
                   const isCurrent = idx === activeIndex;
                   if (!isCurrent && !mountedSlides.includes(idx)) return null;
                   return (
                     <div
                       key={`hero-img-${slide.id}`}
                       aria-hidden={!isCurrent}
-                      className={`absolute inset-0 flex items-end justify-center lg:justify-end transition-[opacity,transform] duration-300 ease-[var(--ease-out)] will-change-[opacity,transform] motion-reduce:transition-none ${
-                        isCurrent
+                      className={`absolute inset-0 flex items-end justify-center lg:justify-end transition-[opacity,transform] duration-300 ease-[var(--ease-out)] will-change-[opacity,transform] motion-reduce:transition-none ${isCurrent
                           ? "opacity-100 translate-x-0 scale-100 z-10"
                           : "opacity-0 translate-x-3 scale-[0.985] pointer-events-none z-0"
-                      }`}
+                        }`}
                     >
                       <Image
                         src={slide.imageSrc}
@@ -552,14 +555,16 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Zero-cost GPU CSS Bottom Blend Scrim (replaces 4-layer backdrop-filter ProgressiveBlur) */}
-        <div
-          aria-hidden="true"
-          style={{
-            backgroundImage: `linear-gradient(to top, rgba(${currentSlide.bottomTintRgb}, 0.68) 0%, rgba(${currentSlide.bottomTintRgb}, 0.22) 55%, rgba(${currentSlide.bottomTintRgb}, 0) 100%)`,
-          }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-15"
-        />
+        {/* Zero-cost GPU CSS Bottom Blend Scrim (canvas pattern slides only; keeps photo backgrounds crisp edge-to-edge) */}
+        {!currentSlide.backgroundImageSrc && (
+          <div
+            aria-hidden="true"
+            style={{
+              backgroundImage: `linear-gradient(to top, rgba(${currentSlide.bottomTintRgb}, 0.68) 0%, rgba(${currentSlide.bottomTintRgb}, 0.22) 55%, rgba(${currentSlide.bottomTintRgb}, 0) 100%)`,
+            }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-15"
+          />
+        )}
       </section>
 
       {/* 2. Trusted Company Logos Grid */}

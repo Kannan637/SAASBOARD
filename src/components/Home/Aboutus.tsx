@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
 
 interface ClientMapIcon {
   id: string;
@@ -93,12 +94,12 @@ export default function Aboutus() {
               </span>
 
               {/* Headline */}
-              <h2
+              <ScrollTriggerTitle
                 id="about-heading"
-                className="text-brand-navy font-bold text-3xl sm:text-4xl lg:text-[46px] xl:text-[50px] tracking-tight leading-[1.12] mb-5 sm:mb-6 text-left"
-              >
-                Connecting <span className="text-brand-red">Tamil Nadu</span> to high-speed fiber
-              </h2>
+                text="Connecting Tamil Nadu to high-speed fiber"
+                highlight="Tamil Nadu"
+                className="text-brand-navy text-3xl sm:text-4xl lg:text-[46px] xl:text-[50px] mb-5 sm:mb-6 text-left"
+              />
 
               {/* Description */}
               <p className="text-neutral-600 text-sm sm:text-base lg:text-lg leading-relaxed mb-8 sm:mb-10 text-left max-w-xl">

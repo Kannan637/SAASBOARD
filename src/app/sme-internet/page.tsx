@@ -113,6 +113,9 @@ export default function SmeInternetPage() {
         ctaHref="/contact"
         secondaryCtaText="Request Callback"
         secondaryCtaHref="/contact"
+        backgroundImageSrc="/Hero/Right-framed cinematic webcam lifestyle photo (1).png"
+        backgroundImageClassName="object-[72%_25%]"
+        hideForegroundImage
         imageSrc="/Hero/Business.png"
         imageAlt="High-speed SME business optical fibre internet setup"
         pattern="glass"

@@ -152,7 +152,7 @@ export default function AboutPage() {
       <section
         data-apple-manual="true"
         aria-labelledby="about-heading"
-        className="relative w-full min-h-[440px] sm:min-h-[480px] md:min-h-[500px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none border-b border-black/[0.06] bg-brand-navy"
+        className="relative w-full min-h-[600px] sm:min-h-[620px] md:min-h-[640px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none border-b border-black/[0.06] bg-brand-navy"
       >
         {/* Full-Bleed Background Image + Readability Scrim */}
         <div
@@ -160,7 +160,7 @@ export default function AboutPage() {
           className="pointer-events-none absolute inset-0 z-0"
         >
           <Image
-            src="/About Us/about-hero-bg.jpg"
+            src="/About Us/Desert Netflix Family Movie Night.png"
             alt=""
             fill
             priority
@@ -170,7 +170,7 @@ export default function AboutPage() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/65"
+            className="pointer-events-none absolute inset-0 bg-black/25"
           />
         </div>
 
@@ -210,7 +210,7 @@ export default function AboutPage() {
             {/* Headline: Clean, Crisp White Typography */}
             <h1
               id="about-heading"
-              className="text-white font-bold text-2xl sm:text-3xl lg:text-4xl xl:text-[46px] lg:leading-[54px] tracking-tight mb-4 max-w-3xl text-balance"
+              className="text-white font-normal text-2xl sm:text-3xl lg:text-4xl xl:text-[46px] leading-[1.02em] tracking-[-0.035em] mb-4 max-w-3xl text-balance"
             >
               Building Tamil Nadu&apos;s optical network from the{" "}
               <span className="text-brand-red">ground up.</span>

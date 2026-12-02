@@ -9,6 +9,7 @@ import {
   useTransform,
   useReducedMotion,
 } from "framer-motion";
+import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
 
 export interface ShowcaseSlide {
   id: string;
@@ -270,13 +271,12 @@ export default function Business({
         <p className="eyebrow-label text-brand-red mb-3.5">
           For Enterprises &amp; SMEs
         </p>
-        <h2
+        <ScrollTriggerTitle
           id="business-heading"
-          className="text-brand-navy font-semibold text-3xl sm:text-4xl lg:text-[44px] tracking-normal leading-[1.15] mb-3.5"
-        >
-          Enterprise-grade connectivity for{" "}
-          <span className="text-brand-red">Tamil Nadu businesses.</span>
-        </h2>
+          text="Enterprise-grade connectivity for Tamil Nadu businesses."
+          highlight="Tamil Nadu businesses."
+          className="text-brand-navy text-3xl sm:text-4xl lg:text-[44px] mb-3.5"
+        />
         <p className="text-neutral-600 text-sm sm:text-base max-w-2xl font-normal leading-relaxed">
           Keep your billing, cloud ERP, and operations online with custom fibre
           solutions engineered for Tamil Nadu businesses.

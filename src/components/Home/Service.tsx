@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
 import {
   Briefcase,
   ChevronRight,
@@ -306,12 +307,11 @@ export default function Service() {
               <p className="eyebrow-label text-brand-red-hover mb-3">
                 Complete Network Portfolio
               </p>
-              <h2
+              <ScrollTriggerTitle
                 id="services-heading"
-                className="text-brand-navy font-semibold text-3xl sm:text-4xl lg:text-[44px] tracking-normal leading-[1.15] mb-3"
-              >
-                Connectivity for every need
-              </h2>
+                text="Connectivity for every need"
+                className="text-brand-navy text-3xl sm:text-4xl lg:text-[44px] mb-3"
+              />
               <p className="text-neutral-600 text-sm sm:text-base font-normal leading-relaxed">
                 From unlimited home fibre broadband to enterprise leased lines and
                 premises CCTV surveillance across Tamil Nadu.
@@ -357,11 +357,10 @@ export default function Service() {
                   >
                     <span
                       aria-hidden="true"
-                      className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ease-[var(--ease-out)] ${
-                        activeServiceSlide === idx
+                      className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ease-[var(--ease-out)] ${activeServiceSlide === idx
                           ? "w-6 bg-brand-red"
                           : "w-1.5 bg-neutral-300 hover:bg-neutral-400"
-                      }`}
+                        }`}
                     />
                   </button>
                 ))}
@@ -408,9 +407,11 @@ export default function Service() {
             <p className="eyebrow-label text-white/80 mb-3.5">
               Built Around Your Lifestyle
             </p>
-            <h2 id="use-cases-heading" className="text-white font-semibold text-3xl sm:text-4xl lg:text-[44px] tracking-normal leading-[1.15] mb-3.5">
-              Get more from your connection
-            </h2>
+            <ScrollTriggerTitle
+              id="use-cases-heading"
+              text="Get more from your connection"
+              className="text-white text-3xl sm:text-4xl lg:text-[44px] mb-3.5"
+            />
             <p className="text-white/85 text-sm sm:text-base font-normal leading-relaxed">
               Whether your household streams in 4K or your office runs cloud POS
               systems, our fibre network adapts to every demand.
@@ -461,8 +462,8 @@ export default function Service() {
                       <span
                         aria-hidden="true"
                         className={`h-2 rounded-full transition-all duration-200 ${activeSlide === idx
-                            ? "w-6 bg-brand-red"
-                            : "w-2 bg-white/35 hover:bg-white/60"
+                          ? "w-6 bg-brand-red"
+                          : "w-2 bg-white/35 hover:bg-white/60"
                           }`}
                       />
                     </button>
@@ -511,9 +512,10 @@ export default function Service() {
 
               <div className="relative z-20 max-w-xl flex flex-col items-start gap-6">
                 <div>
-                  <h2 className="text-white mb-3 font-semibold text-2xl sm:text-3xl lg:text-4xl tracking-normal">
-                    Ready to upgrade your connection?
-                  </h2>
+                  <ScrollTriggerTitle
+                    text="Ready to upgrade your connection?"
+                    className="text-white mb-3 text-2xl sm:text-3xl lg:text-4xl"
+                  />
                   <p className="text-white/95 text-base md:text-lg font-normal leading-relaxed">
                     Check fibre availability in your street in Thiruvallur or anywhere
                     in Tamil Nadu and get free installation on your new plan.

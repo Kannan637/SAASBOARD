@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { Calendar, ChevronLeft, ChevronRight, Star, User } from "lucide-react";
 import { BLOG_POSTS, type BlogPost } from "@/data/blog-posts";
-import { ProgressiveBlur } from "@/components/ui/progressive-blur";
 import { AvatarCircles } from "@/components/ui/avatar-circles";
 import SingleClientMarquee from "@/components/Service/SingleClientMarquee";
 
@@ -120,12 +119,12 @@ export default function BlogListingClient({
       <section
         data-apple-manual="true"
         aria-labelledby="blog-hero-heading"
-        className="relative w-full min-h-[440px] sm:min-h-[480px] md:min-h-[500px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none font-sans antialiased bg-brand-navy"
+        className="relative w-full min-h-[600px] sm:min-h-[620px] md:min-h-[640px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none font-sans antialiased bg-brand-navy"
       >
-        {/* Full-Bleed Background Image + Readability Scrim */}
+        {/* Full-Bleed Background Image + Light Readability Scrim */}
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none z-0">
           <Image
-            src="/Blog/blog-hero-bg.jpg"
+            src="/Blog/Rainbow Light Trails Over a Quiet Reader.png"
             alt=""
             fill
             priority
@@ -135,7 +134,7 @@ export default function BlogListingClient({
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/60 pointer-events-none"
+            className="absolute inset-0 bg-black/25 pointer-events-none"
           />
         </div>
 
@@ -150,7 +149,7 @@ export default function BlogListingClient({
             {/* Headline: Clean, Crisp White Typography */}
             <h1
               id="blog-hero-heading"
-              className="mt-3 sm:mt-4 text-3xl sm:text-4xl lg:text-[44px] xl:text-[48px] lg:leading-[54px] font-medium tracking-[-0.02em] text-white text-center text-balance"
+              className="mt-3 sm:mt-4 text-3xl sm:text-4xl lg:text-[44px] xl:text-[48px] leading-[1.02em] font-normal tracking-[-0.035em] text-white text-center text-balance"
             >
               <span>Insights built for </span>
               <span>faster networks.</span>
@@ -193,14 +192,6 @@ export default function BlogListingClient({
             </div>
           </div>
         </div>
-
-        {/* Magic UI ProgressiveBlur at Hero Bottom (above hero background z-0, below hero text & UI z-30) */}
-        <ProgressiveBlur
-          position="bottom"
-          height="110px"
-          blurLevels={[1, 3, 6, 12]}
-          className="z-15"
-        />
       </section>
 
       {/* Trusted Company Logos Grid below Blog Hero */}

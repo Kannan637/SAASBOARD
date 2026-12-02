@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
 import {
   AnimatePresence,
   motion,
@@ -1400,13 +1401,12 @@ export function BroadbandFeatures() {
             Broadband Infrastructure
           </p>
 
-          <h2
+          <ScrollTriggerTitle
             id="why-sash-heading"
-            className="text-brand-navy font-semibold text-3xl sm:text-4xl lg:text-[44px] tracking-normal leading-[1.15] mb-3.5"
-          >
-            Internet built for{" "}
-            <span className="text-brand-red">everything you do.</span>
-          </h2>
+            text="Internet built for everything you do."
+            highlight="everything you do."
+            className="text-brand-navy text-3xl sm:text-4xl lg:text-[44px] mb-3.5"
+          />
 
           <p className="text-neutral-600 text-sm sm:text-base max-w-2xl font-normal leading-relaxed">
             Experience reliable fibre connectivity, transparent pricing, and

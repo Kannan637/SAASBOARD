@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
 import {
   CheckCircle2,
   ChevronDown,
@@ -474,13 +475,12 @@ export default function Contactus({
         {/* Centered Section Header */}
         <AppleReveal className="max-w-2xl mx-auto text-center flex flex-col items-center mb-8 sm:mb-16 lg:mb-20">
           <p className="eyebrow-label mb-3.5">Contact &amp; Location</p>
-          <h2
+          <ScrollTriggerTitle
             id="contact-heading"
-            className="text-brand-navy font-semibold text-3xl sm:text-4xl lg:text-[44px] tracking-normal leading-[1.15] text-balance mb-3.5"
-          >
-            Get connected with{" "}
-            <span className="text-brand-red">SASH Broadband</span>
-          </h2>
+            text="Get connected with SASH Broadband"
+            highlight="SASH Broadband"
+            className="text-brand-navy text-3xl sm:text-4xl lg:text-[44px] text-balance mb-3.5"
+          />
           <p className="text-neutral-600 text-sm sm:text-base font-normal leading-relaxed">
             Select your preferred plan or service below and send us a message.
             Our team in Tiruvallur District will reach out promptly.

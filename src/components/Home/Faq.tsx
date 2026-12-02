@@ -7,6 +7,7 @@ import {
   AppleStaggerItem,
 } from "@/components/ui/apple-scroll";
 import JsonLd from "@/components/seo/JsonLd";
+import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
 
 export interface FaqItem {
   question: string;
@@ -94,12 +95,11 @@ export default function Faq({
               <span className="eyebrow-label text-brand-red mb-3.5 inline-block">
                 {eyebrow}
               </span>
-              <h2
+              <ScrollTriggerTitle
                 id="faq-heading"
-                className="text-brand-navy font-semibold text-3xl sm:text-4xl lg:text-[42px] tracking-normal leading-[1.15] mb-4"
-              >
-                {heading}
-              </h2>
+                text={heading}
+                className="text-brand-navy text-3xl sm:text-4xl lg:text-[42px] mb-4"
+              />
               <p className="text-neutral-600 text-base sm:text-lg font-normal leading-relaxed max-w-md">
                 {description}
               </p>

@@ -134,9 +134,9 @@
   --color-ink-3: var(--ink-3);
   --shadow-overlay: var(--shadow-overlay);
 
-  --font-sans: var(--font-dm-sans), "DM Sans", -apple-system, system-ui, Roboto, "Helvetica Neue", sans-serif;
-  --font-heading: var(--font-dm-sans), "DM Sans", -apple-system, system-ui, Roboto, "Helvetica Neue", sans-serif;
-  --font-mono: var(--font-dm-mono), "DM Mono", Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-geist-sans), "Geist", -apple-system, system-ui, Roboto, "Helvetica Neue", sans-serif;
+  --font-heading: var(--font-geist-sans), "Geist", -apple-system, system-ui, Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", Menlo, Monaco, Consolas, monospace;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 500;
@@ -344,20 +344,20 @@
   }
 
   h1 {
-    /* Display MD / LG: 56px-64px desktop, 40px-48px mobile, 500 medium, line-height 64px-70px */
+    /* Display Heading: Regular (400), tight -0.035em tracking, 1.02em line-height */
     font-size: clamp(2.5rem, 4.4vw, 4rem);
-    font-weight: 500;
-    line-height: 1.12;
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    line-height: 1.02em;
+    letter-spacing: -0.035em;
     font-optical-sizing: auto;
   }
 
   h2 {
-    /* Display SM / Heading 2XL: 40px-48px desktop, 28px-36px mobile, 500 medium, line-height 46px-56px */
+    /* Display SM / Section Heading: Regular (400), tight -0.035em tracking, 1.02em line-height */
     font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-    font-weight: 500;
-    line-height: 1.15;
-    letter-spacing: -0.018em;
+    font-weight: 400;
+    line-height: 1.02em;
+    letter-spacing: -0.035em;
     font-optical-sizing: auto;
   }
 
@@ -416,39 +416,39 @@
 }
 
 /* --------------------------------------------------------------------------
-   Typography Hierarchy Scale Rules (DM Sans & DM Mono)
+   Typography Hierarchy Scale Rules (Geist & Geist Mono)
    Strictly regular (400) and medium (500) only; optical size-specific tracking
    -------------------------------------------------------------------------- */
 .text-display-xl {
   font-family: var(--font-heading);
   font-size: 72px;
-  font-weight: 500;
-  line-height: 78px;
-  letter-spacing: -0.022em;
+  font-weight: 400;
+  line-height: 1.02em;
+  letter-spacing: -0.035em;
 }
 
 .text-display-lg {
   font-family: var(--font-heading);
   font-size: 64px;
-  font-weight: 500;
-  line-height: 70px;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  line-height: 1.02em;
+  letter-spacing: -0.035em;
 }
 
 .text-display-md {
   font-family: var(--font-heading);
   font-size: 56px;
-  font-weight: 500;
-  line-height: 64px;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  line-height: 1.02em;
+  letter-spacing: -0.035em;
 }
 
 .text-display-sm {
   font-family: var(--font-heading);
   font-size: 48px;
-  font-weight: 500;
-  line-height: 56px;
-  letter-spacing: -0.018em;
+  font-weight: 400;
+  line-height: 1.02em;
+  letter-spacing: -0.035em;
 }
 
 .text-heading-2xl {
