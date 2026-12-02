@@ -112,8 +112,11 @@ export default function LeasedLinePage() {
         secondaryCtaText="Check Feasibility"
         secondaryCtaHref="/contact"
         pattern="blue-arcs"
+        backgroundImageSrc="/Hero/leased-line-bg.jpg"
+        backgroundImageClassName="blur-[3px] scale-105"
         imageSrc="/Hero/1to1.png"
         imageAlt="1:1 Enterprise Dedicated Optical Leased Line infrastructure"
+        showBlueAura
       />
 
       {/* Single-Row Client Logo Marquee */}

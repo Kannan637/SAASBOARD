@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import gsap from "gsap";
 import { motion, useInView, useReducedMotion, type Variants } from "framer-motion";
 import {
   ArrowRight,
@@ -41,12 +40,9 @@ import CardCanvasPattern, {
   CardPatternType,
 } from "@/components/ui/card-canvas-pattern";
 import {
-  Avatar,
-  AvatarImage,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarBadge,
-} from "@/components/ui/avatar";
+  LeasedLinePersonAura,
+  LEASED_LINE_PERSON_GLOW_CLASS,
+} from "@/components/ui/leased-line-aura";
 import { AvatarCircles } from "@/components/ui/avatar-circles";
 
 const SERVICE_HERO_AVATAR_URLS = [
@@ -54,23 +50,6 @@ const SERVICE_HERO_AVATAR_URLS = [
   { imageUrl: "/avatars/avatar-2.png", profileUrl: "/contact" },
   { imageUrl: "/avatars/avatar-3.png", profileUrl: "/contact" },
 ];
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  CardAction,
-  CardFooter,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import {
-  AppleReveal,
-  AppleStagger,
-  AppleStaggerItem,
-} from "@/components/ui/apple-scroll";
 import {
   getDeliverableCardPastelEnv,
   renderDeliverableCardScene,
@@ -107,12 +86,14 @@ export interface ServiceHeroProps {
   pattern?: CardPatternType;
   cardGradient?: string;
   backgroundImageSrc?: string;
+  backgroundImageClassName?: string;
   imageSrc?: string;
   imageAlt?: string;
   imageWidth?: number;
   imageHeight?: number;
   ratingScore?: string;
   ratingLabel?: string;
+  showBlueAura?: boolean;
 }
 
 export interface ServiceDeliverableItem {
@@ -241,12 +222,14 @@ export function ServiceHero({
   pattern: explicitPattern,
   cardGradient: explicitCardGradient,
   backgroundImageSrc: explicitBackgroundImageSrc,
+  backgroundImageClassName,
   imageSrc: explicitImageSrc,
   imageAlt: explicitImageAlt,
   imageWidth: explicitImageWidth,
   imageHeight: explicitImageHeight,
   ratingScore: explicitRatingScore,
   ratingLabel: explicitRatingLabel,
+  showBlueAura = false,
 }: ServiceHeroProps) {
   const config =
     SERVICE_CONFIG_BY_LABEL[breadcrumbLabel] ||
@@ -299,7 +282,7 @@ export function ServiceHero({
             priority
             quality={100}
             sizes="100vw"
-            className="object-cover object-center select-none"
+            className={`object-cover object-center select-none ${backgroundImageClassName ?? ""}`}
           />
           {/* Subtle Content Contrast Scrim for Text Readability without altering the visual backdrop */}
           <div
@@ -395,6 +378,7 @@ export function ServiceHero({
           {/* Right Side Column (5 of 12 columns on desktop): Centered on mobile, right-aligned on desktop */}
           <div className="lg:col-span-5 relative z-10 w-full h-[300px] sm:h-[354px] lg:h-full min-h-0 flex items-end justify-center lg:justify-end px-4 pt-2 pb-0 sm:px-6 sm:pt-4 sm:pb-0 lg:p-0 shrink-0">
             <div className="relative w-full max-w-[360px] sm:max-w-[480px] lg:max-w-[600px] xl:max-w-[636px] h-full flex items-end justify-center lg:justify-end pointer-events-none select-none translate-x-0">
+              {showBlueAura && <LeasedLinePersonAura />}
               <Image
                 src={resolvedImageSrc}
                 alt={resolvedImageAlt}
@@ -403,7 +387,11 @@ export function ServiceHero({
                 priority
                 quality={100}
                 sizes="(max-width: 640px) 360px, (max-width: 1024px) 480px, 636px"
-                className="block w-full h-auto max-h-[300px] sm:max-h-[354px] lg:max-h-[576px] xl:max-h-[600px] object-contain object-bottom align-bottom mx-auto lg:mx-0"
+                className={`block w-full h-auto max-h-[300px] sm:max-h-[354px] lg:max-h-[576px] xl:max-h-[600px] object-contain object-bottom align-bottom mx-auto lg:mx-0${
+                  showBlueAura
+                    ? ` relative z-10 ${LEASED_LINE_PERSON_GLOW_CLASS}`
+                    : ""
+                }`}
               />
             </div>
           </div>

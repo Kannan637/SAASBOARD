@@ -242,8 +242,8 @@ export default function Business({
     const el = wrapperRef.current;
     if (!el || isNearViewport) return;
     if (typeof IntersectionObserver === "undefined") {
-      setIsNearViewport(true);
-      return;
+      const rafId = window.requestAnimationFrame(() => setIsNearViewport(true));
+      return () => window.cancelAnimationFrame(rafId);
     }
     const observer = new IntersectionObserver(
       (entries) => {

@@ -11,6 +11,10 @@ import {
 import CardCanvasPattern, {
   CardPatternType,
 } from "@/components/ui/card-canvas-pattern";
+import {
+  LeasedLinePersonAura,
+  LEASED_LINE_PERSON_GLOW_CLASS,
+} from "@/components/ui/leased-line-aura";
 import SingleClientMarquee from "@/components/Service/SingleClientMarquee";
 
 interface ServiceHeroSlide {
@@ -27,6 +31,8 @@ interface ServiceHeroSlide {
   cardGradient: string;
   bottomTintRgb: string;
   pattern: CardPatternType;
+  backgroundImageSrc?: string;
+  backgroundImageClassName?: string;
   ratingScore: string;
   ratingLabel: string;
   imageSrc: string;
@@ -75,6 +81,8 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
       "linear-gradient(180deg, #D4EBFC 0%, #B3D7F7 15%, #7CAFE0 32%, #4F83BE 50%, #2E5C9A 68%, #14376E 84%, #06183B 100%)",
     bottomTintRgb: "6, 24, 59",
     pattern: "blue-arcs",
+    backgroundImageSrc: "/Hero/leased-line-bg.jpg",
+    backgroundImageClassName: "blur-[3px] scale-105",
     ratingScore: "4.9",
     ratingLabel: "enterprise rating",
     imageSrc: "/Hero/1to1.png",
@@ -308,16 +316,37 @@ export default function Hero() {
               key={`canvas-bg-${slide.id}`}
               aria-hidden="true"
               data-pattern={slide.pattern}
-              className={`absolute inset-0 transition-opacity duration-700 ease-in-out pointer-events-none contain-paint transform-gpu will-change-[opacity] z-0 ${
+              className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ease-in-out pointer-events-none contain-paint transform-gpu will-change-[opacity] z-0 ${
                 isCurrent ? "opacity-100" : "opacity-0"
               }`}
             >
-              <CardCanvasPattern pattern={slide.pattern} />
-              {/* Subtle Content Contrast Scrim for Text Readability without altering the canvas pattern */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-black/15 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/45 lg:via-black/20 lg:to-transparent pointer-events-none"
-              />
+              {slide.backgroundImageSrc ? (
+                <>
+                  <Image
+                    src={slide.backgroundImageSrc}
+                    alt=""
+                    fill
+                    quality={100}
+                    sizes="100vw"
+                    decoding={idx === 0 ? "sync" : "async"}
+                    className={`object-cover object-center select-none ${slide.backgroundImageClassName ?? ""}`}
+                  />
+                  {/* Clean Content Contrast Scrim for Text & Foreground Image Readability */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-black/30 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/60 lg:via-black/35 lg:to-black/15 pointer-events-none"
+                  />
+                </>
+              ) : (
+                <>
+                  <CardCanvasPattern pattern={slide.pattern} />
+                  {/* Subtle Content Contrast Scrim for Text Readability without altering the canvas pattern */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-black/15 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/45 lg:via-black/20 lg:to-transparent pointer-events-none"
+                  />
+                </>
+              )}
             </div>
           );
         })}
@@ -507,6 +536,7 @@ export default function Hero() {
                           : "opacity-0 translate-x-3 scale-[0.985] pointer-events-none z-0"
                       }`}
                     >
+                      {slide.id === "leased-line" && <LeasedLinePersonAura />}
                       <Image
                         src={slide.imageSrc}
                         alt={slide.imageAlt}
@@ -517,7 +547,11 @@ export default function Hero() {
                         fetchPriority={idx === 0 ? "high" : "auto"}
                         decoding={idx === 0 ? "sync" : "async"}
                         sizes="(max-width: 640px) 312px, (max-width: 1024px) 384px, 648px"
-                        className="block w-full h-auto max-h-[312px] sm:max-h-[384px] lg:max-h-[648px] object-contain object-bottom align-bottom mx-auto lg:mx-0"
+                        className={`block w-full h-auto max-h-[312px] sm:max-h-[384px] lg:max-h-[648px] object-contain object-bottom align-bottom mx-auto lg:mx-0${
+                          slide.id === "leased-line"
+                            ? ` relative z-10 ${LEASED_LINE_PERSON_GLOW_CLASS}`
+                            : ""
+                        }`}
                       />
                     </div>
                   );
