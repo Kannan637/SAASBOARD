@@ -522,7 +522,7 @@ export default function Service() {
 
                 <div className="flex flex-wrap items-center gap-3.5 sm:gap-4 w-full sm:w-auto">
                   <Link
-                    href="#contact"
+                    href="/contact"
                     prefetch={false}
                     className="group/cta btn-pill bg-linear-to-b from-brand-navy to-navy-80 text-white outline-2 -outline-offset-2 outline-white/20 hover:from-navy-80 hover:to-navy-80 w-full sm:w-auto font-medium"
                   >

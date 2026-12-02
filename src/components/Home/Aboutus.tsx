@@ -120,7 +120,7 @@ export default function Aboutus() {
 
               {/* CTA Button: Official SASH Brand Red Pill Button */}
               <Link
-                href="/#contact"
+                href="/contact"
                 prefetch={false}
                 className="group/cta inline-flex h-11 min-h-[44px] sm:h-12 sm:min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-6 sm:px-8 text-sm sm:text-base font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
               >

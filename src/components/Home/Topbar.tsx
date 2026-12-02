@@ -487,9 +487,9 @@ export default function Topbar() {
           {/* Desktop Primary CTA */}
           <div className="hidden lg:flex items-center gap-3">
             <Link
-              href="/#contact"
+              href="/contact"
               prefetch={false}
-              onClick={() => handleNavClick("/#contact")}
+              onClick={() => handleNavClick("/contact")}
               className="group/cta btn-pill btn-primary-red text-base font-medium"
             >
               <span>Check availability</span>
@@ -745,9 +745,9 @@ export default function Topbar() {
             {/* Mobile Drawer Footer CTAs & Contact Details */}
             <div className="mt-6 pt-5 border-t border-brand-navy/10 flex flex-col gap-3">
               <Link
-                href="/#contact"
+                href="/contact"
                 prefetch={false}
-                onClick={() => handleNavClick("/#contact")}
+                onClick={() => handleNavClick("/contact")}
                 className="group/mcta btn-pill btn-primary-red w-full text-center text-sm sm:text-base font-medium flex items-center justify-center gap-2"
               >
                 <span>Check availability</span>

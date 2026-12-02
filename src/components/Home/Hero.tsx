@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
-import { AnimatePresence, motion, useInView, type PanInfo } from "framer-motion";
 import {
   Avatar,
   AvatarGroup,
@@ -13,9 +12,6 @@ import CardCanvasPattern, {
   CardPatternType,
 } from "@/components/ui/card-canvas-pattern";
 import SingleClientMarquee from "@/components/Service/SingleClientMarquee";
-import { ProgressiveBlur } from "@/components/ui/progressive-blur";
-
-const HERO_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 interface ServiceHeroSlide {
   id: string;
@@ -29,6 +25,7 @@ interface ServiceHeroSlide {
   secondaryCtaText: string;
   secondaryCtaHref: string;
   cardGradient: string;
+  bottomTintRgb: string;
   pattern: CardPatternType;
   ratingScore: string;
   ratingLabel: string;
@@ -48,11 +45,12 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
     subtitle:
       "That's the SASH Fibre Broadband advantage — unlimited data, free installation, and speeds up to 1 Gbps across Thiruvallur & Tamil Nadu.",
     ctaText: "Check Availability",
-    ctaHref: "/broadband-services",
+    ctaHref: "/contact",
     secondaryCtaText: "View All Plans",
     secondaryCtaHref: "/#plans",
     cardGradient:
       "linear-gradient(180deg, #E6CBF8 0%, #C1ABDA 15%, #9287B8 32%, #686193 50%, #444374 68%, #242859 84%, #081141 100%)",
+    bottomTintRgb: "8, 17, 65",
     pattern: "glyph",
     ratingScore: "4.6",
     ratingLabel: "rating in google",
@@ -70,11 +68,12 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
     subtitle:
       "That's the Enterprise advantage — uncontended symmetrical fibre with SLA-backed 99.99% uptime and static IP routing.",
     ctaText: "Get Leased Line Quote",
-    ctaHref: "/lease-line",
+    ctaHref: "/contact",
     secondaryCtaText: "Check Feasibility",
-    secondaryCtaHref: "/#contact",
+    secondaryCtaHref: "/contact",
     cardGradient:
       "linear-gradient(180deg, #D4EBFC 0%, #B3D7F7 15%, #7CAFE0 32%, #4F83BE 50%, #2E5C9A 68%, #14376E 84%, #06183B 100%)",
+    bottomTintRgb: "6, 24, 59",
     pattern: "blue-arcs",
     ratingScore: "4.9",
     ratingLabel: "enterprise rating",
@@ -94,9 +93,10 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
     ctaText: "Explore SME Plans",
     ctaHref: "/sme-internet",
     secondaryCtaText: "Request Callback",
-    secondaryCtaHref: "/#contact",
+    secondaryCtaHref: "/contact",
     cardGradient:
       "linear-gradient(180deg, #D5F6EC 0%, #B2EAD8 15%, #7BCBBA 32%, #4DA59A 50%, #2E7976 68%, #144C51 84%, #06242B 100%)",
+    bottomTintRgb: "6, 36, 43",
     pattern: "glass",
     ratingScore: "4.8",
     ratingLabel: "business rating",
@@ -114,11 +114,12 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
     subtitle:
       "That's the SASH Surveillance advantage — live HD mobile viewing and end-to-end IP camera installation.",
     ctaText: "Book Free Site Survey",
-    ctaHref: "/cctv",
+    ctaHref: "/contact",
     secondaryCtaText: "Talk to Engineer",
-    secondaryCtaHref: "/#contact",
+    secondaryCtaHref: "/contact",
     cardGradient:
       "linear-gradient(180deg, #FCE0DC 0%, #F6C5BF 15%, #DF9893 32%, #B56B6D 50%, #89464F 68%, #572533 84%, #260C17 100%)",
+    bottomTintRgb: "38, 12, 23",
     pattern: "stripes",
     ratingScore: "4.7",
     ratingLabel: "security rating",
@@ -138,9 +139,10 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
     ctaText: "Explore Intranet",
     ctaHref: "/intranet",
     secondaryCtaText: "Check Coverage",
-    secondaryCtaHref: "/#contact",
+    secondaryCtaHref: "/contact",
     cardGradient:
       "linear-gradient(180deg, #E6CBF8 0%, #C1ABDA 15%, #9287B8 32%, #686193 50%, #444374 68%, #242859 84%, #081141 100%)",
+    bottomTintRgb: "8, 17, 65",
     pattern: "purple-grid",
     ratingScore: "4.9",
     ratingLabel: "enterprise LAN rating",
@@ -153,14 +155,22 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { amount: 0.15 });
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
+  const [isInView, setIsInView] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [mountedSlides, setMountedSlides] = useState<number[]>([0]);
   const [direction, setDirection] = useState(1);
+  const [hasTransitioned, setHasTransitioned] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(false);
   const currentSlide = HERO_SERVICE_SLIDES[activeIndex];
 
+  const prewarmSlide = (idx: number) => {
+    setMountedSlides((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
+  };
+
   const activateSlide = (nextIdx: number, dir: number) => {
+    setHasTransitioned(true);
     setDirection(dir);
     setActiveIndex(nextIdx);
     setMountedSlides((prev) =>
@@ -168,20 +178,61 @@ export default function Hero() {
     );
   };
 
-  // Auto-scroll every 8 seconds only while Hero section is in view (stops when scrolled to another section)
+  // Track Hero visibility with native IntersectionObserver (zero Framer Motion overhead)
   useEffect(() => {
-    if (isPaused || !isInView) return;
-    const timer = setInterval(() => {
-      const nextIdx =
-        activeIndex === HERO_SERVICE_SLIDES.length - 1 ? 0 : activeIndex + 1;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Pause auto-advance & pre-warm when browser tab is hidden so returning never jumps mid-frame
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsTabHidden(document.hidden);
+    };
+    handleVisibilityChange();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () =>
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, []);
+
+  // Pre-warm the next slide's canvas pattern & image 5.5s after active slide loads (2.5s before auto-advance)
+  // Keeps Slide 0 as the only mounted slide during initial load / Lighthouse measurement
+  useEffect(() => {
+    if (!isInView || isTabHidden) return;
+    const nextIdx = (activeIndex + 1) % HERO_SERVICE_SLIDES.length;
+    if (mountedSlides.includes(nextIdx)) return;
+
+    const prewarmTimer = setTimeout(() => {
+      setMountedSlides((prev) =>
+        prev.includes(nextIdx) ? prev : [...prev, nextIdx]
+      );
+    }, 5500);
+
+    return () => clearTimeout(prewarmTimer);
+  }, [activeIndex, isInView, isTabHidden, mountedSlides]);
+
+  // Auto-scroll every 8 seconds only while Hero section is in view, unpaused, and tab is visible
+  useEffect(() => {
+    if (isPaused || !isInView || isTabHidden) return;
+    const timer = setTimeout(() => {
+      const nextIdx = (activeIndex + 1) % HERO_SERVICE_SLIDES.length;
+      setHasTransitioned(true);
       setDirection(1);
       setActiveIndex(nextIdx);
       setMountedSlides((prev) =>
         prev.includes(nextIdx) ? prev : [...prev, nextIdx]
       );
     }, 8000);
-    return () => clearInterval(timer);
-  }, [isPaused, isInView, activeIndex]);
+    return () => clearTimeout(timer);
+  }, [isPaused, isInView, isTabHidden, activeIndex]);
 
   const goToSlide = (idx: number) => {
     if (idx === activeIndex) return;
@@ -200,59 +251,37 @@ export default function Hero() {
     activateSlide(nextIdx, 1);
   };
 
-  const handleDragEnd = (
-    _event: MouseEvent | TouchEvent | PointerEvent,
-    info: PanInfo
-  ) => {
-    setIsPaused(false);
-    const swipeThreshold = 50;
-    const velocityThreshold = 250;
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    pointerStartRef.current = { x: e.clientX, y: e.clientY };
+    setIsPaused(true);
+  };
 
-    if (info.offset.x < -swipeThreshold || info.velocity.x < -velocityThreshold) {
-      handleNext();
-    } else if (info.offset.x > swipeThreshold || info.velocity.x > velocityThreshold) {
-      handlePrev();
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointerStartRef.current;
+    pointerStartRef.current = null;
+    setIsPaused(false);
+    if (!start) return;
+
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
     }
   };
 
-  const textSlideVariants = {
-    enter: (dir: number) => ({
-      opacity: 0,
-      x: dir > 0 ? 24 : -24,
-      filter: "blur(3px)",
-    }),
-    center: {
-      opacity: 1,
-      x: 0,
-      filter: "blur(0px)",
-    },
-    exit: (dir: number) => ({
-      opacity: 0,
-      x: dir > 0 ? -24 : 24,
-      filter: "blur(3px)",
-    }),
+  const handlePointerCancel = () => {
+    pointerStartRef.current = null;
+    setIsPaused(false);
   };
 
-  const imageSlideVariants = {
-    enter: (dir: number) => ({
-      opacity: 0,
-      x: dir > 0 ? 20 : -20,
-      scale: 0.97,
-      filter: "blur(3px)",
-    }),
-    center: {
-      opacity: 1,
-      x: 0,
-      scale: 1,
-      filter: "blur(0px)",
-    },
-    exit: (dir: number) => ({
-      opacity: 0,
-      x: dir > 0 ? -20 : 20,
-      scale: 0.97,
-      filter: "blur(3px)",
-    }),
-  };
+  const prevSlideIdx =
+    activeIndex === 0 ? HERO_SERVICE_SLIDES.length - 1 : activeIndex - 1;
+  const nextSlideIdx = (activeIndex + 1) % HERO_SERVICE_SLIDES.length;
 
   return (
     <>
@@ -270,7 +299,7 @@ export default function Hero() {
         }}
         className="relative w-full h-[840px] sm:h-[888px] lg:h-[648px] overflow-hidden select-none font-sans antialiased"
       >
-        {/* 5 Distinct Full-Bleed Canvas Background Pattern Layers with Smooth 700ms Cross-Fade */}
+        {/* 5 Distinct Full-Bleed Canvas Background Pattern Layers with Smooth 700ms GPU Cross-Fade */}
         {HERO_SERVICE_SLIDES.map((slide, idx) => {
           const isCurrent = idx === activeIndex;
           if (!isCurrent && !mountedSlides.includes(idx)) return null;
@@ -279,8 +308,9 @@ export default function Hero() {
               key={`canvas-bg-${slide.id}`}
               aria-hidden="true"
               data-pattern={slide.pattern}
-              className={`absolute inset-0 transition-opacity duration-700 ease-in-out pointer-events-none z-0 ${isCurrent ? "opacity-100" : "opacity-0"
-                }`}
+              className={`absolute inset-0 transition-opacity duration-700 ease-in-out pointer-events-none contain-paint transform-gpu will-change-[opacity] z-0 ${
+                isCurrent ? "opacity-100" : "opacity-0"
+              }`}
             >
               <CardCanvasPattern pattern={slide.pattern} />
               {/* Subtle Content Contrast Scrim for Text Readability without altering the canvas pattern */}
@@ -294,207 +324,216 @@ export default function Hero() {
 
         {/* Centered Foreground Content Container Aligned to 12-Column Grid */}
         <div className="container-sash h-full relative">
-          <motion.div
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragSnapToOrigin
-            dragElastic={0.2}
-            onDragStart={() => setIsPaused(true)}
-            onDragEnd={handleDragEnd}
+          <div
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
             className="w-full h-full flex flex-col justify-between lg:grid lg:grid-cols-12 items-stretch relative cursor-grab active:cursor-grabbing touch-pan-y"
           >
             {/* Left Content Column (7 of 12 columns on desktop): Centered on mobile, left-aligned on desktop */}
             <div className="lg:col-span-7 relative z-30 flex flex-col justify-between items-center lg:items-start text-center lg:text-left py-6 px-2 sm:py-8 sm:px-0 lg:py-10 xl:py-12 flex-1 lg:flex-none min-h-0">
-                  <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-                    <motion.div
-                      key={currentSlide.id}
-                      custom={direction}
-                      variants={textSlideVariants}
-                      initial="enter"
-                      animate="center"
-                      exit="exit"
-                      transition={{ duration: 0.28, ease: HERO_EASE }}
-                      className="my-auto max-w-2xl w-full flex flex-col items-center lg:items-start text-center lg:text-left"
-                    >
-                      {/* Eyebrow Badge: Solid Red Pill with White Text matching reference */}
-                      <div className="inline-flex min-h-6 items-center justify-center gap-1.5 rounded-full bg-brand-red px-3.5 py-1 text-xs leading-none font-medium text-white tracking-wide">
-                        {currentSlide.eyebrow}
-                      </div>
+              <div
+                key={currentSlide.id}
+                className={`my-auto max-w-2xl w-full flex flex-col items-center lg:items-start text-center lg:text-left ${
+                  hasTransitioned
+                    ? direction >= 0
+                      ? "animate-hero-slide-in-next"
+                      : "animate-hero-slide-in-prev"
+                    : ""
+                }`}
+              >
+                {/* Eyebrow Badge: Solid Red Pill with White Text matching reference */}
+                <div className="inline-flex min-h-6 items-center justify-center gap-1.5 rounded-full bg-brand-red px-3.5 py-1 text-xs leading-none font-medium text-white tracking-wide">
+                  {currentSlide.eyebrow}
+                </div>
 
-                      {/* Headline: Clean, Crisp White Typography (wrapped & centered on mobile, single line on xl desktop) */}
-                      <h1
-                        id="hero-heading"
-                        className="mt-3 sm:mt-4 text-2xl sm:text-3xl lg:text-[40px] xl:text-[44px] lg:leading-[50px] font-medium tracking-[-0.02em] text-white text-center lg:text-left text-balance xl:whitespace-nowrap"
-                      >
-                        <span>{currentSlide.headlinePrefix} </span>
-                        <span>{currentSlide.headlineHighlight}</span>
-                      </h1>
+                {/* Headline: Clean, Crisp White Typography (wrapped & centered on mobile, single line on xl desktop) */}
+                <h1
+                  id="hero-heading"
+                  className="mt-3 sm:mt-4 text-2xl sm:text-3xl lg:text-[40px] xl:text-[44px] lg:leading-[50px] font-medium tracking-[-0.02em] text-white text-center lg:text-left text-balance xl:whitespace-nowrap"
+                >
+                  <span>{currentSlide.headlinePrefix} </span>
+                  <span>{currentSlide.headlineHighlight}</span>
+                </h1>
 
-                      {/* Subtitle Description: Centered on mobile, formatted cleanly without hiding */}
-                      <p className="mt-3 sm:mt-4 max-w-xl text-sm sm:text-base leading-snug sm:leading-relaxed font-normal text-white/85 tracking-[-0.05px] text-center lg:text-left line-clamp-3 sm:line-clamp-2">
-                        {currentSlide.subtitle}
-                      </p>
+                {/* Subtitle Description: Centered on mobile, formatted cleanly without hiding */}
+                <p className="mt-3 sm:mt-4 max-w-xl text-sm sm:text-base leading-snug sm:leading-relaxed font-normal text-white/85 tracking-[-0.05px] text-center lg:text-left line-clamp-3 sm:line-clamp-2">
+                  {currentSlide.subtitle}
+                </p>
 
-                      {/* Action Buttons: Centered on mobile, start-aligned on desktop */}
-                      <div
-                        onPointerDown={(e) => e.stopPropagation()}
-                        className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full cursor-default"
-                      >
-                        <Link
-                          href={currentSlide.ctaHref}
-                          className="group/cta inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
-                        >
-                          <span>{currentSlide.ctaText}</span>
-                          <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
-                        </Link>
-
-                        <Link
-                          href={currentSlide.secondaryCtaHref}
-                          className="group/sec inline-flex h-10 min-h-[40px] items-center justify-center gap-1.5 px-2 text-sm font-medium text-white hover:text-white/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
-                        >
-                          <span>{currentSlide.secondaryCtaText}</span>
-                          <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/sec:translate-x-0.5 motion-reduce:transition-none" />
-                        </Link>
-                      </div>
-
-                      {/* Social Proof Rating Row: Centered on mobile, start-aligned on desktop */}
-                      <div className="mt-6 sm:mt-8 flex items-center justify-center lg:justify-start gap-3 w-full">
-                        <AvatarGroup className="flex -space-x-1.5 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-white/80">
-                          <Avatar size="sm" className="size-6 ring-2 ring-white/80 overflow-hidden shadow-xs bg-red-10">
-                            <Image
-                              src="/avatars/avatar-1.png"
-                              alt="Satisfied SASH broadband customer 1"
-                              width={24}
-                              height={24}
-                              sizes="24px"
-                              quality={100}
-                              className="size-full rounded-full object-cover"
-                            />
-                          </Avatar>
-                          <Avatar size="sm" className="size-6 ring-2 ring-white/80 overflow-hidden shadow-xs bg-red-10">
-                            <Image
-                              src="/avatars/avatar-2.png"
-                              alt="Satisfied SASH broadband customer 2"
-                              width={24}
-                              height={24}
-                              sizes="24px"
-                              quality={100}
-                              className="size-full rounded-full object-cover"
-                            />
-                          </Avatar>
-                          <Avatar size="sm" className="size-6 ring-2 ring-white/80 overflow-hidden shadow-xs bg-red-10">
-                            <Image
-                              src="/avatars/avatar-3.png"
-                              alt="Satisfied SASH broadband customer 3"
-                              width={24}
-                              height={24}
-                              sizes="24px"
-                              quality={100}
-                              className="size-full rounded-full object-cover"
-                            />
-                          </Avatar>
-                        </AvatarGroup>
-                        <div className="flex items-center gap-1.5 text-sm font-normal text-white/90">
-                          <Star className="size-4 text-amber-400 fill-amber-400" />
-                          <span>
-                            {currentSlide.ratingScore} {currentSlide.ratingLabel}
-                          </span>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-
-                  {/* Carousel Controls: Centered on mobile, start-aligned on desktop */}
-                  <div
-                    onPointerDown={(e) => e.stopPropagation()}
-                    className="flex items-center justify-center lg:justify-start gap-2.5 pt-6 sm:pt-7 w-full cursor-default"
-                    aria-label="Hero carousel controls"
+                {/* Action Buttons: Centered on mobile, start-aligned on desktop */}
+                <div
+                  onPointerDown={(e) => e.stopPropagation()}
+                  className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full cursor-default"
+                >
+                  <Link
+                    href={currentSlide.ctaHref}
+                    className="group/cta inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
                   >
-                    {/* Previous Button */}
-                    <button
-                      type="button"
-                      onClick={handlePrev}
-                      aria-label="Previous slide"
-                      className="size-8 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-[background-color,transform] duration-150 ease-[var(--ease-out)] cursor-pointer backdrop-blur-xs"
-                    >
-                      <ChevronLeft className="size-4" />
-                    </button>
+                    <span>{currentSlide.ctaText}</span>
+                    <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
+                  </Link>
 
-                    {/* 5 Slides Carousel Indicators */}
-                    <div className="flex items-center gap-0.5" aria-label="Slide indicators">
-                      {HERO_SERVICE_SLIDES.map((slide, idx) => (
-                        <button
-                          key={slide.id}
-                          type="button"
-                          onClick={() => goToSlide(idx)}
-                          aria-label={`Go to slide ${idx + 1}: ${slide.serviceLabel}`}
-                          aria-current={idx === activeIndex ? "true" : undefined}
-                          className="group/dot min-w-6 min-h-6 flex items-center justify-center cursor-pointer"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`transition-[width,background-color] duration-200 ease-[var(--ease-out)] rounded-full ${idx === activeIndex
-                                ? "w-6 sm:w-7 h-1.5 bg-white"
-                                : "w-1.5 h-1.5 bg-white/45 group-hover/dot:bg-white/75"
-                              }`}
-                          />
-                        </button>
-                      ))}
-                    </div>
+                  <Link
+                    href={currentSlide.secondaryCtaHref}
+                    className="group/sec inline-flex h-10 min-h-[40px] items-center justify-center gap-1.5 px-2 text-sm font-medium text-white hover:text-white/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
+                  >
+                    <span>{currentSlide.secondaryCtaText}</span>
+                    <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/sec:translate-x-0.5 motion-reduce:transition-none" />
+                  </Link>
+                </div>
 
-                    {/* Next Button */}
-                    <button
-                      type="button"
-                      onClick={handleNext}
-                      aria-label="Next slide"
-                      className="size-8 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-[background-color,transform] duration-150 ease-[var(--ease-out)] cursor-pointer backdrop-blur-xs"
-                    >
-                      <ChevronRight className="size-4" />
-                    </button>
-
-                    {/* Slide Counter */}
-                    <span className="text-xs font-mono font-medium text-white/85 tabular-nums ml-1 select-none">
-                      0{activeIndex + 1} / 0{HERO_SERVICE_SLIDES.length}
+                {/* Social Proof Rating Row: Centered on mobile, start-aligned on desktop */}
+                <div className="mt-6 sm:mt-8 flex items-center justify-center lg:justify-start gap-3 w-full">
+                  <AvatarGroup className="flex -space-x-1.5 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-white/80">
+                    <Avatar size="sm" className="size-6 ring-2 ring-white/80 overflow-hidden shadow-xs bg-red-10">
+                      <Image
+                        src="/avatars/avatar-1.png"
+                        alt="Satisfied SASH broadband customer 1"
+                        width={24}
+                        height={24}
+                        sizes="24px"
+                        quality={100}
+                        className="size-full rounded-full object-cover"
+                      />
+                    </Avatar>
+                    <Avatar size="sm" className="size-6 ring-2 ring-white/80 overflow-hidden shadow-xs bg-red-10">
+                      <Image
+                        src="/avatars/avatar-2.png"
+                        alt="Satisfied SASH broadband customer 2"
+                        width={24}
+                        height={24}
+                        sizes="24px"
+                        quality={100}
+                        className="size-full rounded-full object-cover"
+                      />
+                    </Avatar>
+                    <Avatar size="sm" className="size-6 ring-2 ring-white/80 overflow-hidden shadow-xs bg-red-10">
+                      <Image
+                        src="/avatars/avatar-3.png"
+                        alt="Satisfied SASH broadband customer 3"
+                        width={24}
+                        height={24}
+                        sizes="24px"
+                        quality={100}
+                        className="size-full rounded-full object-cover"
+                      />
+                    </Avatar>
+                  </AvatarGroup>
+                  <div className="flex items-center gap-1.5 text-sm font-normal text-white/90">
+                    <Star className="size-4 text-amber-400 fill-amber-400" />
+                    <span>
+                      {currentSlide.ratingScore} {currentSlide.ratingLabel}
                     </span>
                   </div>
                 </div>
+              </div>
 
-            {/* Right Side Column (5 of 12 columns on desktop): Centered on mobile, right-aligned on desktop */}
-            <div className="lg:col-span-5 relative z-10 w-full h-[312px] sm:h-[384px] lg:h-full min-h-0 flex items-end justify-center lg:justify-end px-4 pt-2 pb-0 sm:px-6 sm:pt-4 sm:pb-0 lg:p-0 shrink-0">
-              <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-                <motion.div
-                  key={`hero-img-${currentSlide.id}`}
-                  custom={direction}
-                  variants={imageSlideVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.3, ease: HERO_EASE }}
-                  className="relative w-full max-w-[384px] sm:max-w-[504px] lg:max-w-[624px] xl:max-w-[672px] h-full flex items-end justify-center lg:justify-end pointer-events-none select-none translate-x-0"
+              {/* Carousel Controls: Centered on mobile, start-aligned on desktop */}
+              <div
+                onPointerDown={(e) => e.stopPropagation()}
+                className="flex items-center justify-center lg:justify-start gap-2.5 pt-6 sm:pt-7 w-full cursor-default"
+                aria-label="Hero carousel controls"
+              >
+                {/* Previous Button */}
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  onMouseEnter={() => prewarmSlide(prevSlideIdx)}
+                  onFocus={() => prewarmSlide(prevSlideIdx)}
+                  aria-label="Previous slide"
+                  className="size-8 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white flex items-center justify-center transition-[background-color,transform] duration-150 ease-[var(--ease-out)] cursor-pointer"
                 >
-                  <Image
-                    src={currentSlide.imageSrc}
-                    alt={currentSlide.imageAlt}
-                    width={currentSlide.imageWidth}
-                    height={currentSlide.imageHeight}
-                    quality={100}
-                    priority={activeIndex === 0}
-                    fetchPriority={activeIndex === 0 ? "high" : "auto"}
-                    sizes="(max-width: 640px) 312px, (max-width: 1024px) 384px, 648px"
-                    className="block w-full h-auto max-h-[312px] sm:max-h-[384px] lg:max-h-[648px] object-contain object-bottom align-bottom mx-auto lg:mx-0"
-                  />
-                </motion.div>
-              </AnimatePresence>
+                  <ChevronLeft className="size-4" />
+                </button>
+
+                {/* 5 Slides Carousel Indicators */}
+                <div className="flex items-center gap-0.5" aria-label="Slide indicators">
+                  {HERO_SERVICE_SLIDES.map((slide, idx) => (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => goToSlide(idx)}
+                      onMouseEnter={() => prewarmSlide(idx)}
+                      onFocus={() => prewarmSlide(idx)}
+                      aria-label={`Go to slide ${idx + 1}: ${slide.serviceLabel}`}
+                      aria-current={idx === activeIndex ? "true" : undefined}
+                      className="group/dot min-w-6 min-h-6 flex items-center justify-center cursor-pointer"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`transition-[width,background-color] duration-200 ease-[var(--ease-out)] rounded-full ${
+                          idx === activeIndex
+                            ? "w-6 sm:w-7 h-1.5 bg-white"
+                            : "w-1.5 h-1.5 bg-white/45 group-hover/dot:bg-white/75"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+
+                {/* Next Button */}
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  onMouseEnter={() => prewarmSlide(nextSlideIdx)}
+                  onFocus={() => prewarmSlide(nextSlideIdx)}
+                  aria-label="Next slide"
+                  className="size-8 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white flex items-center justify-center transition-[background-color,transform] duration-150 ease-[var(--ease-out)] cursor-pointer"
+                >
+                  <ChevronRight className="size-4" />
+                </button>
+
+                {/* Slide Counter */}
+                <span className="text-xs font-mono font-medium text-white/85 tabular-nums ml-1 select-none">
+                  0{activeIndex + 1} / 0{HERO_SERVICE_SLIDES.length}
+                </span>
+              </div>
             </div>
-          </motion.div>
+
+            {/* Right Side Column (5 of 12 columns on desktop): Pure-CSS GPU-stacked mounted slide images */}
+            <div className="lg:col-span-5 relative z-10 w-full h-[312px] sm:h-[384px] lg:h-full min-h-0 flex items-end justify-center lg:justify-end px-4 pt-2 pb-0 sm:px-6 sm:pt-4 sm:pb-0 lg:p-0 shrink-0">
+              <div className="relative w-full max-w-[384px] sm:max-w-[504px] lg:max-w-[624px] xl:max-w-[672px] h-full pointer-events-none select-none">
+                {HERO_SERVICE_SLIDES.map((slide, idx) => {
+                  const isCurrent = idx === activeIndex;
+                  if (!isCurrent && !mountedSlides.includes(idx)) return null;
+                  return (
+                    <div
+                      key={`hero-img-${slide.id}`}
+                      aria-hidden={!isCurrent}
+                      className={`absolute inset-0 flex items-end justify-center lg:justify-end transition-[opacity,transform] duration-300 ease-[var(--ease-out)] will-change-[opacity,transform] motion-reduce:transition-none ${
+                        isCurrent
+                          ? "opacity-100 translate-x-0 scale-100 z-10"
+                          : "opacity-0 translate-x-3 scale-[0.985] pointer-events-none z-0"
+                      }`}
+                    >
+                      <Image
+                        src={slide.imageSrc}
+                        alt={slide.imageAlt}
+                        width={slide.imageWidth}
+                        height={slide.imageHeight}
+                        quality={100}
+                        priority={idx === 0}
+                        fetchPriority={idx === 0 ? "high" : "auto"}
+                        decoding={idx === 0 ? "sync" : "async"}
+                        sizes="(max-width: 640px) 312px, (max-width: 1024px) 384px, 648px"
+                        className="block w-full h-auto max-h-[312px] sm:max-h-[384px] lg:max-h-[648px] object-contain object-bottom align-bottom mx-auto lg:mx-0"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Magic UI ProgressiveBlur at Hero Bottom (above hero image z-10, below hero text & UI z-30) */}
-        <ProgressiveBlur
-          position="bottom"
-          height="110px"
-          blurLevels={[1, 3, 6, 12]}
-          className="z-15"
+        {/* Zero-cost GPU CSS Bottom Blend Scrim (replaces 4-layer backdrop-filter ProgressiveBlur) */}
+        <div
+          aria-hidden="true"
+          style={{
+            backgroundImage: `linear-gradient(to top, rgba(${currentSlide.bottomTintRgb}, 0.68) 0%, rgba(${currentSlide.bottomTintRgb}, 0.22) 55%, rgba(${currentSlide.bottomTintRgb}, 0) 100%)`,
+          }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-15"
         />
       </section>
 

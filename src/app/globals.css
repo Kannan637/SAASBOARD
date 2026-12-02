@@ -764,3 +764,45 @@
     animation: none;
   }
 }
+
+/* Pure-GPU Hero text slide transitions (opacity + translate3d only) */
+@keyframes hero-slide-in-next {
+  from {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-slide-in-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-slide-in-next {
+  animation: hero-slide-in-next 220ms var(--ease-out) both;
+  will-change: opacity, transform;
+}
+
+.animate-hero-slide-in-prev {
+  animation: hero-slide-in-prev 220ms var(--ease-out) both;
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-slide-in-next,
+  .animate-hero-slide-in-prev {
+    animation: none;
+  }
+}

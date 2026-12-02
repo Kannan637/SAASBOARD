@@ -50,9 +50,9 @@ import {
 import { AvatarCircles } from "@/components/ui/avatar-circles";
 
 const SERVICE_HERO_AVATAR_URLS = [
-  { imageUrl: "/avatars/avatar-1.png", profileUrl: "#contact" },
-  { imageUrl: "/avatars/avatar-2.png", profileUrl: "#contact" },
-  { imageUrl: "/avatars/avatar-3.png", profileUrl: "#contact" },
+  { imageUrl: "/avatars/avatar-1.png", profileUrl: "/contact" },
+  { imageUrl: "/avatars/avatar-2.png", profileUrl: "/contact" },
+  { imageUrl: "/avatars/avatar-3.png", profileUrl: "/contact" },
 ];
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

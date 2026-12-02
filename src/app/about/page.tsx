@@ -104,7 +104,7 @@ const PILLARS = [
     title: "Local NOC & 2-Hour Dispatch",
     description:
       "Our Network Operations Centre and optical fusion technicians operate directly out of Jaya Nagar, Thiruvallur—ensuring rapid doorstep resolution within hours, not days.",
-    href: "#contact",
+    href: "/contact",
     ctaText: "Contact NOC",
   },
 ];
@@ -227,7 +227,7 @@ export default function AboutPage() {
             {/* CTA Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full">
               <Link
-                href="#contact"
+                href="/contact"
                 className="group/cta inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
               >
                 <span>Check availability</span>

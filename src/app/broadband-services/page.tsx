@@ -86,7 +86,7 @@ export default function BroadbandServicesPage() {
         titleHighlight="Just for you."
         description="That's the SASH Fibre Broadband advantage — unlimited data, free installation, and speeds up to 1 Gbps across Thiruvallur & Tamil Nadu."
         ctaText="Check Availability"
-        ctaHref="#contact"
+        ctaHref="/contact"
         secondaryCtaText="View All Plans"
         secondaryCtaHref="#plans"
         imageSrc="/Hero/Hand Holding Broadband Dashboard Smartphone.png"
@@ -144,7 +144,7 @@ export default function BroadbandServicesPage() {
 
                 <div className="flex flex-wrap items-center gap-3.5 sm:gap-4 w-full sm:w-auto">
                   <Link
-                    href="#contact"
+                    href="/contact"
                     className="group/cta btn-pill bg-linear-to-b from-brand-navy to-navy-80 text-white outline-2 -outline-offset-2 outline-white/20 hover:from-navy-80 hover:to-navy-80 w-full sm:w-auto font-medium"
                   >
                     <span>Enquire about OTT &amp; IPTV</span>

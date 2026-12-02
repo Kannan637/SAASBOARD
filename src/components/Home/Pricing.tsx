@@ -87,26 +87,9 @@ export default function Pricing() {
   const router = useRouter();
 
   const handleSelectPlan = (plan: BroadbandPlan) => {
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent("sash:select-plan", {
-          detail: {
-            planName: plan.name,
-            price: plan.price,
-            speed: plan.speed,
-            interest: plan.interestValue,
-          },
-        })
-      );
-      const contactSection = document.getElementById("contact");
-      if (contactSection) {
-        contactSection.scrollIntoView({ behavior: "smooth" });
-      } else {
-        router.push(
-          `/contact?plan=${encodeURIComponent(plan.name)}&interest=${encodeURIComponent(plan.interestValue)}`
-        );
-      }
-    }
+    router.push(
+      `/contact?plan=${encodeURIComponent(plan.name)}&interest=${encodeURIComponent(plan.interestValue)}`
+    );
   };
 
   return (
