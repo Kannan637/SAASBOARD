@@ -1,4 +1,6 @@
-export const SITE_URL = "https://www.sashbroadband.com";
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.sashbroadband.com"
+).replace(/\/+$/, "");
 
 export interface OfficeLocation {
   id: string;

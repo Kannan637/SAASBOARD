@@ -120,7 +120,7 @@ export default function BlogListingClient({
       <section
         data-apple-manual="true"
         aria-labelledby="blog-hero-heading"
-        className="relative w-full min-h-[520px] sm:min-h-[560px] lg:h-[600px] xl:h-[624px] flex flex-col justify-center overflow-hidden select-none font-sans antialiased bg-brand-navy"
+        className="relative w-full min-h-[440px] sm:min-h-[480px] md:min-h-[500px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none font-sans antialiased bg-brand-navy"
       >
         {/* Full-Bleed Background Image + Readability Scrim */}
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none z-0">
@@ -140,7 +140,7 @@ export default function BlogListingClient({
         </div>
 
         {/* Centered Single-Column Foreground Content Container */}
-        <div className="container-sash relative z-30 flex-1 w-full h-full flex flex-col items-center justify-center text-center py-12 sm:py-16 lg:py-12">
+        <div className="container-sash relative z-30 flex-1 w-full flex flex-col items-center justify-center text-center py-12 sm:py-14 lg:py-12">
           <div className="max-w-3xl w-full mx-auto flex flex-col items-center justify-center text-center">
             {/* Eyebrow Badge: Solid Red Pill with White Text matching Landing & Service Heroes */}
             <div className="inline-flex min-h-6 items-center justify-center gap-1.5 rounded-full bg-brand-red px-3.5 py-1 text-xs leading-none font-medium text-white tracking-wide uppercase">

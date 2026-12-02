@@ -39,10 +39,6 @@ import {
 import CardCanvasPattern, {
   CardPatternType,
 } from "@/components/ui/card-canvas-pattern";
-import {
-  LeasedLinePersonAura,
-  LEASED_LINE_PERSON_GLOW_CLASS,
-} from "@/components/ui/leased-line-aura";
 import { AvatarCircles } from "@/components/ui/avatar-circles";
 
 const SERVICE_HERO_AVATAR_URLS = [
@@ -93,7 +89,6 @@ export interface ServiceHeroProps {
   imageHeight?: number;
   ratingScore?: string;
   ratingLabel?: string;
-  showBlueAura?: boolean;
 }
 
 export interface ServiceDeliverableItem {
@@ -229,7 +224,6 @@ export function ServiceHero({
   imageHeight: explicitImageHeight,
   ratingScore: explicitRatingScore,
   ratingLabel: explicitRatingLabel,
-  showBlueAura = false,
 }: ServiceHeroProps) {
   const config =
     SERVICE_CONFIG_BY_LABEL[breadcrumbLabel] ||
@@ -260,7 +254,7 @@ export function ServiceHero({
       data-apple-manual="true"
       aria-labelledby="service-hero-heading"
       data-pattern={currentPattern}
-      className="relative w-full h-[768px] sm:h-[816px] lg:h-[600px] xl:h-[624px] overflow-hidden select-none font-sans antialiased"
+      className="relative w-full min-h-[440px] sm:min-h-[480px] md:min-h-[500px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none font-sans antialiased"
       style={{ background: resolvedCardGradient }}
     >
       <JsonLd
@@ -314,10 +308,10 @@ export function ServiceHero({
       )}
 
       {/* Centered Foreground Content Container Aligned to 12-Column Grid */}
-      <div className="container-sash h-full relative">
-        <div className="w-full h-full flex flex-col justify-between lg:grid lg:grid-cols-12 items-stretch relative">
+      <div className="container-sash flex-1 flex flex-col lg:block lg:h-full relative">
+        <div className="w-full flex-1 lg:h-full flex flex-col justify-between lg:grid lg:grid-cols-12 items-stretch relative">
           {/* Left Content Column (7 of 12 columns on desktop): Centered on mobile, left-aligned on desktop */}
-          <div className="lg:col-span-7 relative z-30 flex flex-col justify-between items-center lg:items-start text-center lg:text-left py-6 px-2 sm:py-8 sm:px-0 lg:py-10 xl:py-12 flex-1 lg:flex-none min-h-0">
+          <div className="lg:col-span-7 relative z-30 flex flex-col justify-between items-center lg:items-start text-center lg:text-left py-10 px-2 sm:py-12 sm:px-0 md:py-14 lg:py-10 xl:py-12 flex-1 lg:flex-none min-h-0">
                 <div className="my-auto max-w-2xl w-full flex flex-col items-center lg:items-start text-center lg:text-left">
                   {/* Eyebrow Badge: Solid Red Pill with White Text matching Landing Page Hero */}
                   <div className="inline-flex min-h-6 items-center justify-center gap-1.5 rounded-full bg-brand-red px-3.5 py-1 text-xs leading-none font-medium text-white tracking-wide">
@@ -376,9 +370,8 @@ export function ServiceHero({
               </div>
 
           {/* Right Side Column (5 of 12 columns on desktop): Centered on mobile, right-aligned on desktop */}
-          <div className="lg:col-span-5 relative z-10 w-full h-[300px] sm:h-[354px] lg:h-full min-h-0 flex items-end justify-center lg:justify-end px-4 pt-2 pb-0 sm:px-6 sm:pt-4 sm:pb-0 lg:p-0 shrink-0">
+          <div className="lg:col-span-5 relative z-10 w-full h-[300px] sm:h-[354px] lg:h-full min-h-0 hidden lg:flex items-end justify-center lg:justify-end px-4 pt-2 pb-0 sm:px-6 sm:pt-4 sm:pb-0 lg:p-0 shrink-0">
             <div className="relative w-full max-w-[360px] sm:max-w-[480px] lg:max-w-[600px] xl:max-w-[636px] h-full flex items-end justify-center lg:justify-end pointer-events-none select-none translate-x-0">
-              {showBlueAura && <LeasedLinePersonAura />}
               <Image
                 src={resolvedImageSrc}
                 alt={resolvedImageAlt}
@@ -387,11 +380,7 @@ export function ServiceHero({
                 priority
                 quality={100}
                 sizes="(max-width: 640px) 360px, (max-width: 1024px) 480px, 636px"
-                className={`block w-full h-auto max-h-[300px] sm:max-h-[354px] lg:max-h-[576px] xl:max-h-[600px] object-contain object-bottom align-bottom mx-auto lg:mx-0${
-                  showBlueAura
-                    ? ` relative z-10 ${LEASED_LINE_PERSON_GLOW_CLASS}`
-                    : ""
-                }`}
+                className="block w-full h-auto max-h-[300px] sm:max-h-[354px] lg:max-h-[576px] xl:max-h-[600px] object-contain object-bottom align-bottom mx-auto lg:mx-0"
               />
             </div>
           </div>

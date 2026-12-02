@@ -11,10 +11,6 @@ import {
 import CardCanvasPattern, {
   CardPatternType,
 } from "@/components/ui/card-canvas-pattern";
-import {
-  LeasedLinePersonAura,
-  LEASED_LINE_PERSON_GLOW_CLASS,
-} from "@/components/ui/leased-line-aura";
 import SingleClientMarquee from "@/components/Service/SingleClientMarquee";
 
 interface ServiceHeroSlide {
@@ -305,7 +301,7 @@ export default function Hero() {
           backgroundImage: currentSlide.cardGradient,
           backgroundColor: "#081141",
         }}
-        className="relative w-full h-[840px] sm:h-[888px] lg:h-[648px] overflow-hidden select-none font-sans antialiased"
+        className="relative w-full min-h-[460px] sm:min-h-[500px] md:min-h-[520px] lg:min-h-0 lg:h-[620px] xl:h-[648px] flex flex-col overflow-hidden select-none font-sans antialiased"
       >
         {/* 5 Distinct Full-Bleed Canvas Background Pattern Layers with Smooth 700ms GPU Cross-Fade */}
         {HERO_SERVICE_SLIDES.map((slide, idx) => {
@@ -352,15 +348,15 @@ export default function Hero() {
         })}
 
         {/* Centered Foreground Content Container Aligned to 12-Column Grid */}
-        <div className="container-sash h-full relative">
+        <div className="container-sash flex-1 flex flex-col lg:block lg:h-full relative">
           <div
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
-            className="w-full h-full flex flex-col justify-between lg:grid lg:grid-cols-12 items-stretch relative cursor-grab active:cursor-grabbing touch-pan-y"
+            className="w-full flex-1 lg:h-full flex flex-col justify-between lg:grid lg:grid-cols-12 items-stretch relative cursor-grab active:cursor-grabbing touch-pan-y"
           >
             {/* Left Content Column (7 of 12 columns on desktop): Centered on mobile, left-aligned on desktop */}
-            <div className="lg:col-span-7 relative z-30 flex flex-col justify-between items-center lg:items-start text-center lg:text-left py-6 px-2 sm:py-8 sm:px-0 lg:py-10 xl:py-12 flex-1 lg:flex-none min-h-0">
+            <div className="lg:col-span-7 relative z-30 flex flex-col justify-between items-center lg:items-start text-center lg:text-left py-10 px-2 sm:py-12 sm:px-0 md:py-14 lg:py-10 xl:py-12 flex-1 lg:flex-none min-h-0">
               <div
                 key={currentSlide.id}
                 className={`my-auto max-w-2xl w-full flex flex-col items-center lg:items-start text-center lg:text-left ${
@@ -521,7 +517,7 @@ export default function Hero() {
             </div>
 
             {/* Right Side Column (5 of 12 columns on desktop): Pure-CSS GPU-stacked mounted slide images */}
-            <div className="lg:col-span-5 relative z-10 w-full h-[312px] sm:h-[384px] lg:h-full min-h-0 flex items-end justify-center lg:justify-end px-4 pt-2 pb-0 sm:px-6 sm:pt-4 sm:pb-0 lg:p-0 shrink-0">
+            <div className="lg:col-span-5 relative z-10 w-full h-[312px] sm:h-[384px] lg:h-full min-h-0 hidden lg:flex items-end justify-center lg:justify-end px-4 pt-2 pb-0 sm:px-6 sm:pt-4 sm:pb-0 lg:p-0 shrink-0">
               <div className="relative w-full max-w-[384px] sm:max-w-[504px] lg:max-w-[624px] xl:max-w-[672px] h-full pointer-events-none select-none">
                 {HERO_SERVICE_SLIDES.map((slide, idx) => {
                   const isCurrent = idx === activeIndex;
@@ -536,7 +532,6 @@ export default function Hero() {
                           : "opacity-0 translate-x-3 scale-[0.985] pointer-events-none z-0"
                       }`}
                     >
-                      {slide.id === "leased-line" && <LeasedLinePersonAura />}
                       <Image
                         src={slide.imageSrc}
                         alt={slide.imageAlt}
@@ -547,11 +542,7 @@ export default function Hero() {
                         fetchPriority={idx === 0 ? "high" : "auto"}
                         decoding={idx === 0 ? "sync" : "async"}
                         sizes="(max-width: 640px) 312px, (max-width: 1024px) 384px, 648px"
-                        className={`block w-full h-auto max-h-[312px] sm:max-h-[384px] lg:max-h-[648px] object-contain object-bottom align-bottom mx-auto lg:mx-0${
-                          slide.id === "leased-line"
-                            ? ` relative z-10 ${LEASED_LINE_PERSON_GLOW_CLASS}`
-                            : ""
-                        }`}
+                        className="block w-full h-auto max-h-[312px] sm:max-h-[384px] lg:max-h-[620px] xl:max-h-[648px] object-contain object-bottom align-bottom mx-auto lg:mx-0"
                       />
                     </div>
                   );

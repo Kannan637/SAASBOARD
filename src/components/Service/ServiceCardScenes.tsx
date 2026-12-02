@@ -1,36 +1,120 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import {
-  Calendar as CalendarIcon,
+  Activity,
+  Ban,
+  Bell,
   Camera,
   Check,
   CheckCircle2,
   Clock,
+  Globe,
   HardDrive,
   Lock,
   MapPin,
-  Network,
   PhoneCall,
   Router,
-  Search,
-  ShieldAlert,
   ShieldCheck,
-  Terminal,
-  TrendingUp,
-  UploadCloud,
   Wifi,
   Wrench,
 } from "lucide-react";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-} from "@/components/ui/avatar";
 import { HexagonPattern } from "@/components/ui/hexagon-pattern";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { InteractiveGridPattern } from "@/components/ui/interactive-grid-pattern";
 import { StripedPattern } from "@/components/magicui/striped-pattern";
+
+const SpeedTestBklitGauge = dynamic(
+  () =>
+    import("./ServiceBklitCharts").then((mod) => ({
+      default: mod.SpeedTestBklitGauge,
+    })),
+  {
+    ssr: false,
+    loading: () => <div className="h-[96px] w-full" aria-hidden="true" />,
+  }
+);
+
+const BandwidthLadderBklitBarChart = dynamic(
+  () =>
+    import("./ServiceBklitCharts").then((mod) => ({
+      default: mod.BandwidthLadderBklitBarChart,
+    })),
+  {
+    ssr: false,
+    loading: () => <div className="h-[106px] w-full" aria-hidden="true" />,
+  }
+);
+
+const NvrStorageBklitRingChart = dynamic(
+  () =>
+    import("./ServiceBklitCharts").then((mod) => ({
+      default: mod.NvrStorageBklitRingChart,
+    })),
+  {
+    ssr: false,
+    loading: () => <div className="h-[94px] w-full" aria-hidden="true" />,
+  }
+);
+
+const NocTelemetryBklitAreaChart = dynamic(
+  () =>
+    import("./ServiceBklitCharts").then((mod) => ({
+      default: mod.NocTelemetryBklitAreaChart,
+    })),
+  {
+    ssr: false,
+    loading: () => <div className="h-[58px] w-full" aria-hidden="true" />,
+  }
+);
+
+/**
+ * Defers mounting Bklit UI chart bundles until the card scrolls near the viewport,
+ * preserving hydration safety and Mobile Lighthouse 90+ performance.
+ */
+function ChartViewportGate({
+  minHeightClass,
+  children,
+}: {
+  minHeightClass: string;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || visible) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "140px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  return (
+    <div ref={ref} className={`w-full ${minHeightClass}`}>
+      {visible ? children : null}
+    </div>
+  );
+}
+
+/**
+ * Shared floating white SaaS card surface (Apple / Stripe / Linear style).
+ */
+const FLOATING_CARD =
+  "w-full max-w-[332px] rounded-2xl border border-black/[0.08] bg-white p-3.5 sm:p-4 shadow-[0_10px_28px_-10px_rgba(1,13,59,0.12),0_1px_2px_rgba(1,13,59,0.05)] select-none";
 
 /**
  * 7 Pastel Environments:
@@ -41,9 +125,6 @@ import { StripedPattern } from "@/components/magicui/striped-pattern";
  * - Sky:        #F2F8FE → #E4F1FC → #D0E6FA
  * - Lavender:   #F6F2FD → #EFE9FB → #E0D6F6
  * - Lilac pink: #FEF3FA → #FBE8F4 → #F6D5EA
- *
- * Shadows follow Rule 9:
- * "one light direction, short and soft, tinted to the card's pastel. No colored glows around the red elements."
  */
 export type PastelEnvKey =
   | "blush"
@@ -353,7 +434,6 @@ export function getDeliverableCardPastelEnv(
   return PASTEL_ENVIRONMENTS.blush;
 }
 
-type BgVariant = "rings" | "dots" | "streaks" | "orb" | "stripes";
 type MagicPatternType = "hexagon" | "dot" | "grid" | "striped";
 type GlowPos =
   | "top-left"
@@ -365,11 +445,9 @@ type GlowPos =
 interface ServiceSceneStageProps {
   ariaLabel: string;
   env: PastelEnvironmentTokens;
-  bgVariant: BgVariant;
   patternType?: MagicPatternType;
   gradientAngle?: number;
   glowPos: GlowPos;
-  groupAngle?: number;
   children: React.ReactNode;
 }
 
@@ -382,18 +460,15 @@ const GLOW_POS_MAP: Record<GlowPos, string> = {
 };
 
 /**
- * Shared Stage Wrapper enforcing FIX RULES 1-10 + Magic UI Patterns:
- * Renders one of the 4 Magic UI patterns ("hexagon" | "dot" | "grid" | "striped")
- * tinted with the card's existing pastel border/accent color (`env.border`).
+ * Shared Pastel Stage Wrapper:
+ * Renders the soft pastel gradient and subtle Magic UI pattern behind crisp white floating UI cards.
  */
 function ServiceSceneStage({
   ariaLabel,
   env,
-  bgVariant,
   patternType = "hexagon",
   gradientAngle = 145,
   glowPos,
-  groupAngle = 0,
   children,
 }: ServiceSceneStageProps) {
   return (
@@ -406,7 +481,7 @@ function ServiceSceneStage({
         color: env.border,
       }}
     >
-      {/* Purely graphic background glow (may bleed off edge) */}
+      {/* Soft Pastel Ambient Glow */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute w-64 h-64 rounded-full blur-2xl ${GLOW_POS_MAP[glowPos]}`}
@@ -425,7 +500,7 @@ function ServiceSceneStage({
         }}
       />
 
-      {/* Magic UI Pattern 1: HexagonPattern using existing card pastel color */}
+      {/* Magic UI Background Pattern */}
       {patternType === "hexagon" && (
         <HexagonPattern
           radius={26}
@@ -434,8 +509,6 @@ function ServiceSceneStage({
           style={{ stroke: env.border, fill: "transparent" }}
         />
       )}
-
-      {/* Magic UI Pattern 2: DotPattern using existing card pastel color */}
       {patternType === "dot" && (
         <DotPattern
           width={18}
@@ -445,8 +518,6 @@ function ServiceSceneStage({
           style={{ color: env.border }}
         />
       )}
-
-      {/* Magic UI Pattern 3: InteractiveGridPattern using existing card pastel color */}
       {patternType === "grid" && (
         <InteractiveGridPattern
           width={32}
@@ -457,8 +528,6 @@ function ServiceSceneStage({
           style={{ color: env.border }}
         />
       )}
-
-      {/* Magic UI Pattern 4: StripedPattern using existing card pastel color */}
       {patternType === "striped" && (
         <StripedPattern
           width={14}
@@ -468,23 +537,16 @@ function ServiceSceneStage({
         />
       )}
 
-      {/* Soft Pastel Contact Shadow */}
+      {/* Soft Contact Shadow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-10 left-1/2 -translate-x-1/2 w-[68%] h-4 rounded-full blur-xl"
+        className="pointer-events-none absolute bottom-9 left-1/2 -translate-x-1/2 w-[66%] h-4 rounded-full blur-xl"
         style={{ background: env.shadowTint }}
       />
 
       {/* Safe Centered Content Zone */}
-      <div className="relative z-10 w-full h-full pt-[56px] pb-[48px] px-4 sm:px-6 flex items-center justify-center">
-        <div
-          className="w-full max-w-[344px] flex flex-col items-center justify-center"
-          style={
-            groupAngle !== 0
-              ? { transform: `rotate(${groupAngle}deg)` }
-              : undefined
-          }
-        >
+      <div className="relative z-10 w-full h-full py-5 sm:py-6 px-4 sm:px-5 flex items-center justify-center">
+        <div className="w-full max-w-[332px] mx-auto flex flex-col items-center justify-center">
           {children}
         </div>
       </div>
@@ -497,100 +559,56 @@ function ServiceSceneStage({
  * ========================================================================== */
 
 /**
- * CARD 1: "Address Feasibility Check"
- * - Pastel: MINT
- * - Layers (2):
- *   1. Supporting Pill aligned to Hero's left edge: GPON Node #TVL-04 • 45m Drop
- *   2. Hero Panel: Coverage Lookup Card with address input & 75% splitter port capacity bar (6 of 8 ports)
- * - Rotation: 0deg (dense text stays at 0deg)
+ * 1. Address Feasibility Check
  */
 export function AddressFeasibilityScene() {
-  const env = PASTEL_ENVIRONMENTS.mint;
   return (
     <ServiceSceneStage
-      ariaLabel="Address feasibility check showing Thiruvallur street lookup and 6 of 8 free GPON splitter ports"
-      env={env}
-      bgVariant="rings"
+      ariaLabel="Address feasibility check for Jaya Nagar, Thiruvallur 602001 showing FTTH Pole 42m away, Rx -16.4 dBm, and Feasible status"
+      env={PASTEL_ENVIRONMENTS.mint}
       patternType="hexagon"
       gradientAngle={135}
       glowPos="center"
-      groupAngle={0}
     >
-      <div className="w-full flex flex-col items-start gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero left edge, 8px gap */}
-        <div
-          className="h-8 px-3 rounded-full bg-white inline-flex items-center gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.chipShadow,
-          }}
-        >
-          <CheckCircle2
-            aria-hidden="true"
-            className="size-4 text-[#DE0203] shrink-0"
-          />
-          <span className="text-[11px] font-semibold text-[#1C1416]">
-            GPON Box #TVL-04
-          </span>
-          <span className="text-[11px] font-medium text-[#6B7280] tabular-nums">
-            • 45m Drop
+      <div className={`${FLOATING_CARD} flex flex-col gap-3`}>
+        {/* Address Header + Feasible Badge */}
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 text-emerald-700">
+              <MapPin aria-hidden="true" className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-semibold leading-tight text-[#010D3B]">
+                Jaya Nagar, Thiruvallur
+              </p>
+              <p className="mt-0.5 truncate font-mono text-[11px] font-medium text-[#4A4F63] tabular-nums">
+                PIN 602001 · GPON FTTH
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+            <CheckCircle2 aria-hidden="true" className="size-3.5 shrink-0" />
+            Feasible
           </span>
         </div>
 
-        {/* Layer 2 (Hero Panel): Fully inside safe zone, 12px radius, 16px padding */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 flex flex-col gap-3"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <MapPin
-                aria-hidden="true"
-                className="size-4 text-[#DE0203] shrink-0"
-              />
-              <span className="text-[14px] font-semibold text-[#1C1416]">
-                14, Bazaar St, Thiruvallur
-              </span>
-            </div>
-            <span
-              className="h-6 px-2 rounded-[6px] inline-flex items-center text-[11px] font-semibold text-[#1C1416] tabular-nums shrink-0"
-              style={{
-                backgroundColor: env.secondaryFill,
-                border: `1px solid ${env.border}`,
-              }}
-            >
-              602001
+        {/* Optical Drop Telemetry Sub-Panel */}
+        <div className="grid grid-cols-2 gap-2 rounded-xl border border-black/[0.06] bg-neutral-50 p-2.5">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="truncate text-[11px] font-medium text-[#4A4F63]">
+              Nearest Node
+            </span>
+            <span className="truncate font-mono text-[12px] font-semibold text-[#010D3B] tabular-nums">
+              FTTH Pole · 42m
             </span>
           </div>
-
-          {/* Nested 8px panel: 6 of 8 ports = 75% exact match */}
-          <div
-            className="rounded-[8px] p-3 flex flex-col gap-2"
-            style={{
-              backgroundColor: env.tileTint,
-              border: `1px solid ${env.border}`,
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[#6B7280]">
-                Splitter Capacity (6 of 8 Ports Free)
-              </span>
-              <span className="text-[14px] font-bold text-[#1C1416] tabular-nums">
-                75%
-              </span>
-            </div>
-            <div
-              className="h-2 w-full rounded-full overflow-hidden"
-              style={{ backgroundColor: env.secondaryFill }}
-            >
-              <div
-                className="h-full rounded-full bg-[#DE0203]"
-                style={{ width: "75%" }}
-              />
-            </div>
+          <div className="flex min-w-0 flex-col gap-0.5 border-l border-black/[0.06] pl-2.5">
+            <span className="truncate text-[11px] font-medium text-[#4A4F63]">
+              Optical Signal
+            </span>
+            <span className="truncate font-mono text-[12px] font-semibold text-emerald-700 tabular-nums">
+              Rx -16.4 dBm
+            </span>
           </div>
         </div>
       </div>
@@ -599,186 +617,198 @@ export function AddressFeasibilityScene() {
 }
 
 /**
- * CARD 2: "Select Your Fibre Plan"
- * - Pastel: BLUSH
- * - Layers (2):
- *   1. Hero Panel: 3-column Plan Selector (50 Mbps, 100 Mbps highlighted in solid #DE0203, 300 Mbps)
- *   2. Supporting Chip aligned to Hero right edge: Home & SME Fibre • ₹0 Install
- * - Rotation: 0deg
+ * 2. Select Your Fibre Plan
  */
 export function SelectFibrePlanScene() {
-  const env = PASTEL_ENVIRONMENTS.blush;
-  const tiers = [
-    { label: "Starter", speed: "50", unit: "Mbps", active: false },
-    { label: "Popular", speed: "100", unit: "Mbps", active: true },
-    { label: "Turbo", speed: "300", unit: "Mbps", active: false },
+  const plans = [
+    {
+      speed: "50 Mbps",
+      sub: "Home Essential",
+      price: "₹650",
+      active: false,
+    },
+    {
+      speed: "150 Mbps · Unlimited",
+      sub: "Most Popular",
+      price: "₹999",
+      active: true,
+    },
+    {
+      speed: "300 Mbps",
+      sub: "4K & Work-From-Home",
+      price: "₹1,499",
+      active: false,
+    },
   ];
 
   return (
     <ServiceSceneStage
-      ariaLabel="Fibre broadband plan selector comparing 50 Mbps, 100 Mbps, and 300 Mbps tiers"
-      env={env}
-      bgVariant="streaks"
+      ariaLabel="Fibre plan selector comparing 50 Mbps at 650 rupees, highlighted 150 Mbps Unlimited at 999 rupees, and 300 Mbps at 1,499 rupees"
+      env={PASTEL_ENVIRONMENTS.blush}
       patternType="dot"
       gradientAngle={160}
       glowPos="top-right"
-      groupAngle={0}
     >
-      <div className="w-full flex flex-col items-end gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero right edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-white inline-flex items-center gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.chipShadow,
-          }}
-        >
-          <span className="size-2 rounded-full bg-[#DE0203]" />
-          <span className="text-[11px] font-semibold text-[#1C1416]">
-            Zero FUP Cap
-          </span>
-          <span className="text-[11px] font-medium text-[#6B7280] tabular-nums">
-            • ₹0 Setup
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Panel): 3 Equal Plan Tiles on 8px grid */}
-        <div className="w-full grid grid-cols-3 gap-2">
-          {tiers.map((t) => (
-            <div
-              key={t.speed}
-              className={`rounded-[12px] p-3 flex flex-col justify-between h-[136px] ${
-                t.active ? "bg-[#DE0203] text-white" : "bg-white text-[#1C1416]"
-              }`}
-              style={{
-                border: t.active ? "1px solid #DE0203" : `1px solid ${env.border}`,
-                boxShadow: env.panelShadow,
-              }}
-            >
-              <span
-                className={`text-[11px] font-semibold ${
-                  t.active ? "text-white/90" : "text-[#6B7280]"
-                }`}
-              >
-                {t.label}
-              </span>
-
-              <div>
-                <p className="text-[28px] font-extrabold leading-none tabular-nums">
-                  {t.speed}
-                </p>
+      <div className={`${FLOATING_CARD} flex flex-col gap-2`}>
+        {plans.map((plan) => (
+          <div
+            key={plan.speed}
+            className={`flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 ${
+              plan.active
+                ? "border border-[#DE0302]/45 bg-red-50/50 shadow-[0_2px_8px_-2px_rgba(222,3,2,0.12)]"
+                : "border border-black/[0.06] bg-neutral-50"
+            }`}
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              {plan.active ? (
+                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#DE0302] text-white">
+                  <Check aria-hidden="true" className="size-3 stroke-[3]" />
+                </span>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-5 shrink-0 rounded-full border border-black/20 bg-white"
+                />
+              )}
+              <div className="min-w-0">
                 <p
-                  className={`text-[11px] font-semibold mt-1 ${
-                    t.active ? "text-white" : "text-[#6B7280]"
+                  className={`truncate text-[12px] leading-tight tabular-nums ${
+                    plan.active
+                      ? "font-semibold text-[#010D3B]"
+                      : "font-medium text-[#010D3B]"
                   }`}
                 >
-                  {t.unit}
+                  {plan.speed}
                 </p>
+                <p className="truncate text-[11px] text-[#4A4F63]">{plan.sub}</p>
               </div>
-
-              <span
-                className={`h-6 rounded-[6px] inline-flex items-center justify-center text-[11px] font-semibold ${
-                  t.active
-                    ? "bg-white text-[#DE0203]"
-                    : "text-[#1C1416]"
-                }`}
-                style={
-                  !t.active
-                    ? {
-                        backgroundColor: env.tileTint,
-                        border: `1px solid ${env.border}`,
-                      }
-                    : undefined
-                }
-              >
-                {t.active ? "Selected" : "Choose"}
-              </span>
             </div>
-          ))}
-        </div>
+
+            <span
+              className={`shrink-0 whitespace-nowrap font-mono text-[12.5px] font-bold tabular-nums ${
+                plan.active ? "text-[#DE0302]" : "text-[#010D3B]"
+              }`}
+            >
+              {plan.price}
+            </span>
+          </div>
+        ))}
       </div>
     </ServiceSceneStage>
   );
 }
 
 /**
- * CARD 3: "Free Fibre Drop & Router Setup"
- * - Pastel: SKY
- * - Layers (2):
- *   1. Hero Panel: 3-Step Turnkey Installation Checklist
- *   2. Supporting Panel aligned to Hero bottom/left edge: Optical Power Rx -18.2 dBm
- * - Rotation: 0deg
+ * 3. Free Fibre Drop & Router Setup
  */
 export function FibreDropRouterScene() {
-  const env = PASTEL_ENVIRONMENTS.sky;
-  const steps = [
-    { title: "Overhead Fibre Drop", meta: "45m Cable" },
-    { title: "Core Fusion Splicing", meta: "0.02 dB Loss" },
-    { title: "Dual-Band Wi-Fi ONT", meta: "5GHz Active" },
-  ];
-
   return (
     <ServiceSceneStage
-      ariaLabel="Fibre drop and router installation stepper with optical signal verification"
-      env={env}
-      bgVariant="dots"
+      ariaLabel="GPON optical drop schematic from OLT Splice to Dual-Band ONT with Rx -17.2 dBm and zero rupee free setup"
+      env={PASTEL_ENVIRONMENTS.sky}
       patternType="grid"
       gradientAngle={120}
       glowPos="bottom-left"
-      groupAngle={0}
     >
-      <div className="w-full flex flex-col items-start gap-2">
-        {/* Layer 1 (Hero Panel): 3-Step Checklist */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 flex flex-col gap-2.5"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[14px] font-semibold text-[#1C1416]">
-              Turnkey Optical Setup
-            </span>
-            <span className="text-[11px] font-bold text-[#DE0203] tabular-nums">
-              3 of 3 Done
-            </span>
+      <div className={`${FLOATING_CARD} flex flex-col gap-3`}>
+        {/* Header */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[12px] font-semibold text-[#010D3B]">
+            GPON Fibre Drop
+          </span>
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 tabular-nums">
+            ₹0 Free Setup
+          </span>
+        </div>
+
+        {/* Optical Schematic Row */}
+        <div className="flex flex-col gap-1.5 rounded-xl border border-black/[0.06] bg-neutral-50 px-2.5 py-3">
+          <div className="flex items-center justify-between gap-1.5">
+            {/* OLT Splice Node */}
+            <div className="flex h-[52px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-black/[0.08] bg-white px-2.5 shadow-xs">
+              <span className="inline-flex size-3.5 items-center justify-center">
+                <span className="size-2.5 rounded-full bg-sky-600 ring-2 ring-sky-100" />
+              </span>
+              <span className="whitespace-nowrap text-[11px] font-semibold leading-none text-[#010D3B]">
+                OLT Splice
+              </span>
+            </div>
+
+            {/* Crisp Horizontal Optical Fibre SVG (OLT Splice ───▶ Dual-Band ONT) */}
+            <div className="flex min-w-0 flex-1 items-center justify-center">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 88 20"
+                fill="none"
+                className="h-5 w-full"
+              >
+                {/* Endpoint anchor dot */}
+                <circle cx="5" cy="10" r="2.5" fill="#0284C7" />
+                {/* Subtle optical cladding track */}
+                <line
+                  x1="8"
+                  y1="10"
+                  x2="80"
+                  y2="10"
+                  stroke="#BAE6FD"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+                {/* Crisp optical core line */}
+                <line
+                  x1="8"
+                  y1="10"
+                  x2="80"
+                  y2="10"
+                  stroke="#0284C7"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                />
+                {/* Glowing signal pulse dot */}
+                <circle cx="44" cy="10" r="6" fill="#10B981" fillOpacity="0.2" />
+                <circle
+                  cx="44"
+                  cy="10"
+                  r="3"
+                  fill="#059669"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.25"
+                />
+                {/* Directional chevron arrowhead */}
+                <path
+                  d="M75 6 L81 10 L75 14"
+                  stroke="#0284C7"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+
+            {/* Dual-Band ONT Node */}
+            <div className="flex h-[52px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-sky-200/80 bg-white px-2.5 shadow-xs">
+              <Router aria-hidden="true" className="size-3.5 text-sky-700" />
+              <span className="whitespace-nowrap text-[11px] font-semibold leading-none text-[#010D3B]">
+                Dual-Band ONT
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-2">
-            {steps.map((s) => (
-              <div
-                key={s.title}
-                className="h-8 rounded-[8px] px-3 flex items-center justify-between"
-                style={{
-                  backgroundColor: env.tileTint,
-                  border: `1px solid ${env.border}`,
-                }}
-              >
-                <div className="flex items-center gap-2">
-                  <span className="size-4 rounded-full bg-[#DE0203] text-white inline-flex items-center justify-center shrink-0">
-                    <Check aria-hidden="true" className="size-3" />
-                  </span>
-                  <span className="text-[12px] font-semibold text-[#1C1416]">
-                    {s.title}
-                  </span>
-                </div>
-                <span className="text-[11px] font-medium text-[#6B7280] tabular-nums">
-                  {s.meta}
-                </span>
-              </div>
-            ))}
+          <div className="flex items-center justify-center">
+            <span className="font-mono text-[10.5px] font-medium text-[#4A4F63] tabular-nums">
+              SC/APC Single-Mode Fibre
+            </span>
           </div>
         </div>
 
-        {/* Layer 2 (Supporting Chip): Aligned to Hero left edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-[#1C1416] text-white inline-flex items-center gap-2"
-          style={{ boxShadow: env.chipShadow }}
-        >
-          <Wifi aria-hidden="true" className="size-4 text-[#DE0203]" />
-          <span className="text-[11px] font-semibold tabular-nums">
-            Optical Rx: -18.2 dBm • Mesh Ready
+        {/* Footer Telemetry */}
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[#4A4F63]">
+            <Wifi aria-hidden="true" className="size-3.5 shrink-0 text-sky-700" />
+            <span className="truncate">2.4 &amp; 5 GHz Wi-Fi</span>
+          </span>
+          <span className="shrink-0 whitespace-nowrap font-mono font-semibold text-[#010D3B] tabular-nums">
+            Rx -17.2 dBm
           </span>
         </div>
       </div>
@@ -787,99 +817,50 @@ export function FibreDropRouterScene() {
 }
 
 /**
- * CARD 4: "Instant Activation & Speed Test"
- * - Pastel: BUTTER
- * - Layers (2):
- *   1. Hero Panel: Circular Radial Speedometer Gauge (28px+ hero number: 100 Mbps)
- *   2. Supporting Panel aligned to Hero vertical center: Symmetrical Upload/Download & 2 ms Ping
- * - Rotation: 0deg
+ * 4. Instant Activation & Speed Test (Bklit Gauge)
  */
 export function InstantActivationScene() {
-  const env = PASTEL_ENVIRONMENTS.butter;
   return (
     <ServiceSceneStage
-      ariaLabel="100 Mbps radial speedometer gauge and 2 millisecond ping verification"
-      env={env}
-      bgVariant="orb"
+      ariaLabel="Instant activation speed test gauge reading 948 Mbps download, 942 Mbps upload, and 4 ms ping"
+      env={PASTEL_ENVIRONMENTS.butter}
       patternType="striped"
-      gradientAngle={150}
-      glowPos="center"
-      groupAngle={0}
+      gradientAngle={140}
+      glowPos="top-left"
     >
-      <div className="w-full flex items-center justify-center gap-4">
-        {/* Layer 1 (Hero Panel): 152px Circular Speedometer Dial */}
-        <div
-          className="relative w-[152px] h-[152px] rounded-full bg-white flex flex-col items-center justify-center shrink-0"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <svg
-            aria-hidden="true"
-            className="absolute inset-2 w-[136px] h-[136px] -rotate-90"
-            viewBox="0 0 120 120"
-          >
-            <circle
-              cx="60"
-              cy="60"
-              r="50"
-              fill="none"
-              stroke={env.secondaryFill}
-              strokeWidth="10"
-              strokeLinecap="round"
-            />
-            {/* 100% full speed test arc (270 deg of 360 deg gauge = 235.6 of 314.15) */}
-            <circle
-              cx="60"
-              cy="60"
-              r="50"
-              fill="none"
-              stroke="#DE0203"
-              strokeWidth="10"
-              strokeLinecap="round"
-              strokeDasharray="314"
-              strokeDashoffset="62"
-            />
-          </svg>
-
-          <span className="text-[11px] font-semibold text-[#6B7280]">
-            LIVE SPEED
+      <div className={`${FLOATING_CARD} flex flex-col gap-2.5`}>
+        {/* Header */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[12px] font-semibold text-[#010D3B]">
+            Line Speed Test
           </span>
-          <span className="text-[28px] font-extrabold text-[#1C1416] leading-none tabular-nums mt-0.5">
-            100
-          </span>
-          <span className="text-[11px] font-bold text-[#DE0203] mt-0.5">
-            Mbps
+          <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+            <CheckCircle2 aria-hidden="true" className="size-3 shrink-0" />
+            Activated
           </span>
         </div>
 
-        {/* Layer 2 (Supporting Panel): Aligned to Hero vertical center */}
-        <div
-          className="flex-1 rounded-[12px] bg-white p-4 flex flex-col gap-3"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div>
-            <span className="text-[11px] font-medium text-[#6B7280] block">
-              Download / Upload
+        {/* Light-Mode Bklit Gauge */}
+        <ChartViewportGate minHeightClass="h-[96px]">
+          <SpeedTestBklitGauge />
+        </ChartViewportGate>
+
+        {/* Upload & Ping Pills */}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="flex min-w-0 items-center justify-between gap-1.5 rounded-xl border border-black/[0.06] bg-neutral-50 px-2.5 py-1.5">
+            <span className="truncate text-[11px] font-medium text-[#4A4F63]">
+              Up
             </span>
-            <span className="text-[16px] font-bold text-[#1C1416] tabular-nums">
-              100 / 100 Mbps
+            <span className="shrink-0 whitespace-nowrap font-mono text-[11.5px] font-semibold text-[#010D3B] tabular-nums">
+              942 Mbps
             </span>
           </div>
-
-          <div
-            className="pt-2 flex items-center justify-between"
-            style={{ borderTop: `1px solid ${env.border}` }}
-          >
-            <span className="text-[11px] font-medium text-[#6B7280]">
-              Core Ping
+          <div className="flex min-w-0 items-center justify-between gap-1.5 rounded-xl border border-black/[0.06] bg-neutral-50 px-2.5 py-1.5">
+            <span className="truncate text-[11px] font-medium text-[#4A4F63]">
+              Ping
             </span>
-            <span className="text-[14px] font-bold text-[#DE0203] tabular-nums">
-              2 ms
+            <span className="shrink-0 whitespace-nowrap font-mono text-[11.5px] font-semibold text-emerald-700 tabular-nums">
+              4 ms
             </span>
           </div>
         </div>
@@ -893,1181 +874,909 @@ export function InstantActivationScene() {
  * ========================================================================== */
 
 /**
- * CARD 5: "1:1 Uncontended Bandwidth"
- * - Pastel: LAVENDER
- * - Layers (2):
- *   1. Supporting Chip aligned to Hero right edge: 1:1 Dedicated Ring • Zero Throttling
- *   2. Hero Panel: Symmetrical 500 Mbps Line Chart with equal 8-hour intervals (00:00, 08:00, 16:00, 24:00)
- * - Rotation: 0deg
+ * 5. 1:1 Uncontended Bandwidth
  */
 export function UncontendedBandwidthScene() {
-  const env = PASTEL_ENVIRONMENTS.lavender;
   return (
     <ServiceSceneStage
-      ariaLabel="Symmetrical 500 Mbps leased line throughput chart from 00:00 to 24:00"
-      env={env}
-      bgVariant="stripes"
+      ariaLabel="1 to 1 dedicated CIR symmetrical bandwidth showing 1,000 Mbps download, 1,000 Mbps upload, and 0 percent shared contention"
+      env={PASTEL_ENVIRONMENTS.lavender}
       patternType="hexagon"
-      gradientAngle={140}
-      glowPos="top-left"
-      groupAngle={0}
+      gradientAngle={145}
+      glowPos="center"
     >
-      <div className="w-full flex flex-col items-end gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero right edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-[#1C1416] text-white inline-flex items-center gap-2"
-          style={{ boxShadow: env.chipShadow }}
-        >
-          <span className="px-1.5 py-0.5 rounded bg-[#DE0203] text-white text-[11px] font-bold tabular-nums leading-none">
-            1:1
+      <div className={`${FLOATING_CARD} flex flex-col gap-3`}>
+        {/* Header */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[12.5px] font-semibold text-[#010D3B]">
+            1:1 Dedicated CIR
           </span>
-          <span className="text-[11px] font-semibold">
-            Dedicated Optical Ring
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-violet-200/70 bg-violet-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-violet-700 tabular-nums">
+            0% Contention
           </span>
         </div>
 
-        {/* Layer 2 (Hero Panel): Symmetrical Area Chart */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 flex flex-col gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-[11px] font-medium text-[#6B7280] block">
-                Symmetrical Throughput
+        {/* Symmetrical Bidirectional Optical Stream Lines (SVG) */}
+        <div className="flex flex-col gap-2.5 rounded-xl border border-black/[0.06] bg-neutral-50 p-3">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2 text-[11.5px]">
+              <span className="min-w-0 truncate font-medium text-[#4A4F63]">
+                Download (DL)
               </span>
-              <span className="text-[16px] font-bold text-[#1C1416] tabular-nums">
-                500 Mbps TX / RX
+              <span className="shrink-0 whitespace-nowrap font-mono font-bold text-[#010D3B] tabular-nums">
+                1,000 Mbps
               </span>
             </div>
-            <span
-              className="h-6 px-2 rounded-[6px] inline-flex items-center text-[11px] font-semibold text-[#1C1416] tabular-nums"
-              style={{
-                backgroundColor: env.secondaryFill,
-                border: `1px solid ${env.border}`,
-              }}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 264 14"
+              fill="none"
+              className="h-[14px] w-full"
             >
-              100% Steady
-            </span>
+              <line
+                x1="6"
+                y1="7"
+                x2="256"
+                y2="7"
+                stroke="#E2E8F0"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+              <line
+                x1="6"
+                y1="7"
+                x2="255"
+                y2="7"
+                stroke="#010D3B"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <circle cx="5" cy="7" r="2.5" fill="#010D3B" />
+              <circle cx="88" cy="7" r="2" fill="#FFFFFF" stroke="#010D3B" strokeWidth="1.25" />
+              <circle cx="176" cy="7" r="2" fill="#FFFFFF" stroke="#010D3B" strokeWidth="1.25" />
+              <path
+                d="M251 3 L257 7 L251 11"
+                stroke="#010D3B"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </div>
 
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2 text-[11.5px]">
+              <span className="min-w-0 truncate font-medium text-[#4A4F63]">
+                Upload (UL)
+              </span>
+              <span className="shrink-0 whitespace-nowrap font-mono font-bold text-violet-700 tabular-nums">
+                1,000 Mbps
+              </span>
+            </div>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 264 14"
+              fill="none"
+              className="h-[14px] w-full"
+            >
+              <line
+                x1="8"
+                y1="7"
+                x2="258"
+                y2="7"
+                stroke="#EDE9FE"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+              <line
+                x1="9"
+                y1="7"
+                x2="258"
+                y2="7"
+                stroke="#7C3AED"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M13 3 L7 7 L13 11"
+                stroke="#7C3AED"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="88" cy="7" r="2" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.25" />
+              <circle cx="176" cy="7" r="2" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.25" />
+              <circle cx="259" cy="7" r="2.5" fill="#7C3AED" />
+            </svg>
+          </div>
+        </div>
+
+        <p className="truncate text-[11px] font-medium text-[#4A4F63]">
+          0% Shared Contention · Guaranteed Symmetrical Fibre
+        </p>
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/**
+ * 6. Static IP Pool Included
+ */
+export function StaticIpPoolScene() {
+  const chips = ["ERP", "VPN", "Mail"];
+
+  return (
+    <ServiceSceneStage
+      ariaLabel="Static IP CIDR subnet pool 103.x.x.24/29 with 6 usable IPs, BGP established, PTR rDNS verified, and ERP, VPN, Mail services"
+      env={PASTEL_ENVIRONMENTS.peach}
+      patternType="dot"
+      gradientAngle={135}
+      glowPos="top-right"
+    >
+      <div className={`${FLOATING_CARD} flex flex-col gap-3`}>
+        {/* CIDR Header */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-amber-200/80 bg-amber-50 text-amber-700">
+              <Globe aria-hidden="true" className="size-4" />
+            </span>
+            <span className="truncate font-mono text-[13px] font-bold text-[#010D3B] tabular-nums">
+              103.x.x.24/29
+            </span>
+          </div>
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-black/[0.08] bg-neutral-100/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#010D3B] tabular-nums">
+            6 Usable IPs
+          </span>
+        </div>
+
+        {/* BGP & rDNS Verification */}
+        <div className="flex flex-col gap-1.5 rounded-xl border border-black/[0.06] bg-neutral-50 px-3 py-2.5">
+          <div className="flex items-center justify-between gap-2 text-[11.5px]">
+            <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[#010D3B]">
+              <span className="size-2 shrink-0 rounded-full bg-emerald-600" />
+              <span className="truncate">BGP Established</span>
+            </span>
+            <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-semibold text-emerald-700">
+              PTR rDNS Verified
+            </span>
+          </div>
+        </div>
+
+        {/* Service Chips */}
+        <div className="grid grid-cols-3 gap-2">
+          {chips.map((chip) => (
+            <span
+              key={chip}
+              className="whitespace-nowrap rounded-lg border border-black/[0.08] bg-neutral-50 py-1.5 text-center font-mono text-[11.5px] font-semibold text-[#010D3B]"
+            >
+              {chip}
+            </span>
+          ))}
+        </div>
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/**
+ * 7. Proactive SLA & Fast MTTR
+ */
+export function ProactiveSlaScene() {
+  return (
+    <ServiceSceneStage
+      ariaLabel="Proactive SLA monitor showing 99.5 percent plus SLA, MTTR under 4 hours, and active 24/7 SNMP and ICMP watch"
+      env={PASTEL_ENVIRONMENTS.mint}
+      patternType="grid"
+      gradientAngle={150}
+      glowPos="bottom-right"
+    >
+      <div className={`${FLOATING_CARD} flex flex-col gap-3`}>
+        {/* Headline Metric + MTTR */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-[11px] font-medium text-[#4A4F63]">
+              Uptime Guarantee
+            </p>
+            <p className="truncate font-mono text-[22px] font-extrabold leading-tight tracking-tight text-[#010D3B] tabular-nums">
+              99.5%+ SLA
+            </p>
+          </div>
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-amber-200/70 bg-amber-50 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-700 tabular-nums">
+            MTTR &lt; 4 hrs
+          </span>
+        </div>
+
+        {/* Uptime Health Bars */}
+        <div
+          aria-hidden="true"
+          className="flex items-center gap-1 rounded-xl border border-black/[0.06] bg-neutral-50 px-2.5 py-2"
+        >
+          {Array.from({ length: 16 }).map((_, idx) => (
+            <span
+              key={idx}
+              className="h-4 flex-1 rounded-xs bg-emerald-500/85"
+            />
+          ))}
+        </div>
+
+        {/* 24/7 SNMP/ICMP Watch */}
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50 px-3 py-2">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold text-emerald-800">
+            <Activity aria-hidden="true" className="size-3.5 shrink-0 text-emerald-700" />
+            <span className="truncate">24/7 SNMP/ICMP Watch</span>
+          </span>
+          <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-bold text-emerald-700">
+            Live
+          </span>
+        </div>
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/**
+ * 8. Scalable up to 1 Gbps+ (Bklit BarChart)
+ */
+export function ScalableGbpsScene() {
+  return (
+    <ServiceSceneStage
+      ariaLabel="Bandwidth scalability bar chart from 10M to 100M, 500M, and 1G+ SFP+ with instant CIR upgrade"
+      env={PASTEL_ENVIRONMENTS.lilacPink}
+      patternType="striped"
+      gradientAngle={130}
+      glowPos="top-left"
+    >
+      <div className={`${FLOATING_CARD} flex flex-col gap-2.5`}>
+        {/* Header */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate font-mono text-[12px] font-bold text-[#010D3B] tabular-nums">
+            10M → 1G+ SFP+
+          </span>
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-violet-200/70 bg-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700">
+            Instant CIR Upgrade
+          </span>
+        </div>
+
+        {/* Light-Mode Bklit BarChart */}
+        <div className="rounded-xl border border-black/[0.06] bg-neutral-50/70 px-2.5 pt-2 pb-1">
+          <ChartViewportGate minHeightClass="h-[106px]">
+            <BandwidthLadderBklitBarChart />
+          </ChartViewportGate>
+        </div>
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/* ============================================================================
+ * SECTION 3: SME BUSINESS INTERNET (Peach → Sky → Butter → Lavender)
+ * ========================================================================== */
+
+/**
+ * 9. Business Traffic Priority Routing
+ */
+export function TrafficPriorityScene() {
+  const queues = [
+    {
+      dscp: "DSCP 46 · EF",
+      app: "VoIP / Zoom",
+      badge: "Priority",
+      badgeClass: "border-red-200/70 bg-red-50 text-[#DE0302]",
+    },
+    {
+      dscp: "DSCP 34 · AF41",
+      app: "Cloud POS / ERP",
+      badge: "High",
+      badgeClass: "border-sky-200/70 bg-sky-50 text-sky-700",
+    },
+    {
+      dscp: "DSCP 0 · BE",
+      app: "Guest Wi-Fi",
+      badge: "Standard",
+      badgeClass: "border-black/[0.08] bg-neutral-100 text-[#4A4F63]",
+    },
+  ];
+
+  return (
+    <ServiceSceneStage
+      ariaLabel="DSCP QoS traffic priority routing queues for VoIP and Zoom Priority, Cloud POS and ERP High, and Guest Wi-Fi Standard"
+      env={PASTEL_ENVIRONMENTS.peach}
+      patternType="hexagon"
+      gradientAngle={140}
+      glowPos="center"
+    >
+      <div className={`${FLOATING_CARD} flex flex-col gap-2`}>
+        {queues.map((q) => (
+          <div
+            key={q.dscp}
+            className="flex items-center justify-between gap-2 rounded-xl border border-black/[0.06] bg-neutral-50 px-3 py-2"
+          >
+            <div className="min-w-0">
+              <p className="truncate font-mono text-[11px] font-semibold text-[#4A4F63] tabular-nums">
+                {q.dscp}
+              </p>
+              <p className="truncate text-[12px] font-semibold text-[#010D3B]">
+                {q.app}
+              </p>
+            </div>
+            <span
+              className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${q.badgeClass}`}
+            >
+              {q.badge}
+            </span>
+          </div>
+        ))}
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/**
+ * 10. Unlimited Price Lock Protection
+ */
+export function PriceLockProtectionScene() {
+  const guarantees = ["₹0 Deposit", "Unlimited Data", "Zero FUP Throttle"];
+
+  return (
+    <ServiceSceneStage
+      ariaLabel="24-month tariff lock protection certificate with zero rupee deposit, unlimited data, and zero FUP throttle"
+      env={PASTEL_ENVIRONMENTS.sky}
+      patternType="dot"
+      gradientAngle={155}
+      glowPos="top-right"
+    >
+      <div className={`${FLOATING_CARD} flex flex-col gap-3`}>
+        {/* Certificate Header */}
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-sky-200/80 bg-sky-50 text-sky-700">
+              <Lock aria-hidden="true" className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-semibold text-[#010D3B]">
+                24-Month Tariff Lock
+              </p>
+              <p className="truncate text-[11px] text-[#4A4F63]">
+                Fixed Commercial Rate
+              </p>
+            </div>
+          </div>
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+            Protected
+          </span>
+        </div>
+
+        {/* Guarantees List */}
+        <div className="flex flex-col gap-1.5 rounded-xl border border-black/[0.06] bg-neutral-50 p-2.5">
+          {guarantees.map((item) => (
+            <div
+              key={item}
+              className="flex min-w-0 items-center gap-2 text-[12px] font-medium text-[#010D3B]"
+            >
+              <CheckCircle2
+                aria-hidden="true"
+                className="size-3.5 shrink-0 text-emerald-600"
+              />
+              <span className="truncate">{item}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/**
+ * 11. 24/7 Commercial Field Dispatch
+ */
+export function CommercialDispatchScene() {
+  return (
+    <ServiceSceneStage
+      ariaLabel="NOC commercial field dispatch ticket SASH-402 with Engineer En Route to Thiruvallur and ETA 1h 40m"
+      env={PASTEL_ENVIRONMENTS.butter}
+      patternType="grid"
+      gradientAngle={130}
+      glowPos="bottom-left"
+    >
+      <div className={`${FLOATING_CARD} flex flex-col gap-3`}>
+        {/* Ticket Header */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate font-mono text-[12.5px] font-bold text-[#010D3B] tabular-nums">
+            #SASH-402
+          </span>
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-amber-200/70 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
+            Engineer En Route
+          </span>
+        </div>
+
+        {/* Unified SVG Dispatch Route Line + Aligned Waypoints */}
+        <div className="flex flex-col gap-1.5 rounded-xl border border-black/[0.06] bg-neutral-50 px-3 py-2.5">
           <svg
             aria-hidden="true"
-            className="w-full h-[64px]"
-            viewBox="0 0 300 64"
+            viewBox="0 0 264 24"
             fill="none"
+            className="h-6 w-full"
           >
-            <defs>
-              <linearGradient id="lavenderFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#E0D6F6" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#EFE9FB" stopOpacity="0.05" />
-              </linearGradient>
-            </defs>
+            {/* Completed segment: Thiruvallur NOC ───▶ En Route */}
             <line
-              x1="0"
-              y1="16"
-              x2="300"
-              y2="16"
-              stroke={env.border}
-              strokeDasharray="4 4"
-            />
-            <line
-              x1="0"
-              y1="44"
-              x2="300"
-              y2="44"
-              stroke={env.border}
-              strokeDasharray="4 4"
-            />
-            <path
-              d="M0 18 C 75 18, 150 18, 300 18 L 300 62 L 0 62 Z"
-              fill="url(#lavenderFill)"
-            />
-            <path
-              d="M0 18 L 300 18"
-              stroke="#DE0203"
-              strokeWidth="2.5"
+              x1="16"
+              y1="12"
+              x2="124"
+              y2="12"
+              stroke="#10B981"
+              strokeWidth="2.25"
               strokeLinecap="round"
             />
             <path
-              d="M0 28 L 300 28"
-              stroke="#1C1416"
+              d="M70 8.5 L75 12 L70 15.5"
+              stroke="#059669"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Upcoming segment: En Route ───▶ Site */}
+            <line
+              x1="140"
+              y1="12"
+              x2="244"
+              y2="12"
+              stroke="#CBD5E1"
               strokeWidth="2"
-              strokeDasharray="5 4"
+              strokeDasharray="4 4"
               strokeLinecap="round"
+            />
+            <path
+              d="M192 8.5 L197 12 L192 15.5"
+              stroke="#94A3B8"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Waypoint 1: Thiruvallur NOC (Completed) */}
+            <circle cx="16" cy="12" r="7.5" fill="#10B981" fillOpacity="0.16" />
+            <circle cx="16" cy="12" r="4.25" fill="#059669" />
+
+            {/* Waypoint 2: En Route (Active) */}
+            <circle cx="132" cy="12" r="8.5" fill="#F59E0B" fillOpacity="0.18" />
+            <circle
+              cx="132"
+              cy="12"
+              r="5"
+              fill="#FEF3C7"
+              stroke="#D97706"
+              strokeWidth="2"
+            />
+            <circle cx="132" cy="12" r="2" fill="#D97706" />
+
+            {/* Waypoint 3: Site (Destination) */}
+            <circle
+              cx="248"
+              cy="12"
+              r="4.25"
+              fill="#FFFFFF"
+              stroke="#94A3B8"
+              strokeWidth="2"
+            />
+          </svg>
+          <div className="grid grid-cols-3 items-center text-[10.5px] font-medium text-[#4A4F63]">
+            <span className="truncate text-left">Thiruvallur NOC</span>
+            <span className="whitespace-nowrap text-center font-semibold text-[#010D3B]">
+              En Route
+            </span>
+            <span className="whitespace-nowrap text-right">Site</span>
+          </div>
+        </div>
+
+        {/* ETA Footer */}
+        <div className="flex items-center justify-between gap-2 text-[11.5px]">
+          <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[#4A4F63]">
+            <Clock aria-hidden="true" className="size-3.5 shrink-0 text-[#010D3B]" />
+            <span className="truncate">24/7 Field Crew</span>
+          </span>
+          <span className="shrink-0 whitespace-nowrap font-mono font-bold text-[#010D3B] tabular-nums">
+            ETA 1h 40m
+          </span>
+        </div>
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/**
+ * 12. Static IP & NVR Port Forwarding
+ */
+export function StaticIpNvrForwardingScene() {
+  const rules = [
+    { port: "TCP 443", service: "ERP" },
+    { port: "TCP 554", service: "RTSP NVR" },
+    { port: "UDP 500", service: "VPN" },
+  ];
+
+  return (
+    <ServiceSceneStage
+      ariaLabel="WAN Static IP NAT and port forwarding table showing TCP 443 ERP, TCP 554 RTSP NVR, and UDP 500 VPN all Open"
+      env={PASTEL_ENVIRONMENTS.lavender}
+      patternType="striped"
+      gradientAngle={145}
+      glowPos="top-right"
+    >
+      <div className={`${FLOATING_CARD} flex flex-col gap-2.5`}>
+        {/* Header */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[12px] font-semibold text-[#010D3B]">
+            WAN Static IP · NAT
+          </span>
+          <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium text-[#4A4F63]">
+            3 Active Rules
+          </span>
+        </div>
+
+        {/* NAT Rows with Crisp Horizontal SVG Arrow Connectors (WAN ──▶ Port) */}
+        <div className="flex flex-col gap-1.5">
+          {rules.map((rule) => (
+            <div
+              key={rule.port}
+              className="flex items-center justify-between gap-2 rounded-xl border border-black/[0.06] bg-neutral-50 px-2.5 py-2"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                <span className="shrink-0 whitespace-nowrap rounded-md border border-violet-200/70 bg-violet-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-violet-700">
+                  WAN
+                </span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 12"
+                  fill="none"
+                  className="h-3 w-6 shrink-0"
+                >
+                  <circle cx="2.5" cy="6" r="1.75" fill="#7C3AED" />
+                  <line
+                    x1="4.5"
+                    y1="6"
+                    x2="20"
+                    y2="6"
+                    stroke="#7C3AED"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M16.5 3 L20.5 6 L16.5 9"
+                    stroke="#7C3AED"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span className="shrink-0 whitespace-nowrap font-mono text-[11.5px] font-bold text-[#010D3B] tabular-nums">
+                  {rule.port}
+                </span>
+                <span className="truncate text-[11px] font-medium text-[#4A4F63]">
+                  {rule.service}
+                </span>
+              </div>
+              <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-emerald-700">
+                Open
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/* ============================================================================
+ * SECTION 4: HD IP CCTV SURVEILLANCE (Sky → Lilac pink → Mint → Peach)
+ * ========================================================================== */
+
+/**
+ * 13. Indoor & Outdoor HD IP Cameras
+ */
+export function HdIpCamerasScene() {
+  const cams = [
+    { name: "Gate", spec: "4K H.265+" },
+    { name: "Lobby", spec: "Dome" },
+    { name: "Bay", spec: "3.2 Mbps" },
+    { name: "Perimeter", spec: "IP67" },
+  ];
+
+  return (
+    <ServiceSceneStage
+      ariaLabel="2 by 2 HD IP camera matrix showing Gate 4K H.265+, Lobby Dome, Bay 3.2 Mbps, and Perimeter IP67 with REC indicator"
+      env={PASTEL_ENVIRONMENTS.sky}
+      patternType="hexagon"
+      gradientAngle={140}
+      glowPos="center"
+    >
+      <div className={`${FLOATING_CARD} flex flex-col gap-2.5`}>
+        {/* Matrix Header */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[12px] font-semibold text-[#010D3B]">
+            HD IP Camera Matrix
+          </span>
+          <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-red-200/70 bg-red-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#DE0302]">
+            <span className="size-1.5 shrink-0 rounded-full bg-[#DE0302]" />
+            REC
+          </span>
+        </div>
+
+        {/* 2x2 Camera Tiles */}
+        <div className="grid grid-cols-2 gap-2">
+          {cams.map((cam) => (
+            <div
+              key={cam.name}
+              className="flex min-w-0 flex-col gap-1 rounded-xl border border-black/[0.06] bg-neutral-50 p-2.5"
+            >
+              <div className="flex items-center justify-between gap-1">
+                <Camera aria-hidden="true" className="size-3.5 shrink-0 text-sky-700" />
+                <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" />
+              </div>
+              <p className="truncate text-[12px] font-semibold text-[#010D3B]">
+                {cam.name}
+              </p>
+              <p className="truncate font-mono text-[11px] font-medium text-[#4A4F63] tabular-nums">
+                {cam.spec}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/**
+ * 14. NVR Storage & Cloud Backup (Bklit RingChart)
+ */
+export function NvrStorageBackupScene() {
+  return (
+    <ServiceSceneStage
+      ariaLabel="NVR storage and cloud backup ring chart showing Local NVR RAID 78 percent, Cloud Mirror 100 percent, and H.265+ 45 days retention"
+      env={PASTEL_ENVIRONMENTS.lilacPink}
+      patternType="dot"
+      gradientAngle={150}
+      glowPos="top-right"
+    >
+      <div className={`${FLOATING_CARD} flex flex-col gap-3`}>
+        {/* Header */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[12px] font-semibold text-[#010D3B]">
+            Local NVR RAID
+          </span>
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-violet-200/70 bg-violet-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-violet-700 tabular-nums">
+            H.265+ · 45 Days
+          </span>
+        </div>
+
+        {/* Light-Mode Bklit RingChart */}
+        <div className="py-0.5">
+          <ChartViewportGate minHeightClass="h-[94px]">
+            <NvrStorageBklitRingChart />
+          </ChartViewportGate>
+        </div>
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/**
+ * 15. Live Smartphone Monitoring
+ */
+export function LiveSmartphoneMonitoringScene() {
+  return (
+    <ServiceSceneStage
+      ariaLabel="Live smartphone monitoring frame showing two live camera tiles and Motion Alert at Gate 1 Just now"
+      env={PASTEL_ENVIRONMENTS.mint}
+      patternType="grid"
+      gradientAngle={135}
+      glowPos="bottom-left"
+    >
+      <div className="w-full max-w-[310px] mx-auto rounded-[24px] border border-black/[0.1] bg-white p-3.5 shadow-[0_12px_30px_-10px_rgba(1,13,59,0.14),0_1px_2px_rgba(1,13,59,0.06)] select-none flex flex-col gap-2.5">
+        {/* Phone Top Notch + Status */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[12px] font-semibold text-[#010D3B]">
+            Live Mobile View
+          </span>
+          <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-emerald-200/70 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+            <span className="size-1.5 shrink-0 rounded-full bg-emerald-600" />
+            Live
+          </span>
+        </div>
+
+        {/* 2 Live Cam Tiles */}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-black/[0.06] bg-neutral-50 p-2.5">
+            <div className="flex items-center justify-between gap-1">
+              <Camera aria-hidden="true" className="size-3.5 shrink-0 text-[#010D3B]" />
+              <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-semibold text-[#DE0302]">
+                LIVE
+              </span>
+            </div>
+            <span className="truncate text-[11.5px] font-semibold text-[#010D3B]">
+              Gate 1 · 4K
+            </span>
+          </div>
+          <div className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-black/[0.06] bg-neutral-50 p-2.5">
+            <div className="flex items-center justify-between gap-1">
+              <Camera aria-hidden="true" className="size-3.5 shrink-0 text-[#010D3B]" />
+              <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-semibold text-emerald-700">
+                HD
+              </span>
+            </div>
+            <span className="truncate text-[11.5px] font-semibold text-[#010D3B]">
+              Main Lobby
+            </span>
+          </div>
+        </div>
+
+        {/* Motion Alert Notification Pill */}
+        <div className="flex items-center gap-2 rounded-xl border border-amber-200/80 bg-amber-50 px-3 py-2">
+          <Bell aria-hidden="true" className="size-3.5 shrink-0 text-amber-700" />
+          <p className="min-w-0 truncate text-[11.5px] font-semibold text-[#010D3B]">
+            Motion Alert · Gate 1{" "}
+            <span className="font-normal text-[#4A4F63]">· Just now</span>
+          </p>
+        </div>
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/**
+ * 16. Clean Cabling & AMC Support
+ */
+export function CleanCablingAmcScene() {
+  return (
+    <ServiceSceneStage
+      ariaLabel="Managed IEEE 802.3at PoE+ switch with 8 of 8 ports active, 148W of 240W power budget, concealed Cat6 cabling, and annual AMC"
+      env={PASTEL_ENVIRONMENTS.peach}
+      patternType="striped"
+      gradientAngle={145}
+      glowPos="top-left"
+    >
+      <div className={`${FLOATING_CARD} flex flex-col gap-3`}>
+        {/* Header */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate font-mono text-[12px] font-bold text-[#010D3B]">
+            IEEE 802.3at PoE+
+          </span>
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 tabular-nums">
+            8/8 Ports
+          </span>
+        </div>
+
+        {/* 8-Port Switch Strip + Power Budget */}
+        <div className="flex flex-col gap-2.5 rounded-xl border border-black/[0.06] bg-neutral-50 p-2.5">
+          <div className="grid grid-cols-8 gap-1.5" aria-hidden="true">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex flex-col items-center gap-1 rounded-md border border-black/[0.08] bg-white py-1.5"
+              >
+                <span className="size-1.5 rounded-full bg-emerald-500" />
+                <span className="h-1.5 w-2.5 rounded-xs bg-[#010D3B]/80" />
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="min-w-0 truncate font-medium text-[#4A4F63]">
+                PoE+ Budget
+              </span>
+              <span className="shrink-0 whitespace-nowrap font-mono font-semibold text-[#010D3B] tabular-nums">
+                148W / 240W
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200/80">
+              <div className="h-full w-[62%] rounded-full bg-[#010D3B]" />
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-medium text-[#4A4F63]">
+          <Wrench aria-hidden="true" className="size-3.5 shrink-0 text-[#010D3B]" />
+          <span className="truncate">Concealed Cat6 · Annual AMC</span>
+        </div>
+      </div>
+    </ServiceSceneStage>
+  );
+}
+
+/* ============================================================================
+ * SECTION 5: INTRANET SOLUTIONS (Butter → Lavender → Blush → Sky)
+ * ========================================================================== */
+
+/**
+ * 17. Multi-Branch Point-to-Point Links
+ */
+export function MultiBranchLinksScene() {
+  const branches = [
+    { label: "Factory", leftClass: "left-[16.6667%]" },
+    { label: "Warehouse", leftClass: "left-1/2" },
+    { label: "Branch", leftClass: "left-[83.3333%]" },
+  ];
+
+  return (
+    <ServiceSceneStage
+      ariaLabel="Hub-and-spoke L2 MPLS topology connecting HQ Core to Factory, Warehouse, and Branch with 0 public hops"
+      env={PASTEL_ENVIRONMENTS.butter}
+      patternType="hexagon"
+      gradientAngle={140}
+      glowPos="center"
+    >
+      <div className={`${FLOATING_CARD} flex flex-col gap-2.5`}>
+        {/* Header */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[12px] font-semibold text-[#010D3B]">
+            L2 MPLS Hub &amp; Spoke
+          </span>
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-sky-200/70 bg-sky-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-sky-700 tabular-nums">
+            0 Public Hops
+          </span>
+        </div>
+
+        {/* Fixed-Proportion Hub-and-Spoke Topology Canvas (100% locked SVG + node centers) */}
+        <div className="relative h-[156px] w-full overflow-hidden rounded-xl border border-black/[0.06] bg-neutral-50">
+          {/* Crisp SVG Hub-to-Spoke Curves locked to percentage X & exact pixel Y */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 300 156"
+            preserveAspectRatio="none"
+            fill="none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+          >
+            <path
+              d="M150 46 V74 C150 86 50 78 50 110"
+              stroke="#0284C7"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              d="M150 46 V110"
+              stroke="#0284C7"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              d="M150 46 V74 C150 86 250 78 250 110"
+              stroke="#0284C7"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
             />
           </svg>
 
-          {/* Rule 7: Equal 8-hour intervals (00:00, 08:00, 16:00, 24:00) */}
-          <div
-            className="flex items-center justify-between text-[11px] font-medium text-[#6B7280] tabular-nums pt-1"
-            style={{ borderTop: `1px solid ${env.border}` }}
-          >
-            <span>00:00</span>
-            <span>08:00</span>
-            <span>16:00</span>
-            <span>24:00</span>
-          </div>
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/**
- * CARD 6: "Static IP Pool Included"
- * - Pastel: PEACH
- * - Layers (2):
- *   1. Hero Panel: Dark CLI Routing Terminal showing /29 subnet routes
- *   2. Supporting Chip aligned to Hero left edge: IPv4 /29 (8 IPs) + IPv6 /64
- * - Rotation: 0deg
- */
-export function StaticIpPoolScene() {
-  const env = PASTEL_ENVIRONMENTS.peach;
-  return (
-    <ServiceSceneStage
-      ariaLabel="BGP routing terminal and static IPv4 slash 29 subnet allocation"
-      env={env}
-      bgVariant="dots"
-      patternType="dot"
-      gradientAngle={130}
-      glowPos="bottom-right"
-      groupAngle={0}
-    >
-      <div className="w-full flex flex-col items-start gap-2">
-        {/* Layer 1 (Hero Panel): Dark Ink Terminal */}
-        <div
-          className="w-full rounded-[12px] bg-[#1C1416] text-white p-4 font-mono flex flex-col gap-2"
-          style={{ boxShadow: env.panelShadow }}
-        >
-          <div className="flex items-center justify-between pb-2 border-b border-white/15">
-            <div className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-[#DE0203]" />
-              <span className="size-2.5 rounded-full bg-white/25" />
-              <span className="size-2.5 rounded-full bg-white/25" />
-            </div>
-            <span className="text-[11px] text-white/70 font-sans font-medium">
-              sash-core-rtr01 • BGP
-            </span>
+          {/* HQ Core Center Node (y: 16px..46px, center x: 50%) */}
+          <div className="absolute left-1/2 top-[16px] z-10 inline-flex h-[30px] -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#010D3B]/15 bg-[#010D3B] px-3 text-[11.5px] font-semibold text-white shadow-xs">
+            <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0 text-sky-300" />
+            <span>HQ Core</span>
           </div>
 
-          <div className="space-y-1 text-[12px] tabular-nums leading-relaxed">
-            <p>
-              <span className="text-[#DE0203] font-bold">$</span> ip route show
-              103.148.204.0/29
-            </p>
-            <p className="text-white/90">103.148.204.10 → GW_PRIMARY</p>
-            <p className="text-white/90">103.148.204.11 → VPN_FIREWALL</p>
-          </div>
-        </div>
-
-        {/* Layer 2 (Supporting Chip): Aligned to Hero left edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-white inline-flex items-center gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.chipShadow,
-          }}
-        >
-          <Terminal aria-hidden="true" className="size-4 text-[#DE0203]" />
-          <span className="text-[11px] font-semibold text-[#1C1416] tabular-nums">
-            8 Usable IPv4 + IPv6 Dual-Stack
-          </span>
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/**
- * CARD 7: "Proactive SLA & Fast MTTR"
- * - Pastel: MINT
- * - Layers (2):
- *   1. Supporting Panel (Left): Solid Red 99.5% SLA Guarantee Card (28px+ hero number)
- *   2. Hero Panel (Right): 30-Day NOC Uptime Matrix (30 cells = 30 days)
- * - Rotation: 0deg
- */
-export function ProactiveSlaScene() {
-  const env = PASTEL_ENVIRONMENTS.mint;
-  return (
-    <ServiceSceneStage
-      ariaLabel="99.5 percent SLA uptime card and 30-day NOC heartbeat calendar"
-      env={env}
-      bgVariant="rings"
-      patternType="grid"
-      gradientAngle={155}
-      glowPos="top-right"
-      groupAngle={0}
-    >
-      <div className="w-full grid grid-cols-12 gap-2 items-stretch">
-        {/* Layer 1 (Supporting Highlight Panel): 5 cols */}
-        <div
-          className="col-span-5 rounded-[12px] bg-[#DE0203] text-white p-3.5 flex flex-col justify-between"
-          style={{ boxShadow: env.panelShadow }}
-        >
-          <span className="text-[11px] font-semibold text-white/90">
-            SLA Uptime
-          </span>
-          <p className="text-[28px] font-extrabold leading-none tabular-nums my-2">
-            99.5%
-          </p>
-          <span className="text-[11px] font-semibold text-white/95 tabular-nums">
-            MTTR &lt; 4 Hr
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Calendar Matrix): 7 cols */}
-        <div
-          className="col-span-7 rounded-[12px] bg-white p-3.5 flex flex-col justify-between"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] font-semibold text-[#1C1416] flex items-center gap-1.5">
-              <CalendarIcon
-                aria-hidden="true"
-                className="size-4 text-[#DE0203]"
-              />
-              30-Day NOC Log
-            </span>
-            <span className="text-[11px] font-bold text-[#1C1416] tabular-nums">
-              30/30
-            </span>
-          </div>
-
-          {/* 30 cells = 3 rows × 10 cols */}
-          <div className="grid grid-cols-10 gap-1 my-2">
-            {Array.from({ length: 30 }).map((_, idx) => (
-              <span
-                key={idx}
-                className={`h-3 rounded-[3px] ${
-                  idx === 29 ? "bg-[#DE0203]" : ""
-                }`}
-                style={
-                  idx !== 29
-                    ? {
-                        backgroundColor: env.bgEnd,
-                        border: `1px solid ${env.border}`,
-                      }
-                    : undefined
-                }
-              />
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between text-[11px] font-medium text-[#6B7280] tabular-nums">
-            <span>Core Latency</span>
-            <span className="font-bold text-[#1C1416]">3.4 ms</span>
-          </div>
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/**
- * CARD 8: "Scalable up to 1 Gbps+"
- * - Pastel: LILAC PINK
- * - Layers (2):
- *   1. Supporting Chip aligned to Hero left edge: Same-Day Upgrade • Zero Hardware Swap
- *   2. Hero Panel: 4-Bar Vertical Capacity Chart where bar heights match labels (100M=25%, 250M=45%, 500M=70%, 1 Gbps=100%)
- * - Rotation: 0deg
- */
-export function ScalableGbpsScene() {
-  const env = PASTEL_ENVIRONMENTS.lilacPink;
-  const bars = [
-    { label: "100M", h: "25%", active: false },
-    { label: "250M", h: "45%", active: false },
-    { label: "500M", h: "70%", active: false },
-    { label: "1 Gbps", h: "100%", active: true },
-  ];
-
-  return (
-    <ServiceSceneStage
-      ariaLabel="Vertical bar chart scaling fiber port capacity from 100 Mbps to 1 Gbps"
-      env={env}
-      bgVariant="streaks"
-      patternType="striped"
-      gradientAngle={145}
-      glowPos="bottom-right"
-      groupAngle={0}
-    >
-      <div className="w-full flex flex-col items-start gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero left edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-white inline-flex items-center gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.chipShadow,
-          }}
-        >
-          <TrendingUp aria-hidden="true" className="size-4 text-[#DE0203]" />
-          <span className="text-[11px] font-semibold text-[#1C1416]">
-            Same-Day Elastic Provisioning
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Bar Chart Panel) */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 flex flex-col gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[14px] font-semibold text-[#1C1416]">
-              Port Capacity Tiers
-            </span>
-            <span
-              className="h-6 px-2 rounded-[6px] inline-flex items-center text-[11px] font-semibold text-[#1C1416] tabular-nums"
-              style={{
-                backgroundColor: env.secondaryFill,
-                border: `1px solid ${env.border}`,
-              }}
-            >
-              10G SFP+ Ready
-            </span>
-          </div>
-
-          <div
-            className="flex items-end justify-between gap-4 h-[76px] pt-2 px-2"
-            style={{ borderBottom: `1px solid ${env.border}` }}
-          >
-            {bars.map((b) => (
-              <div
-                key={b.label}
-                className="flex-1 h-full flex flex-col justify-end items-center"
-              >
-                <div
-                  className={`w-full rounded-t-[6px] ${
-                    b.active ? "bg-[#DE0203]" : ""
-                  }`}
-                  style={
-                    b.active
-                      ? { height: b.h }
-                      : {
-                          height: b.h,
-                          backgroundColor: env.secondaryFill,
-                          border: `1px solid ${env.border}`,
-                        }
-                  }
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-4 text-center text-[11px] font-semibold text-[#6B7280] tabular-nums">
-            {bars.map((b) => (
-              <span
-                key={b.label}
-                className={b.active ? "text-[#1C1416] font-bold" : ""}
-              >
-                {b.label}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/* ============================================================================
- * SECTION 3: SME INTERNET (Peach → Sky → Butter → Lavender)
- * ========================================================================== */
-
-/**
- * CARD 9: "Business Traffic Priority Routing"
- * - Pastel: PEACH
- * - Layers (2):
- *   1. Supporting Chip aligned to Hero right edge: Layer-7 QoS Active • 1.4 ms Jitter
- *   2. Hero Panel: 3-Column QoS Priority Allocation Board (50% + 35% + 15% = 100%)
- * - Rotation: 0deg
- */
-export function TrafficPriorityScene() {
-  const env = PASTEL_ENVIRONMENTS.peach;
-  const lanes = [
-    { tier: "P0 • VoIP", app: "Zoom & SIP", share: "50%", active: true },
-    { tier: "P1 • ERP", app: "POS & SAP", share: "35%", active: false },
-    { tier: "P2 • Bulk", app: "NAS Backup", share: "15%", active: false },
-  ];
-
-  return (
-    <ServiceSceneStage
-      ariaLabel="QoS traffic priority board allocating 50 percent to VoIP, 35 percent to Cloud ERP, and 15 percent to Bulk backup"
-      env={env}
-      bgVariant="dots"
-      patternType="hexagon"
-      gradientAngle={125}
-      glowPos="top-left"
-      groupAngle={0}
-    >
-      <div className="w-full flex flex-col items-end gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero right edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-[#DE0203] text-white inline-flex items-center gap-2"
-          style={{ boxShadow: env.chipShadow }}
-        >
-          <span className="text-[11px] font-semibold tabular-nums">
-            Layer-7 QoS • 1.4 ms VoIP Jitter
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Panel): 3 Priority Columns totaling 100% */}
-        <div
-          className="w-full rounded-[12px] bg-white p-3.5 grid grid-cols-3 gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          {lanes.map((l) => (
-            <div
-              key={l.tier}
-              className="rounded-[8px] p-2.5 flex flex-col justify-between h-[116px]"
-              style={{
-                backgroundColor: env.tileTint,
-                border: l.active
-                  ? "1.5px solid #DE0203"
-                  : `1px solid ${env.border}`,
-              }}
-            >
-              <span className="text-[11px] font-bold text-[#1C1416]">
-                {l.tier}
-              </span>
-              <div>
-                <p className="text-[20px] font-extrabold text-[#1C1416] tabular-nums leading-none">
-                  {l.share}
-                </p>
-                <p className="text-[11px] font-medium text-[#6B7280] mt-1">
-                  {l.app}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/**
- * CARD 10: "Unlimited Price Lock Protection"
- * - Pastel: SKY
- * - Layers (2):
- *   1. Hero Panel: Commercial Billing Settings Panel with 2 semantic toggle rows
- *   2. Supporting Chip aligned to Hero left edge: Truly Unlimited Data • 18% GST Invoice
- * - Rotation: 0deg
- */
-export function PriceLockProtectionScene() {
-  const env = PASTEL_ENVIRONMENTS.sky;
-  const toggles = [
-    { label: "Fixed Commercial Tariff", sub: "0% Annual Hike" },
-    { label: "Unlimited Data Protection", sub: "No FUP Throttle" },
-  ];
-
-  return (
-    <ServiceSceneStage
-      ariaLabel="Commercial tariff lock settings panel with active switches for fixed pricing and unlimited data"
-      env={env}
-      bgVariant="orb"
-      patternType="dot"
-      gradientAngle={165}
-      glowPos="bottom-left"
-      groupAngle={0}
-    >
-      <div className="w-full flex flex-col items-start gap-2">
-        {/* Layer 1 (Hero Panel) */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 flex flex-col gap-2.5"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[14px] font-semibold text-[#1C1416] flex items-center gap-2">
-              <Lock aria-hidden="true" className="size-4 text-[#DE0203]" />
-              Tariff Lock Controls
-            </span>
-            <span
-              className="h-6 px-2 rounded-[6px] inline-flex items-center text-[11px] font-semibold text-[#1C1416]"
-              style={{
-                backgroundColor: env.secondaryFill,
-                border: `1px solid ${env.border}`,
-              }}
-            >
-              Locked
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            {toggles.map((t) => (
-              <div
-                key={t.label}
-                className="rounded-[8px] px-3 py-2 flex items-center justify-between"
-                style={{
-                  backgroundColor: env.tileTint,
-                  border: `1px solid ${env.border}`,
-                }}
-              >
-                <div>
-                  <p className="text-[12px] font-semibold text-[#1C1416]">
-                    {t.label}
-                  </p>
-                  <p className="text-[11px] text-[#6B7280]">{t.sub}</p>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked="true"
-                  aria-label={t.label}
-                  tabIndex={-1}
-                  className="w-9 h-5 rounded-full bg-[#DE0203] p-0.5 flex items-center justify-end shrink-0"
-                >
-                  <span className="size-4 rounded-full bg-white" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Layer 2 (Supporting Chip): Aligned to Hero left edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-[#1C1416] text-white inline-flex items-center gap-2"
-          style={{ boxShadow: env.chipShadow }}
-        >
-          <span className="text-[11px] font-semibold tabular-nums">
-            B2B GST Input Credit Included
-          </span>
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/**
- * CARD 11: "24/7 Commercial Field Dispatch"
- * - Pastel: BUTTER
- * - Layers (2):
- *   1. Supporting Chip aligned to Hero right edge: Splice Van #03 • ETA 14 Mins
- *   2. Hero Panel: Field Engineer Dispatch Chat Thread
- * - Rotation: 0deg
- */
-export function CommercialDispatchScene() {
-  const env = PASTEL_ENVIRONMENTS.butter;
-  return (
-    <ServiceSceneStage
-      ariaLabel="24/7 commercial field engineer dispatch thread and 14 minute splice van ETA"
-      env={env}
-      bgVariant="rings"
-      patternType="grid"
-      gradientAngle={135}
-      glowPos="center"
-      groupAngle={0}
-    >
-      <div className="w-full flex flex-col items-end gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero right edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-[#1C1416] text-white inline-flex items-center gap-2"
-          style={{ boxShadow: env.chipShadow }}
-        >
-          <Clock aria-hidden="true" className="size-4 text-[#DE0203]" />
-          <span className="text-[11px] font-semibold tabular-nums">
-            Splice Van #03 • ETA 14 Mins
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Chat Panel) */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 flex flex-col gap-2.5"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div
-            className="flex items-center justify-between pb-2"
-            style={{ borderBottom: `1px solid ${env.border}` }}
-          >
-            <div className="flex items-center gap-2.5">
-              <Avatar className="size-8">
-                <AvatarFallback
-                  className="text-[#1C1416] text-[11px] font-bold"
-                  style={{ backgroundColor: env.secondaryFill }}
-                >
-                  RK
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <p className="text-[12px] font-semibold text-[#1C1416] leading-tight">
-                  Rajesh K. • Lead Splicer
-                </p>
-                <p className="text-[11px] text-[#6B7280]">
-                  Thiruvallur Field Unit
-                </p>
-              </div>
-            </div>
-            <span
-              className="h-6 px-2 rounded-[6px] inline-flex items-center text-[11px] font-semibold text-[#1C1416]"
-              style={{
-                backgroundColor: env.secondaryFill,
-                border: `1px solid ${env.border}`,
-              }}
-            >
-              En Route
-            </span>
-          </div>
-
-          <div className="rounded-[8px] bg-[#DE0203] text-white px-3 py-2 flex items-center justify-between">
-            <span className="text-[12px] font-medium">
-              Fusion splicer team arriving at Gate 2.
-            </span>
-            <span className="text-[11px] font-semibold tabular-nums ml-2 shrink-0">
-              14m
-            </span>
-          </div>
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/**
- * CARD 12: "Static IP & NVR Port Forwarding"
- * - Pastel: LAVENDER
- * - Layers (2):
- *   1. Supporting Chip aligned to Hero left edge: WAN Static IP 103.148.204.18
- *   2. Hero Panel: 3-Row NAT Port Forwarding Data Table (:554 RTSP, :443 VPN, :8000 NVR)
- * - Rotation: 0deg
- */
-export function StaticIpNvrForwardingScene() {
-  const env = PASTEL_ENVIRONMENTS.lavender;
-  const rows = [
-    { proto: "RTSP Stream", port: ":554", host: "192.168.1.50" },
-    { proto: "SSL VPN", port: ":443", host: "192.168.1.10" },
-    { proto: "NVR Server", port: ":8000", host: "192.168.1.50" },
-  ];
-
-  return (
-    <ServiceSceneStage
-      ariaLabel="NAT port forwarding table mapping RTSP, SSL VPN, and NVR ports to local IP addresses"
-      env={env}
-      bgVariant="stripes"
-      patternType="striped"
-      gradientAngle={150}
-      glowPos="top-right"
-      groupAngle={0}
-    >
-      <div className="w-full flex flex-col items-start gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero left edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-[#1C1416] text-white inline-flex items-center gap-2"
-          style={{ boxShadow: env.chipShadow }}
-        >
-          <span className="size-2 rounded-full bg-[#DE0203]" />
-          <span className="text-[11px] font-semibold tabular-nums">
-            WAN IP: 103.148.204.18
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Data Table Panel) */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 flex flex-col gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div className="grid grid-cols-12 text-[11px] font-semibold text-[#6B7280] px-2">
-            <span className="col-span-5">Service</span>
-            <span className="col-span-3">Port</span>
-            <span className="col-span-4 text-right">Status</span>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            {rows.map((r) => (
-              <div
-                key={r.port}
-                className="grid grid-cols-12 items-center rounded-[8px] px-2.5 py-1.5 text-[12px] tabular-nums"
-                style={{
-                  backgroundColor: env.tileTint,
-                  border: `1px solid ${env.border}`,
-                }}
-              >
-                <span className="col-span-5 font-semibold text-[#1C1416]">
-                  {r.proto}
-                </span>
-                <span className="col-span-3 font-bold text-[#1C1416]">
-                  {r.port}
-                </span>
-                <span className="col-span-4 justify-self-end px-2 py-0.5 rounded bg-[#DE0203] text-white text-[11px] font-semibold">
-                  OPEN
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/* ============================================================================
- * SECTION 4: CCTV SURVEILLANCE (Sky → Lilac pink → Mint → Peach)
- * ========================================================================== */
-
-/**
- * CARD 13: "Indoor & Outdoor HD IP Cameras"
- * - Pastel: SKY
- * - Layers (2):
- *   1. Supporting Chip aligned to Hero right edge: IP67 Weatherproof • 30m IR Night Vision
- *   2. Hero Panel: 3-Mode Optics Profile Swatches (Daylight WDR, ColorVu Night, Smart IR)
- * - Rotation: 0deg
- */
-export function HdIpCamerasScene() {
-  const env = PASTEL_ENVIRONMENTS.sky;
-  const profiles = [
-    { name: "Day WDR", spec: "120 dB", bg: "#E4F1FC", dark: false },
-    { name: "ColorVu", spec: "F1.0 LED", bg: "#D0E6FA", dark: false },
-    { name: "Smart IR", spec: "30m 0 Lux", bg: "#1C1416", dark: true },
-  ];
-
-  return (
-    <ServiceSceneStage
-      ariaLabel="4K IP67 CCTV camera optical sensor profiles for daylight WDR, ColorVu, and 30 meter infrared night vision"
-      env={env}
-      bgVariant="rings"
-      patternType="hexagon"
-      gradientAngle={140}
-      glowPos="bottom-left"
-      groupAngle={0}
-    >
-      <div className="w-full flex flex-col items-end gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero right edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-white inline-flex items-center gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.chipShadow,
-          }}
-        >
-          <Camera aria-hidden="true" className="size-4 text-[#DE0203]" />
-          <span className="text-[11px] font-semibold text-[#1C1416]">
-            IP67 Weatherproof • 4K UHD
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Swatch Grid Panel) */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 grid grid-cols-3 gap-2.5"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          {profiles.map((p) => (
-            <div
-              key={p.name}
-              className="rounded-[8px] p-2.5 flex flex-col justify-between h-[112px]"
-              style={{
-                backgroundColor: env.tileTint,
-                border: `1px solid ${env.border}`,
-              }}
-            >
-              <div
-                className="h-10 w-full rounded-[6px] flex items-center justify-end px-2"
-                style={{
-                  backgroundColor: p.bg,
-                  border: `1px solid ${env.border}`,
-                }}
-              >
-                <span
-                  className={`size-2.5 rounded-full ${
-                    p.dark ? "bg-[#DE0203]" : "bg-[#1C1416]"
-                  }`}
-                />
-              </div>
-              <div>
-                <p className="text-[12px] font-bold text-[#1C1416]">
-                  {p.name}
-                </p>
-                <p className="text-[11px] font-medium text-[#6B7280] tabular-nums">
-                  {p.spec}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/**
- * CARD 14: "NVR Storage & Cloud Backup"
- * - Pastel: LILAC PINK
- * - Layers (2):
- *   1. Supporting Chip aligned to Hero left edge: WD Purple 8.0 TB • 45 Days Retention
- *   2. Hero Panel: NVR Storage Capacity (6.0 of 8.0 TB = 75% exact match) & Cloud Sync status
- * - Rotation: 0deg
- */
-export function NvrStorageBackupScene() {
-  const env = PASTEL_ENVIRONMENTS.lilacPink;
-  return (
-    <ServiceSceneStage
-      ariaLabel="NVR surveillance storage showing 6.0 of 8.0 TB used at 75 percent and H.265 plus compression"
-      env={env}
-      bgVariant="streaks"
-      patternType="dot"
-      gradientAngle={160}
-      glowPos="top-left"
-      groupAngle={0}
-    >
-      <div className="w-full flex flex-col items-start gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero left edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-white inline-flex items-center gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.chipShadow,
-          }}
-        >
-          <HardDrive aria-hidden="true" className="size-4 text-[#DE0203]" />
-          <span className="text-[11px] font-semibold text-[#1C1416] tabular-nums">
-            WD Purple RAID • 45-Day FIFO Loop
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Panel): 6.0 TB / 8.0 TB = 75% exact match */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 flex flex-col gap-3"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <UploadCloud
-                aria-hidden="true"
-                className="size-4 text-[#DE0203]"
-              />
-              <span className="text-[14px] font-semibold text-[#1C1416]">
-                NVR &amp; Cloud Vault
-              </span>
-            </div>
-            <span
-              className="h-6 px-2 rounded-[6px] inline-flex items-center text-[11px] font-semibold text-[#1C1416] tabular-nums"
-              style={{
-                backgroundColor: env.secondaryFill,
-                border: `1px solid ${env.border}`,
-              }}
-            >
-              H.265+ (-50%)
-            </span>
-          </div>
-
-          <div
-            className="rounded-[8px] p-3 flex flex-col gap-2"
-            style={{
-              backgroundColor: env.tileTint,
-              border: `1px solid ${env.border}`,
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-medium text-[#6B7280] tabular-nums">
-                6.0 TB of 8.0 TB Indexed
-              </span>
-              <span className="text-[14px] font-bold text-[#1C1416] tabular-nums">
-                75%
-              </span>
-            </div>
-            <div
-              className="h-2 w-full rounded-full overflow-hidden"
-              style={{ backgroundColor: env.secondaryFill }}
-            >
-              <div
-                className="h-full rounded-full bg-[#DE0203]"
-                style={{ width: "75%" }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/**
- * CARD 15: "Live Smartphone Monitoring"
- * - Pastel: MINT
- * - Layers (2):
- *   1. Hero Panel (Left): Mobile App Live Feed Card (CAM-01 Main Gate • 4K 30 FPS)
- *   2. Supporting Panel (Right, aligned to Hero top/bottom): Stream Telemetry (0.2s Latency, iOS & Android)
- * - Rotation: 0deg
- */
-export function LiveSmartphoneMonitoringScene() {
-  const env = PASTEL_ENVIRONMENTS.mint;
-  return (
-    <ServiceSceneStage
-      ariaLabel="Smartphone live CCTV viewing interface with 0.2 second SASH fibre latency"
-      env={env}
-      bgVariant="orb"
-      patternType="grid"
-      gradientAngle={130}
-      glowPos="center"
-      groupAngle={0}
-    >
-      <div className="w-full grid grid-cols-12 gap-2 items-stretch">
-        {/* Layer 1 (Hero Mobile Feed Frame): 7 cols */}
-        <div
-          className="col-span-7 rounded-[12px] bg-[#1C1416] text-white p-3.5 flex flex-col justify-between"
-          style={{ boxShadow: env.panelShadow }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] font-semibold">CAM 01 • Gate</span>
-            <span className="px-2 py-0.5 rounded bg-[#DE0203] text-[11px] font-bold">
-              LIVE
-            </span>
-          </div>
-
-          <div className="my-2 rounded-[8px] bg-white/10 border border-white/15 p-3 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] text-white/70">Stream Quality</p>
-              <p className="text-[14px] font-bold tabular-nums">
-                4K • 30 FPS
-              </p>
-            </div>
-            <span className="size-3 rounded-full bg-[#DE0203]" />
-          </div>
-
-          <div className="h-7 rounded-[6px] bg-[#DE0203] text-white flex items-center justify-center text-[11px] font-semibold">
-            PTZ &amp; Instant Clip
-          </div>
-        </div>
-
-        {/* Layer 2 (Supporting Telemetry Card): 5 cols */}
-        <div
-          className="col-span-5 rounded-[12px] bg-white p-3.5 flex flex-col justify-between"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div>
-            <span className="text-[11px] font-medium text-[#6B7280] block">
-              Fibre Latency
-            </span>
-            <span className="text-[20px] font-extrabold text-[#1C1416] tabular-nums">
-              0.2s
-            </span>
-          </div>
-
-          <div
-            className="pt-2"
-            style={{ borderTop: `1px solid ${env.border}` }}
-          >
-            <span className="text-[11px] font-medium text-[#6B7280] block">
-              Mobile App
-            </span>
-            <span className="text-[12px] font-bold text-[#1C1416]">
-              iOS &amp; Android
-            </span>
-          </div>
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/**
- * CARD 16: "Clean Cabling & Local AMC Support"
- * - Pastel: PEACH
- * - Layers (2):
- *   1. Supporting Chip aligned to Hero left edge: PoE+ Budget 60W of 120W (50%)
- *   2. Hero Panel: AMC Sign-Off Form with Conduit Spec & Verified Checkboxes
- * - Rotation: 0deg
- */
-export function CleanCablingAmcScene() {
-  const env = PASTEL_ENVIRONMENTS.peach;
-  return (
-    <ServiceSceneStage
-      ariaLabel="CCTV structured cabling and quarterly AMC inspection form"
-      env={env}
-      bgVariant="dots"
-      patternType="striped"
-      gradientAngle={150}
-      glowPos="bottom-right"
-      groupAngle={0}
-    >
-      <div className="w-full flex flex-col items-start gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero left edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-white inline-flex items-center gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.chipShadow,
-          }}
-        >
-          <Wrench aria-hidden="true" className="size-4 text-[#DE0203]" />
-          <span className="text-[11px] font-semibold text-[#1C1416] tabular-nums">
-            PoE+ Switch: 60W / 120W (50%)
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Form Panel) */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 flex flex-col gap-3"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[14px] font-semibold text-[#1C1416]">
-              Quarterly AMC Audit
-            </span>
-            <span className="h-6 px-2.5 rounded-[6px] bg-[#DE0203] text-white inline-flex items-center text-[11px] font-semibold">
-              Passed
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <div
-              className="h-9 rounded-[8px] px-3 flex items-center gap-2"
-              style={{
-                backgroundColor: env.tileTint,
-                border: `1px solid ${env.border}`,
-              }}
-            >
-              <span className="size-4 rounded-[4px] bg-[#1C1416] text-white inline-flex items-center justify-center shrink-0">
-                <Check aria-hidden="true" className="size-3" />
-              </span>
-              <span className="text-[12px] font-semibold text-[#1C1416]">
-                PVC Conduit
-              </span>
-            </div>
-
-            <div
-              className="h-9 rounded-[8px] px-3 flex items-center gap-2"
-              style={{
-                backgroundColor: env.tileTint,
-                border: `1px solid ${env.border}`,
-              }}
-            >
-              <span className="size-4 rounded-[4px] bg-[#1C1416] text-white inline-flex items-center justify-center shrink-0">
-                <Check aria-hidden="true" className="size-3" />
-              </span>
-              <span className="text-[12px] font-semibold text-[#1C1416]">
-                Lens Calibrated
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </ServiceSceneStage>
-  );
-}
-
-/* ============================================================================
- * SECTION 5: INTRANET (Butter → Lavender → Blush → Sky)
- * ========================================================================== */
-
-/**
- * CARD 17: "Multi-Branch Point-to-Point Links"
- * - Pastel: BUTTER
- * - Layers (2):
- *   1. Supporting Search Bar aligned to Hero full width: connect --p2p-mesh (⌘K)
- *   2. Hero Panel: 2 Active Branch Layer-2 P2P Trunk Routes with sub-2ms RTT
- * - Rotation: 0deg
- */
-export function MultiBranchLinksScene() {
-  const env = PASTEL_ENVIRONMENTS.butter;
-  const routes = [
-    { name: "HQ Core ↔ Plant 02", rtt: "1.2 ms", active: true },
-    { name: "HQ Core ↔ Warehouse", rtt: "1.8 ms", active: false },
-  ];
-
-  return (
-    <ServiceSceneStage
-      ariaLabel="Multi-branch point-to-point fiber trunk directory showing 1.2 millisecond latency between HQ Core and Plant 02"
-      env={env}
-      bgVariant="stripes"
-      patternType="hexagon"
-      gradientAngle={135}
-      glowPos="center"
-      groupAngle={0}
-    >
-      <div className="w-full flex flex-col gap-2">
-        {/* Layer 1 (Supporting Command Bar): Aligned to Hero left & right edges */}
-        <div
-          className="w-full h-9 rounded-full bg-white px-4 flex items-center justify-between"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.chipShadow,
-          }}
-        >
-          <div className="flex items-center gap-2">
-            <Search aria-hidden="true" className="size-4 text-[#DE0203]" />
-            <span className="text-[12px] font-mono font-semibold text-[#1C1416]">
-              connect --p2p-mesh
-            </span>
-          </div>
+          {/* Crisp Non-Distorting Endpoint Anchor Dots */}
           <span
-            className="px-2 py-0.5 rounded text-[11px] font-mono font-semibold text-[#1C1416]"
-            style={{
-              backgroundColor: env.secondaryFill,
-              border: `1px solid ${env.border}`,
-            }}
-          >
-            1 Gbps
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Branch Topology Panel) */}
-        <div
-          className="w-full rounded-[12px] bg-white p-3.5 flex flex-col gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          {routes.map((r) => (
-            <div
-              key={r.name}
-              className={`h-10 rounded-[8px] px-3 flex items-center justify-between ${
-                r.active ? "bg-[#DE0203] text-white" : "text-[#1C1416]"
-              }`}
-              style={
-                !r.active
-                  ? {
-                      backgroundColor: env.tileTint,
-                      border: `1px solid ${env.border}`,
-                    }
-                  : undefined
-              }
-            >
-              <div className="flex items-center gap-2">
-                <Network aria-hidden="true" className="size-4 shrink-0" />
-                <span className="text-[12px] font-semibold">{r.name}</span>
-              </div>
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-[46px] z-20 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-600 ring-2 ring-white"
+          />
+          {branches.map((branch) => (
+            <React.Fragment key={branch.label}>
               <span
-                className={`px-2 py-0.5 rounded text-[11px] font-bold tabular-nums ${
-                  r.active
-                    ? "bg-white text-[#DE0203]"
-                    : "bg-white text-[#1C1416]"
-                }`}
+                aria-hidden="true"
+                className={`pointer-events-none absolute ${branch.leftClass} top-[110px] z-20 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-600 ring-2 ring-white`}
+              />
+              {/* Satellite Pill (y: 110px..140px, centered dead-on SVG endpoint) */}
+              <div
+                className={`absolute ${branch.leftClass} top-[110px] z-10 flex h-[30px] w-[30%] -translate-x-1/2 items-center justify-center rounded-lg border border-black/[0.08] bg-white px-1.5 text-center shadow-xs`}
               >
-                {r.rtt}
-              </span>
-            </div>
+                <span className="truncate text-[11px] font-semibold text-[#010D3B]">
+                  {branch.label}
+                </span>
+              </div>
+            </React.Fragment>
           ))}
         </div>
       </div>
@@ -2076,79 +1785,53 @@ export function MultiBranchLinksScene() {
 }
 
 /**
- * CARD 18: "Isolated VLAN & Security"
- * - Pastel: LAVENDER
- * - Layers (2):
- *   1. Supporting Chip aligned to Hero right edge: 802.1Q VLAN #204 • AES-256
- *   2. Hero Panel: Air-Gapped Firewall Policy Card (Public Internet BLOCKED, Private LAN VERIFIED)
- * - Rotation: 0deg (No stacked hidden back cards, Rule 2)
+ * 18. Isolated VLAN & Security
  */
 export function IsolatedVlanSecurityScene() {
-  const env = PASTEL_ENVIRONMENTS.lavender;
+  const vlans = [
+    { id: "VLAN 10", name: "ERP & Billing" },
+    { id: "VLAN 20", name: "Voice / HR" },
+    { id: "VLAN 30", name: "CCTV" },
+  ];
+
   return (
     <ServiceSceneStage
-      ariaLabel="Isolated VLAN security policy blocking public internet ingress and verifying private 802.1Q tunnel"
-      env={env}
-      bgVariant="rings"
+      ariaLabel="IEEE 802.1Q VLAN isolation table for VLAN 10 ERP and Billing, VLAN 20 Voice and HR, and VLAN 30 CCTV with Public Net Blocked"
+      env={PASTEL_ENVIRONMENTS.lavender}
       patternType="dot"
-      gradientAngle={155}
-      glowPos="top-left"
-      groupAngle={0}
+      gradientAngle={150}
+      glowPos="top-right"
     >
-      <div className="w-full flex flex-col items-end gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero right edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-white inline-flex items-center gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.chipShadow,
-          }}
-        >
-          <Lock aria-hidden="true" className="size-4 text-[#DE0203]" />
-          <span className="text-[11px] font-semibold text-[#1C1416] tabular-nums">
-            802.1Q VLAN #204 • AES-256
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Security Alert Panel) */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 flex flex-col gap-2.5"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="size-8 rounded-[8px] bg-[#DE0203] text-white flex items-center justify-center shrink-0">
-                <ShieldAlert aria-hidden="true" className="size-4" />
-              </div>
-              <div>
-                <p className="text-[14px] font-semibold text-[#1C1416] leading-tight">
-                  Public WAN Ingress
-                </p>
-                <p className="text-[11px] text-[#6B7280]">
-                  Air-Gapped Optical Intranet
-                </p>
-              </div>
-            </div>
-            <span className="h-6 px-2.5 rounded-full bg-[#DE0203] text-white inline-flex items-center text-[11px] font-bold">
-              BLOCKED
-            </span>
-          </div>
-
+      <div className={`${FLOATING_CARD} flex flex-col gap-2`}>
+        {/* 3 VLAN Rows */}
+        {vlans.map((vlan) => (
           <div
-            className="h-8 rounded-[8px] px-3 flex items-center justify-between text-[11px] font-semibold text-[#1C1416]"
-            style={{
-              backgroundColor: env.tileTint,
-              border: `1px solid ${env.border}`,
-            }}
+            key={vlan.id}
+            className="flex items-center justify-between gap-2 rounded-xl border border-black/[0.06] bg-neutral-50 px-3 py-2"
           >
-            <span>MAC ACL Whitelist</span>
-            <span className="tabular-nums text-[#6B7280]">
-              42 Endpoints Verified
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 whitespace-nowrap font-mono text-[11.5px] font-bold text-[#010D3B] tabular-nums">
+                {vlan.id}
+              </span>
+              <span className="truncate text-[11.5px] font-medium text-[#4A4F63]">
+                {vlan.name}
+              </span>
+            </div>
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-violet-200/70 bg-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700">
+              Isolated
             </span>
           </div>
+        ))}
+
+        {/* Public Net Blocked Footer */}
+        <div className="mt-0.5 flex items-center justify-between gap-2 rounded-xl border border-red-200/70 bg-red-50 px-3 py-1.5">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold text-[#DE0302]">
+            <Ban aria-hidden="true" className="size-3.5 shrink-0" />
+            <span className="truncate">Public Net Blocked</span>
+          </span>
+          <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium text-[#4A4F63]">
+            802.1Q
+          </span>
         </div>
       </div>
     </ServiceSceneStage>
@@ -2156,73 +1839,70 @@ export function IsolatedVlanSecurityScene() {
 }
 
 /**
- * CARD 19: "High-Speed Local File & Voice Sharing"
- * - Pastel: BLUSH
- * - Layers (2):
- *   1. Supporting Chip aligned to Hero left edge: SIP Ext #104 ↔ #208 • 0.8 ms Jitter
- *   2. Hero Panel: 12-Bar Audio Waveform & 940 Mbps SMB LAN Throughput Card
- * - Rotation: 0deg
+ * 19. High-Speed Local File & Voice Sharing
  */
 export function LocalFileVoiceSharingScene() {
-  const env = PASTEL_ENVIRONMENTS.blush;
-  const waveHeights = [40, 75, 100, 60, 85, 95, 50, 80, 100, 65, 90, 55];
+  const eqHeights = [45, 85, 60, 100, 70, 40];
 
   return (
     <ServiceSceneStage
-      ariaLabel="Local SIP voice intercom waveform and 940 Mbps LAN file sharing console"
-      env={env}
-      bgVariant="streaks"
+      ariaLabel="High-speed local file and voice sharing showing Shared NAS transfer of Plant_CAD_v4.dwg 4.2 GB at 10 Gbps 94 percent and VoIP call Ext 204 to Ext 108 with DSCP 46 and 0.4 ms jitter"
+      env={PASTEL_ENVIRONMENTS.blush}
       patternType="grid"
-      gradientAngle={125}
+      gradientAngle={140}
       glowPos="bottom-left"
-      groupAngle={0}
     >
-      <div className="w-full flex flex-col items-start gap-2">
-        {/* Layer 1 (Supporting Chip): Aligned to Hero left edge */}
-        <div
-          className="h-8 px-3 rounded-full bg-white inline-flex items-center gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.chipShadow,
-          }}
-        >
-          <PhoneCall aria-hidden="true" className="size-4 text-[#DE0203]" />
-          <span className="text-[11px] font-semibold text-[#1C1416] tabular-nums">
-            SIP Ext #104 ↔ #208 • ₹0 Toll
-          </span>
-        </div>
-
-        {/* Layer 2 (Hero Waveform & LAN Sync Panel) */}
-        <div
-          className="w-full rounded-[12px] bg-white p-4 flex flex-col gap-3"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[14px] font-semibold text-[#1C1416]">
-              LAN Sync &amp; HD Intercom
-            </span>
-            <span className="text-[14px] font-bold text-[#DE0203] tabular-nums">
-              940 Mbps
+      <div className="flex w-full max-w-[332px] mx-auto flex-col gap-2.5 select-none">
+        {/* Card 1: Shared NAS Transfer */}
+        <div className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-[0_10px_28px_-10px_rgba(1,13,59,0.12),0_1px_2px_rgba(1,13,59,0.05)] flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <HardDrive
+                aria-hidden="true"
+                className="size-4 shrink-0 text-[#010D3B]"
+              />
+              <span className="truncate font-mono text-[12px] font-semibold text-[#010D3B]">
+                Plant_CAD_v4.dwg
+              </span>
+            </div>
+            <span className="shrink-0 whitespace-nowrap font-mono text-[12px] font-bold text-[#010D3B] tabular-nums">
+              94%
             </span>
           </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
+            <div className="h-full w-[94%] rounded-full bg-[#010D3B]" />
+          </div>
+          <p className="truncate font-mono text-[11px] font-medium text-[#4A4F63] tabular-nums">
+            4.2 GB · 10 Gbps LAN NAS
+          </p>
+        </div>
 
+        {/* Card 2: Local VoIP Call */}
+        <div className="rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-[0_10px_28px_-10px_rgba(1,13,59,0.12),0_1px_2px_rgba(1,13,59,0.05)] flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl border border-emerald-200/70 bg-emerald-50 text-emerald-700">
+              <PhoneCall aria-hidden="true" className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-mono text-[12px] font-bold text-[#010D3B] tabular-nums">
+                Ext 204 ↔ Ext 108
+              </p>
+              <p className="truncate font-mono text-[11px] font-medium text-[#4A4F63] tabular-nums">
+                DSCP 46 · 0.4 ms Jitter
+              </p>
+            </div>
+          </div>
+
+          {/* Navy Equalizer Bars */}
           <div
-            className="h-10 rounded-[8px] px-3 py-1.5 flex items-center justify-between gap-1.5"
-            style={{
-              backgroundColor: env.tileTint,
-              border: `1px solid ${env.border}`,
-            }}
+            aria-hidden="true"
+            className="flex h-6 shrink-0 items-end gap-[3px]"
           >
-            {waveHeights.map((h, i) => (
+            {eqHeights.map((pct, idx) => (
               <span
-                key={i}
-                className={`flex-1 rounded-full ${
-                  i % 3 === 0 ? "bg-[#1C1416]" : "bg-[#DE0203]"
-                }`}
-                style={{ height: `${h}%` }}
+                key={idx}
+                className="w-[3px] rounded-full bg-[#010D3B]"
+                style={{ height: `${pct}%` }}
               />
             ))}
           </div>
@@ -2233,102 +1913,49 @@ export function LocalFileVoiceSharingScene() {
 }
 
 /**
- * CARD 20: "Managed by Local Network Engineers"
- * - Pastel: SKY
- * - Layers (2):
- *   1. Supporting Panel (Left): Circular Thiruvallur NOC Avatar Hub
- *   2. Hero Panel (Right): On-Duty CCNP & Optical Engineer Shift Roster
- * - Rotation: 0deg
+ * 20. Managed by Local Network Engineers (Bklit AreaChart)
  */
 export function ManagedByEngineersScene() {
-  const env = PASTEL_ENVIRONMENTS.sky;
-  const engineers = [
-    { name: "Arun K.", role: "CCNP Core Routing", shift: "LIVE" },
-    { name: "Vikram R.", role: "Optical Splice Lead", shift: "ON CALL" },
-  ];
-
   return (
     <ServiceSceneStage
-      ariaLabel="Thiruvallur NOC network engineer roster and 24/7 managed routing shift schedule"
-      env={env}
-      bgVariant="orb"
+      ariaLabel="24 hour NOC link telemetry area chart showing 99.98 percent SLA, 0.7 ms latency, and Thiruvallur NOC with under 2 hour MTTR"
+      env={PASTEL_ENVIRONMENTS.sky}
       patternType="striped"
-      gradientAngle={145}
+      gradientAngle={135}
       glowPos="top-right"
-      groupAngle={0}
     >
-      <div className="w-full flex items-center gap-3">
-        {/* Layer 1 (Supporting Circular NOC Hub): 120px × 120px */}
-        <div
-          className="w-[120px] h-[120px] rounded-full bg-white p-2 flex flex-col items-center justify-center text-center shrink-0"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <AvatarGroup className="-space-x-2 mb-1.5">
-            <Avatar className="size-7 ring-2 ring-white">
-              <AvatarFallback className="bg-[#DE0203] text-white text-[11px] font-bold">
-                AK
-              </AvatarFallback>
-            </Avatar>
-            <Avatar className="size-7 ring-2 ring-white">
-              <AvatarFallback className="bg-[#1C1416] text-white text-[11px] font-bold">
-                VR
-              </AvatarFallback>
-            </Avatar>
-          </AvatarGroup>
-          <span className="text-[11px] font-bold text-[#1C1416] leading-tight">
-            Local NOC
-          </span>
-          <span className="mt-1 px-2 py-0.5 rounded-full bg-[#DE0203] text-white text-[11px] font-bold leading-none">
-            24/7
+      <div className={`${FLOATING_CARD} flex flex-col gap-2.5`}>
+        {/* Top Metrics */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 whitespace-nowrap font-mono text-[14px] font-extrabold text-[#010D3B] tabular-nums">
+              99.98% SLA
+            </span>
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-sky-200/70 bg-sky-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-700 tabular-nums">
+              0.7 ms
+            </span>
+          </div>
+          <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-[#4A4F63]">
+            24h NOC
           </span>
         </div>
 
-        {/* Layer 2 (Hero Roster Panel) */}
-        <div
-          className="flex-1 rounded-[12px] bg-white p-3.5 flex flex-col gap-2"
-          style={{
-            border: `1px solid ${env.border}`,
-            boxShadow: env.panelShadow,
-          }}
-        >
-          <span className="text-[12px] font-semibold text-[#1C1416]">
-            On-Duty Engineers
-          </span>
+        {/* Light-Mode Bklit AreaChart */}
+        <div className="rounded-xl border border-black/[0.06] bg-neutral-50/70 px-2 py-1.5">
+          <ChartViewportGate minHeightClass="h-[58px]">
+            <NocTelemetryBklitAreaChart />
+          </ChartViewportGate>
+        </div>
 
-          {engineers.map((eng) => (
-            <div
-              key={eng.name}
-              className="rounded-[8px] px-2.5 py-1.5 flex items-center justify-between"
-              style={{
-                backgroundColor: env.tileTint,
-                border: `1px solid ${env.border}`,
-              }}
-            >
-              <div>
-                <p className="text-[12px] font-semibold text-[#1C1416] leading-tight">
-                  {eng.name}
-                </p>
-                <p className="text-[11px] text-[#6B7280]">{eng.role}</p>
-              </div>
-              <span
-                className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
-                  eng.shift === "LIVE"
-                    ? "bg-[#DE0203] text-white"
-                    : "bg-white text-[#1C1416]"
-                }`}
-                style={
-                  eng.shift !== "LIVE"
-                    ? { border: `1px solid ${env.border}` }
-                    : undefined
-                }
-              >
-                {eng.shift}
-              </span>
-            </div>
-          ))}
+        {/* Local NOC Footer */}
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-black/[0.06] bg-neutral-50 px-3 py-2">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold text-[#010D3B]">
+            <MapPin aria-hidden="true" className="size-3.5 shrink-0 text-sky-700" />
+            <span className="truncate">Thiruvallur NOC</span>
+          </span>
+          <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-bold text-[#010D3B] tabular-nums">
+            &lt; 2 hr MTTR
+          </span>
         </div>
       </div>
     </ServiceSceneStage>

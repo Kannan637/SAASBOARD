@@ -152,7 +152,7 @@ export default function AboutPage() {
       <section
         data-apple-manual="true"
         aria-labelledby="about-heading"
-        className="relative w-full overflow-hidden select-none border-b border-black/[0.06] bg-brand-navy"
+        className="relative w-full min-h-[440px] sm:min-h-[480px] md:min-h-[500px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none border-b border-black/[0.06] bg-brand-navy"
       >
         {/* Full-Bleed Background Image + Readability Scrim */}
         <div
@@ -175,8 +175,8 @@ export default function AboutPage() {
         </div>
 
         {/* Centered Single-Column Foreground Content Container */}
-        <div className="w-full max-w-[1440px] 2xl:max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 relative z-30">
-          <div className="w-full min-h-[520px] sm:min-h-[560px] lg:min-h-[620px] flex flex-col items-center justify-center text-center py-14 sm:py-18 lg:py-20">
+        <div className="w-full max-w-[1440px] 2xl:max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 relative z-30 flex-1 flex flex-col">
+          <div className="w-full flex-1 flex flex-col items-center justify-center text-center py-12 sm:py-14 lg:py-12">
             {/* Breadcrumb */}
             <nav
               aria-label="Breadcrumb"
