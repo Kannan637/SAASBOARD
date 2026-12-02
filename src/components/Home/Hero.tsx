@@ -480,7 +480,7 @@ export default function Hero() {
                     quality={100}
                     priority={activeIndex === 0}
                     fetchPriority={activeIndex === 0 ? "high" : "auto"}
-                    sizes="(max-width: 640px) 384px, (max-width: 1024px) 504px, 672px"
+                    sizes="(max-width: 640px) 312px, (max-width: 1024px) 384px, 648px"
                     className="block w-full h-auto max-h-[312px] sm:max-h-[384px] lg:max-h-[648px] object-contain object-bottom align-bottom mx-auto lg:mx-0"
                   />
                 </motion.div>

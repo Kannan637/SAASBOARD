@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -227,6 +227,32 @@ export default function Service() {
 
   const [servicesApi, setServicesApi] = useState<CarouselApi>();
   const [activeServiceSlide, setActiveServiceSlide] = useState(0);
+
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const [showMarquee, setShowMarquee] = useState(false);
+
+  useEffect(() => {
+    if (showMarquee) return;
+    const node = bannerRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const rafId = window.requestAnimationFrame(() => setShowMarquee(true));
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShowMarquee(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "450px 0px" }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [showMarquee]);
 
   useEffect(() => {
     if (!servicesApi) return;
@@ -457,19 +483,24 @@ export default function Service() {
 
           {/* 7. CTA Banner (Red background, White text, 32px rounded container with 3D Marquee on the right background) */}
           <AppleScrollScale className="mt-20 md:mt-28 lg:mt-32">
-            <div className="banner-sash relative overflow-hidden rounded-[32px] bg-brand-red text-white p-8 sm:p-12 lg:p-14 min-h-[360px] sm:min-h-[400px] lg:min-h-[420px] flex flex-col items-start justify-center gap-8 shadow-[0_16px_48px_rgba(222,3,2,0.22)]">
+            <div
+              ref={bannerRef}
+              className="banner-sash relative overflow-hidden rounded-[32px] bg-brand-red text-white p-8 sm:p-12 lg:p-14 min-h-[360px] sm:min-h-[400px] lg:min-h-[420px] flex flex-col items-start justify-center gap-8 shadow-[0_16px_48px_rgba(222,3,2,0.22)]"
+            >
               {/* 3D Marquee: Covers the entire right section of the card background with randomized logo placement */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute right-0 top-0 bottom-0 w-full sm:w-[68%] md:w-[62%] lg:w-[56%] h-full overflow-hidden select-none z-0 opacity-95 [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.25)_15%,rgba(0,0,0,0.85)_32%,black_100%)]"
               >
-                <ThreeDMarquee
-                  columnsData={UPGRADE_MARQUEE_COLUMNS}
-                  speedMultiplier={1.3}
-                  className="h-full w-full"
-                  stageClassName="size-[850px] sm:size-[950px] lg:size-[1050px] translate-x-10 sm:translate-x-14 lg:translate-x-16"
-                  cardClassName="w-24 sm:w-28 md:w-32 lg:w-36 aspect-[4/3] bg-white rounded-xl sm:rounded-2xl shadow-[0_6px_22px_rgba(0,0,0,0.15)] border border-black/[0.04]"
-                />
+                {showMarquee ? (
+                  <ThreeDMarquee
+                    columnsData={UPGRADE_MARQUEE_COLUMNS}
+                    speedMultiplier={1.3}
+                    className="h-full w-full"
+                    stageClassName="size-[850px] sm:size-[950px] lg:size-[1050px] translate-x-10 sm:translate-x-14 lg:translate-x-16"
+                    cardClassName="w-24 sm:w-28 md:w-32 lg:w-36 aspect-[4/3] bg-white rounded-xl sm:rounded-2xl shadow-[0_6px_22px_rgba(0,0,0,0.15)] border border-black/[0.04]"
+                  />
+                ) : null}
               </div>
 
               {/* Gradient Scrim to ensure 100% text readability */}

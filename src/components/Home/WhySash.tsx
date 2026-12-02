@@ -27,10 +27,15 @@ import {
   CardDescription,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  GlobeStickers,
-  type StickerMarker,
-} from "@/components/ui/cobe-globe-stickers";
+import type { StickerMarker } from "@/components/ui/cobe-globe-stickers";
+
+const GlobeStickers = dynamic(
+  () =>
+    import("@/components/ui/cobe-globe-stickers").then(
+      (mod) => mod.GlobeStickers
+    ),
+  { ssr: false }
+);
 
 const LazyGauge = dynamic(
   () => import("@/components/charts/gauge").then((mod) => mod.Gauge),

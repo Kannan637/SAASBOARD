@@ -296,7 +296,7 @@ export default function Topbar() {
               height={44}
               sizes="(max-width: 640px) 80px, 96px"
               quality={100}
-              priority
+              loading="eager"
               decoding="async"
               className="h-9 sm:h-10 md:h-11 w-auto object-contain"
             />

@@ -36,15 +36,33 @@ export default function Home() {
     <>
       <JsonLd data={homepageServiceSchema} />
       <Hero />
-      <Pricing />
-      <WhySash />
-      <Aboutus />
-      <Service />
-      <Business />
-      <Testimonial />
-      <Speed />
-      <Faq />
-      <Contactus />
+      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
+        <Pricing />
+      </div>
+      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
+        <WhySash />
+      </div>
+      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
+        <Aboutus />
+      </div>
+      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
+        <Service />
+      </div>
+      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
+        <Business />
+      </div>
+      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
+        <Testimonial />
+      </div>
+      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
+        <Speed />
+      </div>
+      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
+        <Faq />
+      </div>
+      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
+        <Contactus />
+      </div>
     </>
   );
 }
