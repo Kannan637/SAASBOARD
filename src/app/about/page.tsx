@@ -103,7 +103,7 @@ const PILLARS = [
     tag: "LOCAL TEAM",
     title: "Local NOC & 2-Hour Dispatch",
     description:
-      "Our Network Operations Centre and optical fusion technicians operate directly out of Kondancheri, Perambakkam (Tiruvallur District)—ensuring rapid doorstep resolution within hours, not days.",
+      "Our Network Operations Centre and optical fusion technicians operate directly out of Jaya Nagar, Tiruvallur—ensuring rapid doorstep resolution within hours, not days.",
     href: "/contact",
     ctaText: "Contact NOC",
   },
@@ -118,7 +118,7 @@ const ABOUT_FAQS: FaqItem[] = [
   {
     question: "Where is SASH Broadband headquartered?",
     answer:
-      "Our main headquarters and customer experience centre are located at No. 1/401, Kondancheri Post, Perambakkam (Via), Kadambattur Block, Tiruvallur District, Tamil Nadu 631402. Our Network Operations Centre (NOC) and optical field engineers operate directly from here.",
+      "Our main headquarters and customer experience centre are located at SASH Broadband Private Limited, 184/12b, Jaya Nagar, Tiruvallur, Tiruvaloor, Tamil Nadu 602001. Our Network Operations Centre (NOC) and optical field engineers operate directly from here.",
   },
   {
     question: "How does pure FTTH differ from legacy cable internet?",
@@ -219,8 +219,7 @@ export default function AboutPage() {
             {/* Description */}
             <p className="text-white/90 text-sm sm:text-base lg:text-lg font-normal leading-relaxed mb-6 sm:mb-8 max-w-2xl">
               SASH Broadband Private Limited is an authorised Class–B Internet
-              Service Provider headquartered in Kondancheri, Perambakkam
-              (Tiruvallur District). We build
+              Service Provider headquartered in Jaya Nagar, Tiruvallur. We build
               and operate high-availability optical fibre rings delivering speed,
               continuity, and accountable local support.
             </p>

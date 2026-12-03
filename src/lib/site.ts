@@ -30,20 +30,20 @@ export const BUSINESS = {
   email: "sashbroadband@gmail.com",
   offices: [
     {
-      id: "kondancheri",
+      id: "tiruvallur",
       label: "Registered Office & NOC",
-      street: "No. 1/401, Kondancheri Post, Perambakkam (Via), Kadambattur Block",
-      city: "Kondancheri",
+      street: "184/12b, Jaya Nagar",
+      city: "Tiruvallur",
       district: "Tiruvallur District",
       region: "Tamil Nadu",
-      postalCode: "631402",
+      postalCode: "602001",
       country: "IN",
       fullFormatted:
-        "No. 1/401, Kondancheri Post, Perambakkam (Via Tiruvallur District - 631 402), Kadambattur Block, Kondancheri, Kondanjerry, Tamil Nadu 631402",
+        "SASH Broadband Private Limited, 184/12b, Jaya Nagar, Tiruvallur, Tiruvaloor, Tamil Nadu 602001",
       mapsEmbedUrl:
-        "https://maps.google.com/maps?q=No.%201%2F401%2C%20Kondancheri%20Post%2C%20Perambakkam%2C%20Kadambattur%20Block%2C%20Kondancheri%2C%20Tiruvallur%20District%2C%20Tamil%20Nadu%20631402&t=&z=15&ie=UTF8&iwloc=&output=embed",
+        "https://maps.google.com/maps?q=SASH%20Broadband%20Private%20Limited%2C%20184%2F12b%2C%20Jaya%20Nagar%2C%20Tiruvallur%2C%20Tiruvaloor%2C%20Tamil%20Nadu%20602001&t=&z=15&ie=UTF8&iwloc=&output=embed",
       mapsSearchUrl:
-        "https://www.google.com/maps/search/?api=1&query=No.+1%2F401+Kondancheri+Post+Perambakkam+Kadambattur+Block+Kondancheri+Tiruvallur+District+Tamil+Nadu+631402",
+        "https://www.google.com/maps/search/?api=1&query=SASH+Broadband+Private+Limited+184%2F12b+Jaya+Nagar+Tiruvallur+Tiruvaloor+Tamil+Nadu+602001",
       isGoogleBusinessProfile: true,
     },
   ] satisfies OfficeLocation[],
