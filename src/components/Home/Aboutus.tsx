@@ -96,16 +96,16 @@ export default function Aboutus() {
               fill
               quality={100}
               sizes="(max-width: 1440px) 100vw, 1520px"
-              className="object-cover object-center blur-[3px] scale-105 select-none"
+              className="object-cover object-center blur-[5px] scale-105 select-none"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/40 to-black/30" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/68 via-black/55 to-black/45" />
           </div>
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center w-full">
             {/* Left Column (6 of 12 grid): Typographic & Value Proposition Content */}
             <div className="lg:col-span-6 flex flex-col items-start text-left z-10 py-4 lg:py-8">
               {/* Eyebrow Badge: ABOUT US */}
-              <span className="inline-flex min-h-6 items-center justify-center rounded-full bg-brand-red px-3.5 py-1 text-xs leading-none font-medium text-white tracking-wide uppercase mb-5 sm:mb-6">
+              <span className="eyebrow-label text-white/85 mb-5 sm:mb-6">
                 ABOUT US
               </span>
 
