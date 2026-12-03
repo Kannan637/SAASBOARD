@@ -83,13 +83,29 @@ export default function Aboutus() {
     >
       {/* Increased Width Container (Max 1440px / 1520px on 2xl screens) matching Hero section */}
       <div className="w-full max-w-[1440px] 2xl:max-w-[1520px] mx-auto px-3 sm:px-6 lg:px-8">
-        {/* Center Container Card with Visible Rounded Border and Generous Breathing Space */}
-        <div className="relative w-full rounded-[28px] sm:rounded-[36px] lg:rounded-[44px] bg-white border border-neutral-200 px-6 sm:px-12 lg:px-16 xl:px-20 py-12 sm:py-16 lg:py-24 min-h-[580px] lg:min-h-[660px] flex items-center overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center w-full">
+        {/* Center Container Card with Softly Blurred Tamil Nadu Temple Background */}
+        <div className="relative w-full rounded-[28px] sm:rounded-[36px] lg:rounded-[44px] bg-[#14100C] px-6 sm:px-12 lg:px-16 xl:px-20 py-12 sm:py-16 lg:py-24 min-h-[580px] lg:min-h-[660px] flex items-center overflow-hidden shadow-[0_18px_48px_rgba(1,13,59,0.16)]">
+          {/* Full-Bleed Softly Blurred Background Image + Natural Neutral Contrast Scrim */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          >
+            <Image
+              src="/About Us/Gemini_Generated_Image_royhl8royhl8royh.png"
+              alt=""
+              fill
+              quality={100}
+              sizes="(max-width: 1440px) 100vw, 1520px"
+              className="object-cover object-center blur-[3px] scale-105 select-none"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/40 to-black/30" />
+          </div>
+
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center w-full">
             {/* Left Column (6 of 12 grid): Typographic & Value Proposition Content */}
             <div className="lg:col-span-6 flex flex-col items-start text-left z-10 py-4 lg:py-8">
               {/* Eyebrow Badge: ABOUT US */}
-              <span className="eyebrow-label text-brand-red-hover mb-5 sm:mb-6">
+              <span className="inline-flex min-h-6 items-center justify-center rounded-full bg-brand-red px-3.5 py-1 text-xs leading-none font-medium text-white tracking-wide uppercase mb-5 sm:mb-6">
                 ABOUT US
               </span>
 
@@ -98,24 +114,25 @@ export default function Aboutus() {
                 id="about-heading"
                 text="Connecting Tamil Nadu to high-speed fiber"
                 highlight="Tamil Nadu"
-                className="text-brand-navy text-3xl sm:text-4xl lg:text-[46px] xl:text-[50px] mb-5 sm:mb-6 text-left"
+                highlightClassName="text-[#FF2E2D]"
+                className="text-white text-3xl sm:text-4xl lg:text-[46px] xl:text-[50px] mb-5 sm:mb-6 text-left"
               />
 
               {/* Description */}
-              <p className="text-neutral-600 text-sm sm:text-base lg:text-lg leading-relaxed mb-8 sm:mb-10 text-left max-w-xl">
-                <strong className="font-semibold text-brand-navy">SASH Broadband Private Limited</strong> is an authorized{" "}
-                <strong className="font-semibold text-brand-navy">Class–B Internet Service Provider</strong> operating resilient, high-availability optical ring infrastructure across Tamil Nadu. Delivering next-generation optical telecom, direct Tier-1 peering, and last-mile patching with dedicated 24/7 local engineering support.
+              <p className="text-white/90 text-sm sm:text-base lg:text-lg leading-relaxed mb-8 sm:mb-10 text-left max-w-xl">
+                <strong className="font-semibold text-white">SASH Broadband Private Limited</strong> is an authorized{" "}
+                <strong className="font-semibold text-white">Class–B Internet Service Provider</strong> operating resilient, high-availability optical ring infrastructure across Tamil Nadu. Delivering next-generation optical telecom, direct Tier-1 peering, and last-mile patching with dedicated 24/7 local engineering support.
               </p>
 
               {/* KPI Metrics Grid */}
               <div className="grid grid-cols-2 gap-8 sm:gap-12 mb-9 sm:mb-12 w-full max-w-md">
                 <div>
-                  <p className="text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-navy tracking-tight">100+</p>
-                  <p className="text-xs sm:text-sm text-neutral-600 font-medium mt-1.5">Clients</p>
+                  <p className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">100+</p>
+                  <p className="text-xs sm:text-sm text-white/80 font-medium mt-1.5">Clients</p>
                 </div>
                 <div>
-                  <p className="text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-navy tracking-tight">99%</p>
-                  <p className="text-xs sm:text-sm text-neutral-600 font-medium mt-1.5">Success rate</p>
+                  <p className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">99%</p>
+                  <p className="text-xs sm:text-sm text-white/80 font-medium mt-1.5">Success rate</p>
                 </div>
               </div>
 
@@ -142,7 +159,7 @@ export default function Aboutus() {
                   quality={100}
                   loading="lazy"
                   decoding="async"
-                  className="object-contain object-center pointer-events-none select-none opacity-90"
+                  className="object-contain object-center pointer-events-none select-none brightness-0 invert opacity-95 drop-shadow-[0_4px_16px_rgba(0,0,0,0.4)]"
                 />
               </div>
 
