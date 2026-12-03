@@ -30,20 +30,20 @@ export const BUSINESS = {
   email: "sashbroadband@gmail.com",
   offices: [
     {
-      id: "thiruvallur",
+      id: "kondancheri",
       label: "Registered Office & NOC",
-      street: "184/12B, Jaya Nagar Main Road, Jaya Nagar",
-      city: "Thiruvallur",
-      district: "Thiruvallur District",
+      street: "No. 1/401, Kondancheri Post, Perambakkam (Via), Kadambattur Block",
+      city: "Kondancheri",
+      district: "Tiruvallur District",
       region: "Tamil Nadu",
-      postalCode: "602001",
+      postalCode: "631402",
       country: "IN",
       fullFormatted:
-        "184/12B, Jaya Nagar Main Road, Jaya Nagar, Thiruvallur-602001.",
+        "No. 1/401, Kondancheri Post, Perambakkam (Via Tiruvallur District - 631 402), Kadambattur Block, Kondancheri, Kondanjerry, Tamil Nadu 631402",
       mapsEmbedUrl:
-        "https://maps.google.com/maps?q=184%2F12B%2C%20Jaya%20Nagar%20Main%20Road%2C%20Jaya%20Nagar%2C%20Thiruvallur-602001&t=&z=15&ie=UTF8&iwloc=&output=embed",
+        "https://maps.google.com/maps?q=No.%201%2F401%2C%20Kondancheri%20Post%2C%20Perambakkam%2C%20Kadambattur%20Block%2C%20Kondancheri%2C%20Tiruvallur%20District%2C%20Tamil%20Nadu%20631402&t=&z=15&ie=UTF8&iwloc=&output=embed",
       mapsSearchUrl:
-        "https://www.google.com/maps/search/?api=1&query=184%2F12B+Jaya+Nagar+Main+Road+Jaya+Nagar+Thiruvallur-602001",
+        "https://www.google.com/maps/search/?api=1&query=No.+1%2F401+Kondancheri+Post+Perambakkam+Kadambattur+Block+Kondancheri+Tiruvallur+District+Tamil+Nadu+631402",
       isGoogleBusinessProfile: true,
     },
   ] satisfies OfficeLocation[],

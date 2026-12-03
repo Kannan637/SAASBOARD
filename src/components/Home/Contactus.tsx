@@ -1355,7 +1355,7 @@ export default function Contactus({
             >
               {shouldLoadMap ? (
                 <iframe
-                  title="SASH Broadband Private Limited Google Map Location - 184/12B, Jaya Nagar Main Road, Jaya Nagar, Thiruvallur-602001."
+                  title={`SASH Broadband Private Limited Google Map Location - ${SASH_OFFICE_ADDRESS}`}
                   src={SASH_GOOGLE_MAPS_EMBED_URL}
                   width="100%"
                   height="100%"

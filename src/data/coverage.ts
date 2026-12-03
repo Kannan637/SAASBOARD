@@ -52,7 +52,7 @@ export const COVERAGE_AREAS: CoverageArea[] = [
     ],
     installTimeline: "24 to 48 hours after doorstep optical feasibility check", // TODO: Verify exact SLA per locality
     localNote:
-      "Served directly from our Jaya Nagar, Thiruvallur Network Operations Centre (NOC) and local fusion splicing fleet.", // TODO: Add specific street/ward coverage notes
+      "Served directly from our Kondancheri, Perambakkam Network Operations Centre (NOC) and local fusion splicing fleet.", // TODO: Add specific street/ward coverage notes
   },
   {
     slug: "perambakkam-kadambattur",
@@ -87,7 +87,7 @@ export const COVERAGE_AREAS: CoverageArea[] = [
     ],
     installTimeline: "24 to 48 hours after doorstep optical feasibility check", // TODO: Verify exact SLA per locality
     localNote:
-      "Supported by our Jaya Nagar, Thiruvallur Network Operations Centre (NOC) and mobile field splicing team for rapid installation and maintenance.", // TODO: Add specific village/township coverage notes
+      "Supported by our Kondancheri, Perambakkam Network Operations Centre (NOC) and mobile field splicing team for rapid installation and maintenance.", // TODO: Add specific village/township coverage notes
   },
 ];
 

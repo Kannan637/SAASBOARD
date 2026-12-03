@@ -33,7 +33,7 @@ export const HOMEPAGE_FAQS: FaqItem[] = [
   {
     question: "Do you offer 24/7 support?",
     answer:
-      "Yes. While our Jaya Nagar, Thiruvallur office counter is open Monday to Saturday from 9:00 AM to 6:00 PM, existing SASH Broadband customers receive 24/7 technical support for line and network assistance.",
+      "Yes. While our Kondancheri, Perambakkam (Tiruvallur District) office counter is open Monday to Saturday from 9:00 AM to 6:00 PM, existing SASH Broadband customers receive 24/7 technical support for line and network assistance.",
   },
   {
     question: "How does the price lock work?",
