@@ -22,15 +22,16 @@ function WhatsAppIcon({ className }: { className: string }) {
 
 export function FloatingActions() {
   const [isVisible, setIsVisible] = useState(false);
+  const [showMobileNav, setShowMobileNav] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      // Reveal the button when scrolled down past 320px
-      if (window.scrollY > 320) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
+      const y = window.scrollY;
+      // Reveal desktop Go-to-Top button after 320px
+      setIsVisible(y > 320);
+      // Reveal mobile bottom navbar after scrolling past the first screen (Hero)
+      const mobileThreshold = Math.max(480, window.innerHeight * 0.8);
+      setShowMobileNav(y > mobileThreshold);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -47,43 +48,51 @@ export function FloatingActions() {
 
   return (
     <>
-      {/* Mobile Centered Floating Footer Nav Bar (3 Equal-Width Pill Buttons) */}
-      <nav
-        aria-label="Mobile quick contact bar"
-        className="fixed bottom-[calc(0.875rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-45 grid grid-cols-3 items-center gap-2 w-[calc(100vw-1.5rem)] max-w-[380px] rounded-full bg-white/95 backdrop-blur-md border border-brand-navy/12 shadow-[0_8px_28px_rgba(1,13,59,0.16)] p-2 md:hidden"
-      >
-        <a
-          href={BUSINESS.phoneTel}
-          onClick={trackPhoneClick}
-          aria-label={`Call SASH Broadband at ${BUSINESS.phoneDisplay}`}
-          className="inline-flex w-full h-13 min-h-[52px] items-center justify-center gap-1.5 rounded-full bg-brand-navy hover:bg-navy-80 px-2.5 text-[13px] font-medium text-white whitespace-nowrap transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
-        >
-          <Phone className="size-4 shrink-0" aria-hidden="true" />
-          <span>Call</span>
-        </a>
+      {/* Mobile Centered Floating Footer Nav Bar (Reveals after scrolling past the first screen) */}
+      <AnimatePresence>
+        {showMobileNav && (
+          <motion.nav
+            aria-label="Mobile quick contact bar"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            className="fixed bottom-[calc(0.875rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-45 grid grid-cols-3 items-center gap-2 w-[calc(100vw-1.5rem)] max-w-[380px] rounded-full bg-white/95 backdrop-blur-md border border-brand-navy/12 shadow-[0_8px_28px_rgba(1,13,59,0.16)] p-2 md:hidden"
+          >
+            <a
+              href={BUSINESS.phoneTel}
+              onClick={trackPhoneClick}
+              aria-label={`Call SASH Broadband at ${BUSINESS.phoneDisplay}`}
+              className="inline-flex w-full h-13 min-h-[52px] items-center justify-center gap-1.5 rounded-full bg-brand-navy hover:bg-navy-80 px-2.5 text-[13px] font-medium text-white whitespace-nowrap transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
+            >
+              <Phone className="size-4 shrink-0" aria-hidden="true" />
+              <span>Call</span>
+            </a>
 
-        <button
-          type="button"
-          onClick={() => openLeadPopup()}
-          aria-label="Book SASH Broadband connection now"
-          className="inline-flex w-full h-13 min-h-[52px] items-center justify-center gap-1.5 rounded-full bg-brand-red hover:bg-brand-red-hover px-2.5 text-[13px] font-medium text-white whitespace-nowrap shadow-xs transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] cursor-pointer"
-        >
-          <Zap className="size-4 fill-current shrink-0" aria-hidden="true" />
-          <span>Book Now</span>
-        </button>
+            <button
+              type="button"
+              onClick={() => openLeadPopup()}
+              aria-label="Book SASH Broadband connection now"
+              className="inline-flex w-full h-13 min-h-[52px] items-center justify-center gap-1.5 rounded-full bg-brand-red hover:bg-brand-red-hover px-2.5 text-[13px] font-medium text-white whitespace-nowrap shadow-xs transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] cursor-pointer"
+            >
+              <Zap className="size-4 fill-current shrink-0" aria-hidden="true" />
+              <span>Book Now</span>
+            </button>
 
-        <a
-          href={BUSINESS.whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={trackWhatsAppClick}
-          aria-label="Chat with SASH Broadband on WhatsApp"
-          className="inline-flex w-full h-13 min-h-[52px] items-center justify-center gap-1.5 rounded-full bg-[#25D366] hover:bg-[#20BD5A] px-2.5 text-[13px] font-medium text-white whitespace-nowrap transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
-        >
-          <WhatsAppIcon className="size-4.5 shrink-0" />
-          <span>WhatsApp</span>
-        </a>
-      </nav>
+            <a
+              href={BUSINESS.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={trackWhatsAppClick}
+              aria-label="Chat with SASH Broadband on WhatsApp"
+              className="inline-flex w-full h-13 min-h-[52px] items-center justify-center gap-1.5 rounded-full bg-[#25D366] hover:bg-[#20BD5A] px-2.5 text-[13px] font-medium text-white whitespace-nowrap transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97]"
+            >
+              <WhatsAppIcon className="size-4.5 shrink-0" />
+              <span>WhatsApp</span>
+            </a>
+          </motion.nav>
+        )}
+      </AnimatePresence>
 
       {/* Desktop Bottom-Right Floating Quick Actions */}
       <aside
