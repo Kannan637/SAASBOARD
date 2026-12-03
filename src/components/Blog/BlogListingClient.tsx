@@ -113,7 +113,7 @@ export default function BlogListingClient({
       <section
         data-apple-manual="true"
         aria-labelledby="blog-hero-heading"
-        className="relative w-full min-h-[600px] sm:min-h-[620px] md:min-h-[640px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none font-sans antialiased bg-brand-navy"
+        className="relative w-full min-h-[680px] sm:min-h-[700px] md:min-h-[700px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none font-sans antialiased bg-brand-navy"
       >
         {/* Full-Bleed Background Image + Light Readability Scrim */}
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none z-0">

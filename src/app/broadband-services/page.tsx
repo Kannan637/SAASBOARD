@@ -81,7 +81,7 @@ export default function BroadbandServicesPage() {
       {/* Dedicated Service Hero: Matching Landing Page Hero Style */}
       <ServiceHero
         breadcrumbLabel="Broadband Services"
-        eyebrow="HIGH-UPTIME BUSINESS BROADBAND"
+        eyebrow="TRUSTED BY 100+ HOUSES & BUSINESSES"
         titlePrefix="Faster speeds."
         titleHighlight="Just for you."
         description="That's the SASH Fibre Broadband advantage — unlimited data, free installation, and speeds up to 1 Gbps across Thiruvallur & Tamil Nadu."

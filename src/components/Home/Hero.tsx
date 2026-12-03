@@ -41,7 +41,7 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
   {
     id: "broadband",
     serviceLabel: "Home Fibre Broadband",
-    eyebrow: "HIGH-UPTIME BUSINESS BROADBAND",
+    eyebrow: "TRUSTED BY 100+ HOUSES & BUSINESSES",
     headlinePrefix: "Faster speeds.",
     headlineHighlight: "Just for you.",
     subtitle:
@@ -314,7 +314,7 @@ export default function Hero() {
           backgroundImage: currentSlide.cardGradient,
           backgroundColor: "#081141",
         }}
-        className="relative w-full min-h-[600px] sm:min-h-[620px] md:min-h-[640px] lg:min-h-0 lg:h-[620px] xl:h-[648px] flex flex-col overflow-hidden select-none font-sans antialiased"
+        className="relative w-full min-h-[680px] sm:min-h-[700px] md:min-h-[700px] lg:min-h-0 lg:h-[620px] xl:h-[648px] flex flex-col overflow-hidden select-none font-sans antialiased"
       >
         {/* 5 Distinct Full-Bleed Canvas Background Pattern Layers with Smooth 700ms GPU Cross-Fade */}
         {HERO_SERVICE_SLIDES.map((slide, idx) => {

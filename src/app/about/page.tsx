@@ -152,7 +152,7 @@ export default function AboutPage() {
       <section
         data-apple-manual="true"
         aria-labelledby="about-heading"
-        className="relative w-full min-h-[600px] sm:min-h-[620px] md:min-h-[640px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none border-b border-black/[0.06] bg-brand-navy"
+        className="relative w-full min-h-[680px] sm:min-h-[700px] md:min-h-[700px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none border-b border-black/[0.06] bg-brand-navy"
       >
         {/* Full-Bleed Background Image + Readability Scrim */}
         <div

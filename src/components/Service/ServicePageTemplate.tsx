@@ -253,7 +253,7 @@ export function ServiceHero({
       data-apple-manual="true"
       aria-labelledby="service-hero-heading"
       data-pattern={currentPattern}
-      className="relative w-full min-h-[600px] sm:min-h-[620px] md:min-h-[640px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none font-sans antialiased"
+      className="relative w-full min-h-[680px] sm:min-h-[700px] md:min-h-[700px] lg:min-h-0 lg:h-[600px] xl:h-[624px] flex flex-col overflow-hidden select-none font-sans antialiased"
       style={{ background: resolvedCardGradient }}
     >
       <JsonLd
