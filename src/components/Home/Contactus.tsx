@@ -3,7 +3,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
+import MobileContactCta from "@/components/Home/MobileContactCta";
 import {
   Building2,
   CheckCircle2,
@@ -152,6 +154,8 @@ export default function Contactus({
   defaultInterest?: string;
   defaultPlan?: string;
 }) {
+  const pathname = usePathname();
+  const isDedicatedContactPage = pathname === "/contact";
   const [form, setForm] = useState<FormState>({
     customerType: resolveDefaultCustomerType(defaultPlan, defaultInterest),
     fullName: "",
@@ -528,13 +532,21 @@ export default function Contactus({
     }`;
 
   return (
-    <section
-      id="contact"
-      ref={contactSectionRef}
-      data-apple-manual="true"
-      aria-labelledby="contact-heading"
-      className="bg-white text-brand-navy section-padding"
-    >
+    <>
+      {!isDedicatedContactPage && (
+        <div className="lg:hidden">
+          <MobileContactCta />
+        </div>
+      )}
+      <section
+        id="contact"
+        ref={contactSectionRef}
+        data-apple-manual="true"
+        aria-labelledby="contact-heading"
+        className={`${
+          isDedicatedContactPage ? "block" : "hidden lg:block"
+        } bg-white text-brand-navy section-padding`}
+      >
       <div className="container-sash">
         {/* Centered Section Header */}
         <AppleReveal className="max-w-2xl mx-auto text-center flex flex-col items-center mb-8 sm:mb-16 lg:mb-20">
@@ -1359,5 +1371,6 @@ export default function Contactus({
         </div>
       </div>
     </section>
+    </>
   );
 }

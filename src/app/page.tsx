@@ -6,9 +6,8 @@ import Aboutus from "@/components/Home/Aboutus";
 import Service from "@/components/Home/Service";
 import Business from "@/components/Home/Business";
 import Testimonial from "@/components/Home/Testimonial";
-import Speed from "@/components/Home/Speed";
 import Faq from "@/components/Home/Faq";
-import Contactus from "@/components/Home/Contactus";
+import MobileContactCta from "@/components/Home/MobileContactCta";
 import JsonLd from "@/components/seo/JsonLd";
 import { BUSINESS, SITE_URL } from "@/lib/site";
 
@@ -55,13 +54,10 @@ export default function Home() {
         <Testimonial />
       </div>
       <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
-        <Speed />
-      </div>
-      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <Faq />
       </div>
-      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
-        <Contactus />
+      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_480px]">
+        <MobileContactCta />
       </div>
     </>
   );

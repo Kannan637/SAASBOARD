@@ -12,11 +12,8 @@ import {
   Home,
   MapPin,
   Phone,
-  ShieldCheck,
   User,
-  Wifi,
   X,
-  Zap,
 } from "lucide-react";
 import { PLAN_DROPDOWN_OPTIONS } from "@/components/Home/Contactus";
 import { Button } from "@/components/ui/button";
@@ -364,7 +361,7 @@ export function LeadPopupModal() {
         if (e.target === e.currentTarget) closePopup();
       }}
     >
-      <div className="relative w-full max-w-3xl max-h-[88dvh] overflow-hidden rounded-[24px] bg-white border border-black/[0.08] shadow-[0_24px_64px_rgba(1,13,59,0.32)] grid grid-cols-1 md:grid-cols-12">
+      <div className="relative w-full max-w-3xl max-h-[88dvh] overflow-hidden rounded-[24px] bg-white shadow-[0_24px_64px_rgba(1,13,59,0.32)] grid grid-cols-1 md:grid-cols-12">
         {/* Close button */}
         <button
           type="button"
@@ -375,8 +372,8 @@ export function LeadPopupModal() {
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
 
-        {/* Left Side: Editorial Image Panel */}
-        <div className="relative md:col-span-5 h-28 sm:h-32 md:h-auto md:min-h-[420px] bg-brand-navy overflow-hidden shrink-0">
+        {/* Left Side: Clean Full-Bleed Image Panel (Zero Border, Zero Gradient Overlay) */}
+        <div className="relative md:col-span-5 h-32 sm:h-36 md:h-auto md:min-h-[420px] overflow-hidden shrink-0">
           <Image
             src={sideImageSrc}
             alt={
@@ -386,42 +383,13 @@ export function LeadPopupModal() {
             }
             fill
             quality={100}
-            sizes="(max-width: 768px) 100vw, 420px"
-            className="object-cover object-[72%_25%] select-none transition-all duration-300"
+            sizes="(max-width: 768px) 100vw, 1080px"
+            className={`object-cover select-none transition-all duration-300 ${
+              form.customerType === "company"
+                ? "object-[78%_top]"
+                : "object-[72%_25%]"
+            }`}
           />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-brand-navy/90 via-brand-navy/35 to-black/20"
-          />
-
-          {/* Top Brand Pill */}
-          <div className="relative z-10 h-full flex flex-col justify-between p-4 sm:p-5 md:p-6 text-white">
-            <div className="inline-flex items-center self-start rounded-full bg-brand-red px-3 py-1 text-[11px] font-medium uppercase tracking-wide text-white shadow-xs">
-              SASH Fibre · Tamil Nadu
-            </div>
-
-            <div className="hidden md:block space-y-3">
-              <p className="text-xl lg:text-2xl font-normal tracking-[-0.035em] leading-[1.08em] text-white">
-                {form.customerType === "company"
-                  ? "Dedicated Fibre Built for Business."
-                  : "Faster Speeds. Just for Your Home."}
-              </p>
-              <ul className="space-y-2 text-xs text-white/90">
-                <li className="flex items-center gap-2">
-                  <Zap className="w-3.5 h-3.5 text-brand-red shrink-0" aria-hidden="true" />
-                  <span>Symmetrical speeds up to 1 Gbps</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Wifi className="w-3.5 h-3.5 text-brand-red shrink-0" aria-hidden="true" />
-                  <span>Free installation &amp; unlimited data</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <ShieldCheck className="w-3.5 h-3.5 text-brand-red shrink-0" aria-hidden="true" />
-                  <span>24/7 local Thiruvallur support team</span>
-                </li>
-              </ul>
-            </div>
-          </div>
         </div>
 
         {/* Right Side: Lead Form Panel */}
