@@ -159,7 +159,7 @@ export function Footer9({
 }: Footer9Props) {
   return (
     <footer
-      className="relative w-full overflow-hidden bg-brand-navy py-12 selection:bg-brand-red selection:text-white"
+      className="relative w-full overflow-hidden bg-brand-navy pt-12 pb-28 md:py-12 selection:bg-brand-red selection:text-white"
     >
       {/* Static Footer Background with Zero Animation */}
       <StaticFooterBackground backgroundImage={backgroundImage} />
