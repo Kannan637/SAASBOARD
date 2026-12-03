@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
+import { openLeadPopup } from "@/components/ui/lead-popup-modal";
 
 const SERVICE_LINKS = [
   {
@@ -486,15 +487,14 @@ export default function Topbar() {
 
           {/* Desktop Primary CTA */}
           <div className="hidden lg:flex items-center gap-3">
-            <Link
-              href="/contact"
-              prefetch={false}
-              onClick={() => handleNavClick("/contact")}
-              className="group/cta btn-pill btn-primary-red text-base font-medium"
+            <button
+              type="button"
+              onClick={() => openLeadPopup()}
+              className="group/cta btn-pill btn-primary-red text-base font-medium cursor-pointer"
             >
               <span>Check availability</span>
               <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
-            </Link>
+            </button>
           </div>
 
           {/* Mobile Menu Toggle (lg:hidden) */}
@@ -725,15 +725,17 @@ export default function Topbar() {
 
             {/* Mobile Drawer Footer CTAs & Contact Details */}
             <div className="mt-6 pt-5 border-t border-brand-navy/10 flex flex-col gap-3">
-              <Link
-                href="/contact"
-                prefetch={false}
-                onClick={() => handleNavClick("/contact")}
-                className="group/mcta btn-pill btn-primary-red w-full text-center text-sm sm:text-base font-medium flex items-center justify-center gap-2"
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openLeadPopup();
+                }}
+                className="group/mcta btn-pill btn-primary-red w-full text-center text-sm sm:text-base font-medium flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Check availability</span>
                 <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/mcta:translate-x-0.5 motion-reduce:transition-none" />
-              </Link>
+              </button>
               <a
                 href="tel:+919003009353"
                 className="btn-pill btn-ghost-white w-full text-center text-sm sm:text-base font-medium flex items-center justify-center gap-2"

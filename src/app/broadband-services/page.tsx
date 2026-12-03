@@ -89,6 +89,9 @@ export default function BroadbandServicesPage() {
         ctaHref="/contact"
         secondaryCtaText="View All Plans"
         secondaryCtaHref="#plans"
+        backgroundImageSrc="/Hero/broadband-hero-v2.png"
+        backgroundImageClassName="object-[72%_45%]"
+        hideForegroundImage
         imageSrc="/Hero/Hand Holding Broadband Dashboard Smartphone.png"
         imageAlt="SASH Broadband ultra-speed network dashboard on smartphone"
         pattern="glyph"

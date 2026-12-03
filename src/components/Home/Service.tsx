@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
+import { openLeadPopup } from "@/components/ui/lead-popup-modal";
 import {
   Briefcase,
   ChevronRight,
@@ -191,14 +192,12 @@ function ServiceCard({ service }: { service: (typeof SERVICES_LIST)[number] }) {
       {/* SASH Brand Gradient on Hover */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#FDEBEB_0%,#DE0302_52%,#B80201_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-250 ease-[var(--ease-out)] z-0"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#F25C5B_0%,#DE0302_45%,#B80201_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-250 ease-[var(--ease-out)] z-0"
       />
 
-      {/* Top: Icon in rounded badge */}
-      <div className="relative z-10 text-brand-navy group-hover:text-white transition-colors duration-200">
-        <div className="w-9 h-9 rounded-full bg-white group-hover:bg-white/20 flex items-center justify-center shadow-xs transition-colors duration-200">
-          <IconComponent className="w-4.5 h-4.5 stroke-[2] text-brand-navy group-hover:text-white transition-colors duration-200" />
-        </div>
+      {/* Top: Direct Icon (No Background) in SASH Brand Red, transitions to White on Hover */}
+      <div className="relative z-10">
+        <IconComponent className="w-8 h-8 sm:w-9 sm:h-9 stroke-[1.75] text-brand-red group-hover:text-white group-hover:scale-105 transition-[color,transform] duration-200 ease-[var(--ease-out)]" />
       </div>
 
       {/* Bottom: Title, Description, and Read More Button */}
@@ -523,14 +522,14 @@ export default function Service() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3.5 sm:gap-4 w-full sm:w-auto">
-                  <Link
-                    href="/contact"
-                    prefetch={false}
-                    className="group/cta btn-pill bg-linear-to-b from-brand-navy to-navy-80 text-white outline-2 -outline-offset-2 outline-white/20 hover:from-navy-80 hover:to-navy-80 w-full sm:w-auto font-medium"
+                  <button
+                    type="button"
+                    onClick={() => openLeadPopup()}
+                    className="group/cta btn-pill bg-linear-to-b from-brand-navy to-navy-80 text-white outline-2 -outline-offset-2 outline-white/20 hover:from-navy-80 hover:to-navy-80 w-full sm:w-auto font-medium cursor-pointer"
                   >
                     <span>Check availability</span>
                     <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
-                  </Link>
+                  </button>
                   <a
                     href="https://wa.me/919003009353?text=Hi%20SASH%20Broadband%2C%20I%20would%20like%20to%20check%20fibre%20availability%20at%20my%20location."
                     target="_blank"

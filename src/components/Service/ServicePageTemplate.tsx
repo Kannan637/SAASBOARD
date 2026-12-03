@@ -39,13 +39,8 @@ import {
 import CardCanvasPattern, {
   CardPatternType,
 } from "@/components/ui/card-canvas-pattern";
-import { AvatarCircles } from "@/components/ui/avatar-circles";
-
-const SERVICE_HERO_AVATAR_URLS = [
-  { imageUrl: "/avatars/avatar-1.png", profileUrl: "/contact" },
-  { imageUrl: "/avatars/avatar-2.png", profileUrl: "/contact" },
-  { imageUrl: "/avatars/avatar-3.png", profileUrl: "/contact" },
-];
+import { CAvatar10 } from "@/components/reui/c-avatar-10";
+import { openLeadPopup } from "@/components/ui/lead-popup-modal";
 import {
   getDeliverableCardPastelEnv,
   renderDeliverableCardScene,
@@ -84,6 +79,7 @@ export interface ServiceHeroProps {
   backgroundImageSrc?: string;
   backgroundImageClassName?: string;
   hideForegroundImage?: boolean;
+  rightOverlay?: React.ReactNode;
   imageSrc?: string;
   imageAlt?: string;
   imageWidth?: number;
@@ -220,6 +216,7 @@ export function ServiceHero({
   backgroundImageSrc: explicitBackgroundImageSrc,
   backgroundImageClassName,
   hideForegroundImage,
+  rightOverlay,
   imageSrc: explicitImageSrc,
   imageAlt: explicitImageAlt,
   imageWidth: explicitImageWidth,
@@ -278,12 +275,12 @@ export function ServiceHero({
             priority
             quality={100}
             sizes="100vw"
-            className={`object-cover select-none ${backgroundImageClassName ?? "object-center"}`}
+            className={`object-cover select-none opacity-75 lg:opacity-100 ${backgroundImageClassName ?? "object-center"}`}
           />
-          {/* Subtle Left-Edge Scrim for Text Legibility without Dimming the Image */}
+          {/* Mobile Darkening Scrim + Subtle Desktop Left-Edge Scrim */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-black/15 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/35 lg:via-transparent lg:to-transparent pointer-events-none"
+            className="absolute inset-0 bg-black/45 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/35 lg:via-transparent lg:to-transparent pointer-events-none"
           />
         </div>
       ) : (
@@ -336,31 +333,66 @@ export function ServiceHero({
 
               {/* Action Buttons: Centered on mobile, start-aligned on desktop */}
               <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full">
-                <Link
-                  href={ctaHref}
-                  className="group/cta inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
-                >
-                  <span>{ctaText}</span>
-                  <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
-                </Link>
+                {ctaHref === "/contact" ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openLeadPopup({
+                        customerType:
+                          breadcrumbLabel === "Broadband Services"
+                            ? "home"
+                            : "company",
+                        selectedPlan: breadcrumbLabel,
+                      })
+                    }
+                    className="group/cta inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none cursor-pointer"
+                  >
+                    <span>{ctaText}</span>
+                    <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
+                  </button>
+                ) : (
+                  <Link
+                    href={ctaHref}
+                    className="group/cta inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
+                  >
+                    <span>{ctaText}</span>
+                    <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
+                  </Link>
+                )}
 
                 {secondaryCtaText && secondaryCtaHref && (
-                  <Link
-                    href={secondaryCtaHref}
-                    className="group/sec inline-flex h-10 min-h-[40px] items-center justify-center gap-1.5 px-2 text-sm font-medium text-white hover:text-white/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
-                  >
-                    <span>{secondaryCtaText}</span>
-                    <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/sec:translate-x-0.5 motion-reduce:transition-none" />
-                  </Link>
+                  secondaryCtaHref === "/contact" ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openLeadPopup({
+                          customerType:
+                            breadcrumbLabel === "Broadband Services"
+                              ? "home"
+                              : "company",
+                          selectedPlan: breadcrumbLabel,
+                        })
+                      }
+                      className="group/sec inline-flex h-10 min-h-[40px] items-center justify-center gap-1.5 px-2 text-sm font-medium text-white hover:text-white/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none cursor-pointer"
+                    >
+                      <span>{secondaryCtaText}</span>
+                      <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/sec:translate-x-0.5 motion-reduce:transition-none" />
+                    </button>
+                  ) : (
+                    <Link
+                      href={secondaryCtaHref}
+                      className="group/sec inline-flex h-10 min-h-[40px] items-center justify-center gap-1.5 px-2 text-sm font-medium text-white hover:text-white/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
+                    >
+                      <span>{secondaryCtaText}</span>
+                      <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/sec:translate-x-0.5 motion-reduce:transition-none" />
+                    </Link>
+                  )
                 )}
               </div>
 
               {/* Social Proof Rating Row matching Landing Page Hero */}
               <div className="mt-6 sm:mt-8 flex items-center justify-center lg:justify-start gap-3 w-full">
-                <AvatarCircles
-                  numPeople={99}
-                  avatarUrls={SERVICE_HERO_AVATAR_URLS}
-                />
+                <CAvatar10 />
                 <div className="flex items-center gap-1.5 text-sm font-normal text-white/90">
                   <Star className="size-4 text-amber-400 fill-amber-400" />
                   <span>
@@ -371,8 +403,12 @@ export function ServiceHero({
             </div>
           </div>
 
-          {/* Right Side Column (5 of 12 columns on desktop): Centered on mobile, right-aligned on desktop */}
-          {!hideForegroundImage && (
+          {/* Right Side Column (5 of 12 columns on desktop): Custom Overlay or Foreground Image */}
+          {rightOverlay ? (
+            <div className="lg:col-span-5 relative z-20 w-full h-full min-h-0 hidden lg:flex items-end justify-end shrink-0">
+              {rightOverlay}
+            </div>
+          ) : !hideForegroundImage ? (
             <div className="lg:col-span-5 relative z-10 w-full h-[300px] sm:h-[354px] lg:h-full min-h-0 hidden lg:flex items-end justify-center lg:justify-end px-4 pt-2 pb-0 sm:px-6 sm:pt-4 sm:pb-0 lg:p-0 shrink-0">
               <div className="relative w-full max-w-[360px] sm:max-w-[480px] lg:max-w-[600px] xl:max-w-[636px] h-full flex items-end justify-center lg:justify-end pointer-events-none select-none translate-x-0">
                 <Image
@@ -387,7 +423,7 @@ export function ServiceHero({
                 />
               </div>
             </div>
-          )}
+          ) : null}
         </div>
       </div>
 

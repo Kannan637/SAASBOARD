@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { CAvatar1 } from "@/components/reui/c-avatar-1";
 import { CheckCircle, Heart, Share2, Star } from "lucide-react";
 import { AppleReveal } from "@/components/ui/apple-scroll";
 import {
@@ -167,15 +167,15 @@ function ReviewCard({ review: t }: { review: GoogleReviewItem }) {
       <div>
         <div className="flex items-start justify-between px-4 mb-3">
           <div className="flex items-start gap-3">
-            <Avatar className="h-10 w-10 shrink-0">
-              {t.avatar && <AvatarImage src={t.avatar} alt={t.name} />}
-              <AvatarFallback
-                style={{ backgroundColor: t.fallbackColor }}
-                className="text-white font-semibold text-sm uppercase"
-              >
-                {t.name[0]}
-              </AvatarFallback>
-            </Avatar>
+            <CAvatar1
+              src={t.avatar ?? ""}
+              alt={t.name}
+              fallback={t.name[0]}
+              size="lg"
+              className="h-10 w-10 shrink-0"
+              fallbackStyle={{ backgroundColor: t.fallbackColor }}
+              fallbackClassName="text-white font-semibold text-sm uppercase"
+            />
 
             <div className="flex flex-col leading-tight min-w-0">
               <div className="flex items-center gap-1">

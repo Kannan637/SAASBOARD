@@ -112,6 +112,9 @@ export default function IntranetPage() {
         secondaryCtaText="Check Coverage"
         secondaryCtaHref="/contact"
         pattern="purple-grid"
+        backgroundImageSrc="/Hero/Gemini_Generated_Image_ce00rsce00rsce00-clean.png"
+        backgroundImageClassName="object-[70%_55%]"
+        hideForegroundImage
         imageSrc="/Hero/intranet.png"
         imageAlt="SASH Private Multi-Site Intranet infrastructure"
         imageWidth={1840}

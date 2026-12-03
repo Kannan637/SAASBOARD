@@ -5,16 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { Calendar, ChevronLeft, ChevronRight, Star, User } from "lucide-react";
 import { BLOG_POSTS, type BlogPost } from "@/data/blog-posts";
-import { AvatarCircles } from "@/components/ui/avatar-circles";
+import { CAvatar10 } from "@/components/reui/c-avatar-10";
 import SingleClientMarquee from "@/components/Service/SingleClientMarquee";
 
 const DEFAULT_CARDS_PER_PAGE = 8;
-
-const BLOG_HERO_AVATAR_URLS = [
-  { imageUrl: "/avatars/avatar-1.png", profileUrl: "#blog-feed" },
-  { imageUrl: "/avatars/avatar-2.png", profileUrl: "#blog-feed" },
-  { imageUrl: "/avatars/avatar-3.png", profileUrl: "#blog-feed" },
-];
 
 export function BlogPostCard({ post }: { post: BlogPost }) {
   return (
@@ -130,11 +124,11 @@ export default function BlogListingClient({
             priority
             quality={100}
             sizes="100vw"
-            className="object-cover object-center select-none"
+            className="object-cover object-center select-none opacity-75 lg:opacity-100"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-black/25 pointer-events-none"
+            className="absolute inset-0 bg-black/45 lg:bg-black/25 pointer-events-none"
           />
         </div>
 
@@ -179,12 +173,9 @@ export default function BlogListingClient({
               </Link>
             </div>
 
-            {/* Social Proof Rating Row with AvatarCircles matching Landing & Service Heroes */}
+            {/* Social Proof Rating Row with ReUI Avatar Group */}
             <div className="mt-6 sm:mt-8 flex items-center justify-center gap-3 w-full">
-              <AvatarCircles
-                numPeople={99}
-                avatarUrls={BLOG_HERO_AVATAR_URLS}
-              />
+              <CAvatar10 />
               <div className="flex items-center gap-1.5 text-sm font-normal text-white/90">
                 <Star className="size-4 text-amber-400 fill-amber-400" />
                 <span>4.8 engineering guides rating</span>

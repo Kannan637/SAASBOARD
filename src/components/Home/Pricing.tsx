@@ -2,7 +2,6 @@
 
 import React from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import {
   AppleReveal,
@@ -10,6 +9,7 @@ import {
   AppleStaggerItem,
 } from "@/components/ui/apple-scroll";
 import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
+import { openLeadPopup } from "@/components/ui/lead-popup-modal";
 
 export interface BroadbandPlan {
   id: string;
@@ -85,12 +85,11 @@ export const BROADBAND_PLANS: BroadbandPlan[] = [
 ];
 
 export default function Pricing() {
-  const router = useRouter();
-
   const handleSelectPlan = (plan: BroadbandPlan) => {
-    router.push(
-      `/contact?plan=${encodeURIComponent(plan.name)}&interest=${encodeURIComponent(plan.interestValue)}`
-    );
+    openLeadPopup({
+      customerType: plan.id === "corporate-pack" ? "company" : "home",
+      selectedPlan: plan.name,
+    });
   };
 
   return (

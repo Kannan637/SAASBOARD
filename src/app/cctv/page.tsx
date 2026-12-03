@@ -111,6 +111,9 @@ export default function CctvPage() {
         ctaHref="/contact"
         secondaryCtaText="Talk to Engineer"
         secondaryCtaHref="/contact"
+        backgroundImageSrc="/Hero/Gemini_Generated_Image_ocxib7ocxib7ocxi-clean.png"
+        backgroundImageClassName="object-[75%_center]"
+        hideForegroundImage
         imageSrc="/Hero/cctv.png"
         imageAlt="24/7 Smart HD IP CCTV premises surveillance monitoring"
         pattern="stripes"

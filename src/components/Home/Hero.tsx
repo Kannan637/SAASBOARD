@@ -4,14 +4,13 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
-import {
-  Avatar,
-  AvatarGroup,
-} from "@/components/ui/avatar";
+import { CAvatar10 } from "@/components/reui/c-avatar-10";
+import { openLeadPopup } from "@/components/ui/lead-popup-modal";
 import CardCanvasPattern, {
   CardPatternType,
 } from "@/components/ui/card-canvas-pattern";
 import SingleClientMarquee from "@/components/Service/SingleClientMarquee";
+import HeroHighlightStrip from "@/components/Home/HeroHighlightStrip";
 
 interface ServiceHeroSlide {
   id: string;
@@ -52,9 +51,12 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
     secondaryCtaText: "View All Plans",
     secondaryCtaHref: "/#plans",
     cardGradient:
-      "linear-gradient(180deg, #E6CBF8 0%, #C1ABDA 15%, #9287B8 32%, #686193 50%, #444374 68%, #242859 84%, #081141 100%)",
-    bottomTintRgb: "8, 17, 65",
+      "linear-gradient(180deg, #1B4F43 0%, #123931 50%, #09201B 100%)",
+    bottomTintRgb: "9, 32, 27",
     pattern: "glyph",
+    backgroundImageSrc: "/Hero/broadband-hero-v2.png",
+    backgroundImageClassName: "object-[72%_45%]",
+    hideForegroundImage: true,
     ratingScore: "4.6",
     ratingLabel: "rating in google",
     imageSrc: "/Hero/Hand Holding Broadband Dashboard Smartphone.png",
@@ -75,11 +77,12 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
     secondaryCtaText: "Check Feasibility",
     secondaryCtaHref: "/contact",
     cardGradient:
-      "linear-gradient(180deg, #D4EBFC 0%, #B3D7F7 15%, #7CAFE0 32%, #4F83BE 50%, #2E5C9A 68%, #14376E 84%, #06183B 100%)",
-    bottomTintRgb: "6, 24, 59",
+      "linear-gradient(180deg, #2C1E18 0%, #1C1410 50%, #0F0A08 100%)",
+    bottomTintRgb: "15, 10, 8",
     pattern: "blue-arcs",
-    backgroundImageSrc: "/Hero/leased-line-bg.jpg",
-    backgroundImageClassName: "object-center",
+    backgroundImageSrc: "/Hero/Right-framed cinematic webcam lifestyle photo (1).png",
+    backgroundImageClassName: "object-[72%_25%]",
+    hideForegroundImage: true,
     ratingScore: "4.9",
     ratingLabel: "enterprise rating",
     imageSrc: "/Hero/1to1.png",
@@ -103,8 +106,8 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
       "linear-gradient(180deg, #D5F6EC 0%, #B2EAD8 15%, #7BCBBA 32%, #4DA59A 50%, #2E7976 68%, #144C51 84%, #06242B 100%)",
     bottomTintRgb: "38, 28, 22",
     pattern: "glass",
-    backgroundImageSrc: "/Hero/Right-framed cinematic webcam lifestyle photo (1).png",
-    backgroundImageClassName: "object-[72%_25%]",
+    backgroundImageSrc: "/Hero/Gemini_Generated_Image_tq0ml1tq0ml1tq0m.png",
+    backgroundImageClassName: "object-[72%_top]",
     hideForegroundImage: true,
     ratingScore: "4.8",
     ratingLabel: "business rating",
@@ -126,9 +129,12 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
     secondaryCtaText: "Talk to Engineer",
     secondaryCtaHref: "/contact",
     cardGradient:
-      "linear-gradient(180deg, #FCE0DC 0%, #F6C5BF 15%, #DF9893 32%, #B56B6D 50%, #89464F 68%, #572533 84%, #260C17 100%)",
-    bottomTintRgb: "38, 12, 23",
+      "linear-gradient(180deg, #1E242B 0%, #14181D 50%, #0A0C0F 100%)",
+    bottomTintRgb: "10, 12, 15",
     pattern: "stripes",
+    backgroundImageSrc: "/Hero/Gemini_Generated_Image_ocxib7ocxib7ocxi-clean.png",
+    backgroundImageClassName: "object-[75%_center]",
+    hideForegroundImage: true,
     ratingScore: "4.7",
     ratingLabel: "security rating",
     imageSrc: "/Hero/cctv.png",
@@ -149,9 +155,12 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
     secondaryCtaText: "Check Coverage",
     secondaryCtaHref: "/contact",
     cardGradient:
-      "linear-gradient(180deg, #E6CBF8 0%, #C1ABDA 15%, #9287B8 32%, #686193 50%, #444374 68%, #242859 84%, #081141 100%)",
-    bottomTintRgb: "8, 17, 65",
+      "linear-gradient(180deg, #1E3A5F 0%, #102442 50%, #081124 100%)",
+    bottomTintRgb: "8, 17, 36",
     pattern: "purple-grid",
+    backgroundImageSrc: "/Hero/Gemini_Generated_Image_ce00rsce00rsce00-clean.png",
+    backgroundImageClassName: "object-[70%_55%]",
+    hideForegroundImage: true,
     ratingScore: "4.9",
     ratingLabel: "enterprise LAN rating",
     imageSrc: "/Hero/intranet.png",
@@ -330,12 +339,12 @@ export default function Hero() {
                     fetchPriority={idx === 0 ? "high" : "auto"}
                     sizes="100vw"
                     decoding={idx === 0 ? "sync" : "async"}
-                    className={`object-cover select-none ${slide.backgroundImageClassName ?? "object-center"}`}
+                    className={`object-cover select-none opacity-75 lg:opacity-100 ${slide.backgroundImageClassName ?? "object-center"}`}
                   />
-                  {/* Subtle Left-Edge Scrim for Text Legibility without Dimming the Image */}
+                  {/* Mobile Darkening Scrim + Subtle Desktop Left-Edge Scrim */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-black/15 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/35 lg:via-transparent lg:to-transparent pointer-events-none"
+                    className="absolute inset-0 bg-black/45 lg:bg-transparent lg:bg-gradient-to-r lg:from-black/35 lg:via-transparent lg:to-transparent pointer-events-none"
                   />
                 </>
               ) : (
@@ -395,60 +404,64 @@ export default function Hero() {
                   onPointerDown={(e) => e.stopPropagation()}
                   className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full cursor-default"
                 >
-                  <Link
-                    href={currentSlide.ctaHref}
-                    className="group/cta inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
-                  >
-                    <span>{currentSlide.ctaText}</span>
-                    <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
-                  </Link>
+                  {currentSlide.ctaHref === "/contact" ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openLeadPopup({
+                          customerType:
+                            currentSlide.id === "broadband"
+                              ? "home"
+                              : "company",
+                          selectedPlan: currentSlide.serviceLabel,
+                        })
+                      }
+                      className="group/cta inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none cursor-pointer"
+                    >
+                      <span>{currentSlide.ctaText}</span>
+                      <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
+                    </button>
+                  ) : (
+                    <Link
+                      href={currentSlide.ctaHref}
+                      className="group/cta inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
+                    >
+                      <span>{currentSlide.ctaText}</span>
+                      <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
+                    </Link>
+                  )}
 
-                  <Link
-                    href={currentSlide.secondaryCtaHref}
-                    className="group/sec inline-flex h-10 min-h-[40px] items-center justify-center gap-1.5 px-2 text-sm font-medium text-white hover:text-white/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
-                  >
-                    <span>{currentSlide.secondaryCtaText}</span>
-                    <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/sec:translate-x-0.5 motion-reduce:transition-none" />
-                  </Link>
+                  {currentSlide.secondaryCtaHref === "/contact" ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openLeadPopup({
+                          customerType:
+                            currentSlide.id === "broadband"
+                              ? "home"
+                              : "company",
+                          selectedPlan: currentSlide.serviceLabel,
+                        })
+                      }
+                      className="group/sec inline-flex h-10 min-h-[40px] items-center justify-center gap-1.5 px-2 text-sm font-medium text-white hover:text-white/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none cursor-pointer"
+                    >
+                      <span>{currentSlide.secondaryCtaText}</span>
+                      <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/sec:translate-x-0.5 motion-reduce:transition-none" />
+                    </button>
+                  ) : (
+                    <Link
+                      href={currentSlide.secondaryCtaHref}
+                      className="group/sec inline-flex h-10 min-h-[40px] items-center justify-center gap-1.5 px-2 text-sm font-medium text-white hover:text-white/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
+                    >
+                      <span>{currentSlide.secondaryCtaText}</span>
+                      <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/sec:translate-x-0.5 motion-reduce:transition-none" />
+                    </Link>
+                  )}
                 </div>
 
                 {/* Social Proof Rating Row: Centered on mobile, start-aligned on desktop */}
                 <div className="mt-6 sm:mt-8 flex items-center justify-center lg:justify-start gap-3 w-full">
-                  <AvatarGroup className="flex -space-x-1.5 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-white/80">
-                    <Avatar size="sm" className="size-6 ring-2 ring-white/80 overflow-hidden shadow-xs bg-red-10">
-                      <Image
-                        src="/avatars/avatar-1.png"
-                        alt="Satisfied SASH broadband customer 1"
-                        width={24}
-                        height={24}
-                        sizes="24px"
-                        quality={100}
-                        className="size-full rounded-full object-cover"
-                      />
-                    </Avatar>
-                    <Avatar size="sm" className="size-6 ring-2 ring-white/80 overflow-hidden shadow-xs bg-red-10">
-                      <Image
-                        src="/avatars/avatar-2.png"
-                        alt="Satisfied SASH broadband customer 2"
-                        width={24}
-                        height={24}
-                        sizes="24px"
-                        quality={100}
-                        className="size-full rounded-full object-cover"
-                      />
-                    </Avatar>
-                    <Avatar size="sm" className="size-6 ring-2 ring-white/80 overflow-hidden shadow-xs bg-red-10">
-                      <Image
-                        src="/avatars/avatar-3.png"
-                        alt="Satisfied SASH broadband customer 3"
-                        width={24}
-                        height={24}
-                        sizes="24px"
-                        quality={100}
-                        className="size-full rounded-full object-cover"
-                      />
-                    </Avatar>
-                  </AvatarGroup>
+                  <CAvatar10 />
                   <div className="flex items-center gap-1.5 text-sm font-normal text-white/90">
                     <Star className="size-4 text-amber-400 fill-amber-400" />
                     <span>
@@ -566,6 +579,9 @@ export default function Hero() {
           />
         )}
       </section>
+
+      {/* 1.5. Three-Card Fibre Highlights Strip (Below Hero, Above Client Logos) */}
+      <HeroHighlightStrip />
 
       {/* 2. Trusted Company Logos Grid */}
       <SingleClientMarquee

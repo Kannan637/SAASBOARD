@@ -5,11 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
 import {
+  Building2,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock,
   ExternalLink,
+  Home,
   Mail,
   MapPin,
   Phone,
@@ -71,11 +73,36 @@ function resolveMatchingPlanOption(
   return PLAN_DROPDOWN_OPTIONS[0];
 }
 
+type CustomerType = "home" | "company";
+
+function resolveDefaultCustomerType(
+  planHint?: string,
+  interestHint?: string
+): CustomerType {
+  const combined = `${planHint ?? ""} ${interestHint ?? ""}`.toLowerCase();
+  if (
+    combined.includes("company") ||
+    combined.includes("business") ||
+    combined.includes("sme") ||
+    combined.includes("corporate") ||
+    combined.includes("leased") ||
+    combined.includes("intranet")
+  ) {
+    return "company";
+  }
+  return "home";
+}
+
 interface FormState {
+  customerType: CustomerType;
   fullName: string;
   mobile: string;
   selectedPlan: string;
   email: string;
+  companyName: string;
+  address: string;
+  city: string;
+  livesInApartment: "yes" | "no";
   message: string;
   website: string;
 }
@@ -85,6 +112,9 @@ interface FormErrors {
   mobile?: string;
   selectedPlan?: string;
   email?: string;
+  companyName?: string;
+  address?: string;
+  city?: string;
   captcha?: string;
   form?: string;
 }
@@ -123,10 +153,15 @@ export default function Contactus({
   defaultPlan?: string;
 }) {
   const [form, setForm] = useState<FormState>({
+    customerType: resolveDefaultCustomerType(defaultPlan, defaultInterest),
     fullName: "",
     mobile: "",
     selectedPlan: resolveMatchingPlanOption(defaultPlan, defaultInterest),
     email: "",
+    companyName: "",
+    address: "",
+    city: "",
+    livesInApartment: "no",
     message: "",
     website: "",
   });
@@ -337,6 +372,7 @@ export default function Contactus({
         setSubmittedSuccess(false);
         setForm((prev) => ({
           ...prev,
+          customerType: resolveDefaultCustomerType(planName, interest),
           selectedPlan: resolveMatchingPlanOption(planName, interest),
         }));
       }
@@ -372,6 +408,22 @@ export default function Contactus({
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
     ) {
       newErrors.email = "Please enter a valid email address.";
+    }
+
+    if (form.customerType === "company") {
+      if (!form.companyName.trim() || form.companyName.trim().length < 2) {
+        newErrors.companyName = "Please enter your company name.";
+      }
+      if (!form.address.trim() || form.address.trim().length < 4) {
+        newErrors.address = "Please enter your company address.";
+      }
+      if (!form.city.trim() || form.city.trim().length < 2) {
+        newErrors.city = "Please enter your city.";
+      }
+    } else {
+      if (!form.address.trim() || form.address.trim().length < 4) {
+        newErrors.address = "Please enter your home address.";
+      }
     }
 
     if (TURNSTILE_SITE_KEY && !captchaToken) {
@@ -411,10 +463,17 @@ export default function Contactus({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          customerType: form.customerType,
           fullName: form.fullName.trim(),
           mobile: form.mobile.trim(),
           selectedPlan: form.selectedPlan,
           email: form.email.trim(),
+          companyName:
+            form.customerType === "company" ? form.companyName.trim() : "",
+          address: form.address.trim(),
+          city: form.customerType === "company" ? form.city.trim() : "",
+          livesInApartment:
+            form.customerType === "home" ? form.livesInApartment : undefined,
           message: form.message.trim(),
           sourcePage:
             typeof window !== "undefined" ? window.location.pathname : "/",
@@ -438,10 +497,15 @@ export default function Contactus({
         setSubmittedSuccess(true);
         formLoadedAtRef.current = Date.now();
         setForm({
+          customerType: form.customerType,
           fullName: "",
           mobile: "",
           selectedPlan: PLAN_DROPDOWN_OPTIONS[0],
           email: "",
+          companyName: "",
+          address: "",
+          city: "",
+          livesInApartment: "no",
           message: "",
           website: "",
         });
@@ -458,7 +522,7 @@ export default function Contactus({
   };
 
   const baseInputClass = (hasError?: boolean) =>
-    `w-full h-11 pl-9 pr-3.5 rounded-xl bg-white border text-base sm:text-sm font-normal text-brand-navy placeholder:text-neutral-600/55 transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-3 ${hasError
+    `w-full h-9.5 pl-9 pr-3 rounded-xl bg-white border text-base sm:text-sm font-normal text-brand-navy placeholder:text-neutral-600/55 transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-3 ${hasError
       ? "border-brand-red focus:border-brand-red focus:ring-brand-red/15"
       : "border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-brand-red/12"
     }`;
@@ -488,7 +552,7 @@ export default function Contactus({
         </AppleReveal>
 
         {/* Unified Outer Container with Footer Background; Mobile: Form First, Company Info Bottom; Desktop: Info Left, Form Right */}
-        <div className="relative overflow-hidden rounded-[26px] sm:rounded-[32px] bg-brand-navy p-3 sm:p-8 lg:p-12 xl:p-14 mb-10 sm:mb-14 lg:mb-16 shadow-[0_16px_40px_rgba(1,13,59,0.18)]">
+        <div className="relative overflow-hidden rounded-[26px] sm:rounded-[32px] bg-brand-navy p-3 sm:p-6 lg:p-8 xl:p-9 mb-10 sm:mb-14 lg:mb-16 shadow-[0_16px_40px_rgba(1,13,59,0.18)]">
           {/* Footer-Matching Gradient & Arch Background */}
           <div
             aria-hidden="true"
@@ -511,9 +575,9 @@ export default function Contactus({
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 xl:gap-14 items-stretch">
             {/* Company Information Column (Bottom on mobile, Left on desktop) */}
             <div className="lg:col-span-6 flex order-2 lg:order-1">
-              <div className="w-full p-2 sm:p-4 lg:p-6 flex flex-col justify-between divide-y divide-white/15 text-white">
+              <div className="w-full p-2 sm:p-3 lg:p-4 flex flex-col justify-between divide-y divide-white/15 text-white">
                 {/* Office Locations (Centralized from src/lib/site.ts) */}
-                <div className="flex items-start gap-3.5 sm:gap-4 pb-5 sm:pb-7">
+                <div className="flex items-start gap-3.5 sm:gap-4 pb-4 sm:pb-5">
                   <div className="w-10 h-10 rounded-lg bg-brand-red text-white flex items-center justify-center shrink-0 mt-0.5">
                     <MapPin className="w-4 h-4" aria-hidden="true" />
                   </div>
@@ -544,7 +608,7 @@ export default function Contactus({
                 </div>
 
                 {/* Phone (Tap to call) */}
-                <div className="flex items-start gap-3.5 sm:gap-4 py-5 sm:py-7">
+                <div className="flex items-start gap-3.5 sm:gap-4 py-4 sm:py-5">
                   <div className="w-10 h-10 rounded-lg bg-brand-red text-white flex items-center justify-center shrink-0 mt-0.5">
                     <Phone className="w-4 h-4" aria-hidden="true" />
                   </div>
@@ -565,7 +629,7 @@ export default function Contactus({
                 </div>
 
                 {/* Email */}
-                <div className="flex items-start gap-3.5 sm:gap-4 py-5 sm:py-7">
+                <div className="flex items-start gap-3.5 sm:gap-4 py-4 sm:py-5">
                   <div className="w-10 h-10 rounded-lg bg-brand-red text-white flex items-center justify-center shrink-0 mt-0.5">
                     <Mail className="w-4 h-4" aria-hidden="true" />
                   </div>
@@ -585,7 +649,7 @@ export default function Contactus({
                 </div>
 
                 {/* Office Hours & 24/7 Support */}
-                <div className="flex items-start gap-3.5 sm:gap-4 pt-5 sm:pt-7">
+                <div className="flex items-start gap-3.5 sm:gap-4 pt-4 sm:pt-5">
                   <div className="w-10 h-10 rounded-lg bg-brand-red text-white flex items-center justify-center shrink-0 mt-0.5">
                     <Clock className="w-4 h-4" aria-hidden="true" />
                   </div>
@@ -603,15 +667,15 @@ export default function Contactus({
 
             {/* White Form Container (First on mobile, Right on desktop) */}
             <div className="lg:col-span-6 flex order-1 lg:order-2">
-              <div className="relative overflow-hidden w-full rounded-[24px] sm:rounded-[28px] bg-white border border-black/[0.06] p-5 sm:p-8 lg:p-10 xl:p-11 flex flex-col shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
+              <div className="relative overflow-hidden w-full rounded-[22px] sm:rounded-[26px] bg-white border border-black/[0.06] p-4 sm:p-5 lg:p-6 flex flex-col shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
                 {/* Form Header */}
-                <div className="pb-4 mb-5 sm:pb-5 sm:mb-6 border-b border-brand-navy/10">
-                  <span className="inline-flex min-h-7 items-center justify-center rounded-full bg-red-10 px-3 font-mono text-xs font-semibold uppercase tracking-wider text-brand-red-hover mb-2">
-                    Enquiry Form
-                  </span>
-                  <h3 className="text-brand-navy !text-xl sm:!text-2xl font-semibold tracking-normal leading-snug">
+                <div className="pb-3 mb-3.5 border-b border-brand-navy/10 flex items-center justify-between gap-2">
+                  <h3 className="text-brand-navy !text-lg sm:!text-xl font-semibold tracking-normal leading-snug">
                     Send us a message
                   </h3>
+                  <span className="inline-flex min-h-6 items-center justify-center rounded-full bg-red-10 px-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-brand-red-hover shrink-0">
+                    Enquiry Form
+                  </span>
                 </div>
 
                 {/* Accessible Live Status Region */}
@@ -662,7 +726,7 @@ export default function Contactus({
                   onFocusCapture={handleFormFocusCapture}
                   noValidate
                   aria-busy={isSubmitting}
-                  className="relative flex-1 flex flex-col justify-between gap-5"
+                  className="relative flex-1 flex flex-col justify-between gap-3.5"
                 >
                   <div
                     aria-hidden="true"
@@ -681,8 +745,75 @@ export default function Contactus({
                   </div>
                   <fieldset
                     disabled={isSubmitting}
-                    className="space-y-3.5 sm:space-y-4.5 min-w-0 transition-opacity duration-200 disabled:opacity-60"
+                    className="space-y-2.5 min-w-0 transition-opacity duration-200 disabled:opacity-60"
                   >
+                    {/* 0: Home / Company Animated Slider Toggle */}
+                    <div
+                      role="radiogroup"
+                      aria-label="Connection Type"
+                      className="relative grid grid-cols-2 p-1 rounded-full bg-neutral-100 border border-brand-navy/10"
+                    >
+                      {/* Sliding active indicator pill */}
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-brand-red shadow-sm transition-transform duration-250 ease-[var(--ease-out)] ${
+                          form.customerType === "company"
+                            ? "translate-x-full"
+                            : "translate-x-0"
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={form.customerType === "home"}
+                        onClick={() => {
+                          setForm((prev) => ({
+                            ...prev,
+                            customerType: "home",
+                          }));
+                          setErrors((prev) => ({
+                            ...prev,
+                            companyName: undefined,
+                            city: undefined,
+                            address: undefined,
+                          }));
+                        }}
+                        className={`relative z-10 inline-flex h-8.5 items-center justify-center gap-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors duration-200 cursor-pointer ${
+                          form.customerType === "home"
+                            ? "text-white"
+                            : "text-brand-navy/75 hover:text-brand-navy"
+                        }`}
+                      >
+                        <Home className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Home</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={form.customerType === "company"}
+                        onClick={() => {
+                          setForm((prev) => ({
+                            ...prev,
+                            customerType: "company",
+                          }));
+                          setErrors((prev) => ({
+                            ...prev,
+                            companyName: undefined,
+                            city: undefined,
+                            address: undefined,
+                          }));
+                        }}
+                        className={`relative z-10 inline-flex h-8.5 items-center justify-center gap-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors duration-200 cursor-pointer ${
+                          form.customerType === "company"
+                            ? "text-white"
+                            : "text-brand-navy/75 hover:text-brand-navy"
+                        }`}
+                      >
+                        <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Company</span>
+                      </button>
+                    </div>
+
                     {/* 1 & 2: Name + Number */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                       <div>
@@ -803,7 +934,7 @@ export default function Contactus({
                                 ? "error-selectedPlan"
                                 : undefined
                             }
-                            className={`w-full h-11 pl-3.5 pr-9 truncate appearance-none rounded-xl bg-white border text-base sm:text-sm font-normal text-brand-navy transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-3 cursor-pointer ${errors.selectedPlan
+                            className={`w-full h-9.5 pl-3 pr-8 truncate appearance-none rounded-xl bg-white border text-base sm:text-sm font-normal text-brand-navy transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-3 cursor-pointer ${errors.selectedPlan
                                 ? "border-brand-red focus:border-brand-red focus:ring-brand-red/15"
                                 : "border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-brand-red/12"
                               }`}
@@ -878,6 +1009,241 @@ export default function Contactus({
                       </div>
                     </div>
 
+                    {/* 4b: Conditional Fields based on Home vs Company */}
+                    {form.customerType === "company" ? (
+                      <div className="space-y-3.5 sm:space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                          <div>
+                            <label
+                              htmlFor="lead-companyName"
+                              className="block text-xs sm:text-sm font-medium text-brand-navy mb-1.5"
+                            >
+                              Company Name{" "}
+                              <span className="text-brand-red">*</span>
+                            </label>
+                            <div className="relative">
+                              <Building2
+                                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-navy/45"
+                                aria-hidden="true"
+                              />
+                              <input
+                                id="lead-companyName"
+                                name="companyName"
+                                type="text"
+                                required
+                                maxLength={150}
+                                autoComplete="organization"
+                                value={form.companyName}
+                                onChange={(e) => {
+                                  setForm({
+                                    ...form,
+                                    companyName: e.target.value,
+                                  });
+                                  if (errors.companyName)
+                                    setErrors({
+                                      ...errors,
+                                      companyName: undefined,
+                                    });
+                                }}
+                                aria-invalid={Boolean(errors.companyName)}
+                                aria-describedby={
+                                  errors.companyName
+                                    ? "error-companyName"
+                                    : undefined
+                                }
+                                placeholder="Enter company name"
+                                className={baseInputClass(
+                                  Boolean(errors.companyName)
+                                )}
+                              />
+                            </div>
+                            {errors.companyName && (
+                              <p
+                                id="error-companyName"
+                                role="alert"
+                                className="mt-1 text-xs font-medium text-brand-red"
+                              >
+                                {errors.companyName}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="lead-city"
+                              className="block text-xs sm:text-sm font-medium text-brand-navy mb-1.5"
+                            >
+                              City <span className="text-brand-red">*</span>
+                            </label>
+                            <div className="relative">
+                              <MapPin
+                                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-navy/45"
+                                aria-hidden="true"
+                              />
+                              <input
+                                id="lead-city"
+                                name="city"
+                                type="text"
+                                required
+                                maxLength={100}
+                                autoComplete="address-level2"
+                                value={form.city}
+                                onChange={(e) => {
+                                  setForm({ ...form, city: e.target.value });
+                                  if (errors.city)
+                                    setErrors({ ...errors, city: undefined });
+                                }}
+                                aria-invalid={Boolean(errors.city)}
+                                aria-describedby={
+                                  errors.city ? "error-city" : undefined
+                                }
+                                placeholder="e.g., Thiruvallur, Chennai"
+                                className={baseInputClass(Boolean(errors.city))}
+                              />
+                            </div>
+                            {errors.city && (
+                              <p
+                                id="error-city"
+                                role="alert"
+                                className="mt-1 text-xs font-medium text-brand-red"
+                              >
+                                {errors.city}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="lead-company-address"
+                            className="block text-xs sm:text-sm font-medium text-brand-navy mb-1.5"
+                          >
+                            Company Address{" "}
+                            <span className="text-brand-red">*</span>
+                          </label>
+                          <div className="relative">
+                            <MapPin
+                              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-navy/45"
+                              aria-hidden="true"
+                            />
+                            <input
+                              id="lead-company-address"
+                              name="address"
+                              type="text"
+                              required
+                              maxLength={300}
+                              autoComplete="street-address"
+                              value={form.address}
+                              onChange={(e) => {
+                                setForm({ ...form, address: e.target.value });
+                                if (errors.address)
+                                  setErrors({ ...errors, address: undefined });
+                              }}
+                              aria-invalid={Boolean(errors.address)}
+                              aria-describedby={
+                                errors.address ? "error-address" : undefined
+                              }
+                              placeholder="Office / industrial building street address"
+                              className={baseInputClass(
+                                Boolean(errors.address)
+                              )}
+                            />
+                          </div>
+                          {errors.address && (
+                            <p
+                              id="error-address"
+                              role="alert"
+                              className="mt-1 text-xs font-medium text-brand-red"
+                            >
+                              {errors.address}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-3.5 sm:space-y-4">
+                        <div>
+                          <label
+                            htmlFor="lead-home-address"
+                            className="block text-xs sm:text-sm font-medium text-brand-navy mb-1.5"
+                          >
+                            Home Address{" "}
+                            <span className="text-brand-red">*</span>
+                          </label>
+                          <div className="relative">
+                            <MapPin
+                              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-navy/45"
+                              aria-hidden="true"
+                            />
+                            <input
+                              id="lead-home-address"
+                              name="address"
+                              type="text"
+                              required
+                              maxLength={300}
+                              autoComplete="street-address"
+                              value={form.address}
+                              onChange={(e) => {
+                                setForm({ ...form, address: e.target.value });
+                                if (errors.address)
+                                  setErrors({ ...errors, address: undefined });
+                              }}
+                              aria-invalid={Boolean(errors.address)}
+                              aria-describedby={
+                                errors.address ? "error-address" : undefined
+                              }
+                              placeholder="Door no, street, locality, landmark"
+                              className={baseInputClass(
+                                Boolean(errors.address)
+                              )}
+                            />
+                          </div>
+                          {errors.address && (
+                            <p
+                              id="error-address"
+                              role="alert"
+                              className="mt-1 text-xs font-medium text-brand-red"
+                            >
+                              {errors.address}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-brand-navy/12 bg-neutral-100/70 px-3.5 py-2.5">
+                          <span className="text-xs sm:text-sm font-medium text-brand-navy">
+                            Do you live in an apartment?
+                          </span>
+                          <div
+                            role="radiogroup"
+                            aria-label="Do you live in an apartment?"
+                            className="inline-flex items-center gap-1.5 shrink-0"
+                          >
+                            {(["yes", "no"] as const).map((opt) => (
+                              <button
+                                key={opt}
+                                type="button"
+                                role="radio"
+                                aria-checked={form.livesInApartment === opt}
+                                onClick={() =>
+                                  setForm((prev) => ({
+                                    ...prev,
+                                    livesInApartment: opt,
+                                  }))
+                                }
+                                className={`h-8 min-w-[60px] px-3.5 rounded-full text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                                  form.livesInApartment === opt
+                                    ? "bg-brand-red text-white shadow-xs"
+                                    : "bg-white text-brand-navy border border-brand-navy/15 hover:border-brand-navy/30"
+                                }`}
+                              >
+                                {opt === "yes" ? "Yes" : "No"}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {/* 5: Message */}
                     <div>
                       <label
@@ -889,15 +1255,15 @@ export default function Contactus({
                       <textarea
                         id="lead-message"
                         name="message"
-                        rows={3}
+                        rows={2}
                         maxLength={2000}
                         enterKeyHint="send"
                         value={form.message}
                         onChange={(e) =>
                           setForm({ ...form, message: e.target.value })
                         }
-                        placeholder="Write your message or installation address details..."
-                        className="w-full min-h-[96px] sm:min-h-[112px] p-3.5 rounded-xl bg-white border border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-3 focus:ring-brand-red/12 focus:outline-none text-base sm:text-sm font-normal text-brand-navy placeholder:text-neutral-600/55 transition-[border-color,box-shadow] duration-150 resize-none"
+                        placeholder="Write your message or installation notes..."
+                        className="w-full min-h-[58px] p-2.5 rounded-xl bg-white border border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-3 focus:ring-brand-red/12 focus:outline-none text-base sm:text-sm font-normal text-brand-navy placeholder:text-neutral-600/55 transition-[border-color,box-shadow] duration-150 resize-none"
                       />
                     </div>
                   </fieldset>
@@ -926,7 +1292,7 @@ export default function Contactus({
                       size="lg"
                       disabled={isSubmitting}
                       aria-busy={isSubmitting}
-                      className="w-full h-12 min-h-[48px] text-base group/primary cursor-pointer font-medium rounded-full disabled:opacity-90 disabled:cursor-wait"
+                      className="w-full h-10.5 min-h-[42px] text-sm sm:text-base group/primary cursor-pointer font-medium rounded-full disabled:opacity-90 disabled:cursor-wait"
                     >
                       {isSubmitting ? (
                         <LoadingState

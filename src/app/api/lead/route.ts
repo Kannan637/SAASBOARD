@@ -13,6 +13,11 @@ interface LeadRequestPayload {
   selectedPlan: string;
   email?: string;
   message?: string;
+  customerType?: "home" | "company";
+  companyName?: string;
+  address?: string;
+  city?: string;
+  livesInApartment?: "yes" | "no";
   sourcePage?: string;
   website?: string;
   captchaToken?: string;
@@ -304,6 +309,17 @@ export async function POST(request: Request) {
     const selectedPlan = sanitizeTextInput(body.selectedPlan);
     const email = sanitizeTextInput(body.email);
     const message = sanitizeTextInput(body.message, { allowNewlines: true });
+    const rawCustomerType = sanitizeTextInput(body.customerType).toLowerCase();
+    const customerType: "home" | "company" | "" =
+      rawCustomerType === "home" || rawCustomerType === "company"
+        ? rawCustomerType
+        : "";
+    const companyName = sanitizeTextInput(body.companyName);
+    const address = sanitizeTextInput(body.address);
+    const city = sanitizeTextInput(body.city);
+    const rawApartment = sanitizeTextInput(body.livesInApartment).toLowerCase();
+    const livesInApartment: "yes" | "no" | "" =
+      rawApartment === "yes" || rawApartment === "no" ? rawApartment : "";
     const explicitSourcePage = sanitizeTextInput(body.sourcePage);
     const refererSource = sanitizeTextInput(
       request.headers.get("referer") ?? ""
@@ -388,6 +404,62 @@ export async function POST(request: Request) {
       );
     }
 
+    if (companyName.length > 150) {
+      return createJsonResponse(
+        { error: "Company name must be 150 characters or fewer." },
+        400,
+        matchedOrigin
+      );
+    }
+
+    if (address.length > 300) {
+      return createJsonResponse(
+        { error: "Address must be 300 characters or fewer." },
+        400,
+        matchedOrigin
+      );
+    }
+
+    if (city.length > 100) {
+      return createJsonResponse(
+        { error: "City must be 100 characters or fewer." },
+        400,
+        matchedOrigin
+      );
+    }
+
+    if (customerType === "company") {
+      if (!companyName || companyName.length < 2) {
+        return createJsonResponse(
+          { error: "Please enter your company name." },
+          400,
+          matchedOrigin
+        );
+      }
+      if (!address || address.length < 4) {
+        return createJsonResponse(
+          { error: "Please enter your company address." },
+          400,
+          matchedOrigin
+        );
+      }
+      if (!city || city.length < 2) {
+        return createJsonResponse(
+          { error: "Please enter your city." },
+          400,
+          matchedOrigin
+        );
+      }
+    } else if (customerType === "home") {
+      if (!address || address.length < 4) {
+        return createJsonResponse(
+          { error: "Please enter your home address." },
+          400,
+          matchedOrigin
+        );
+      }
+    }
+
     if (sourcePage.length > 200) {
       return createJsonResponse(
         { error: "Source page must be 200 characters or fewer." },
@@ -441,6 +513,27 @@ export async function POST(request: Request) {
       hour12: true,
     });
 
+    const detailParts: string[] = [];
+    if (customerType === "company") {
+      detailParts.push("Type: Company");
+      if (companyName) detailParts.push(`Company: ${companyName}`);
+      if (address) detailParts.push(`Address: ${address}`);
+      if (city) detailParts.push(`City: ${city}`);
+    } else if (customerType === "home") {
+      detailParts.push("Type: Home");
+      if (address) detailParts.push(`Address: ${address}`);
+      if (livesInApartment) {
+        detailParts.push(
+          `Apartment: ${livesInApartment === "yes" ? "Yes" : "No"}`
+        );
+      }
+    }
+    const structuredPrefix =
+      detailParts.length > 0 ? `[${detailParts.join(" | ")}]` : "";
+    const composedMessage = [structuredPrefix, message]
+      .filter(Boolean)
+      .join("\n");
+
     const record: LeadRecord = {
       leadId,
       timestamp: timestampFormatted,
@@ -448,7 +541,7 @@ export async function POST(request: Request) {
       mobile: mobileNormalized,
       selectedPlan,
       email: email || "",
-      message: message || "",
+      message: composedMessage,
       sourcePage,
       receivedAt: now.toISOString(),
       leadQuality: "New",

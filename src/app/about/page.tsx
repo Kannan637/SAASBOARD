@@ -166,11 +166,11 @@ export default function AboutPage() {
             priority
             quality={100}
             sizes="100vw"
-            className="object-cover object-center select-none"
+            className="object-cover object-center select-none opacity-75 lg:opacity-100"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-black/25"
+            className="pointer-events-none absolute inset-0 bg-black/45 lg:bg-black/25"
           />
         </div>
 
