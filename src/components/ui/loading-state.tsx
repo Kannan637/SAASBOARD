@@ -202,6 +202,7 @@ export function SlowConnectionLoader() {
 
     let navShowTimer: number | null = null;
     let navVerySlowTimer: number | null = null;
+    let navAutoDismissTimer: number | null = null;
     let settleRaf: number | null = null;
 
     const clearNavTimers = () => {
@@ -213,13 +214,22 @@ export function SlowConnectionLoader() {
         window.clearTimeout(navVerySlowTimer);
         navVerySlowTimer = null;
       }
+      if (navAutoDismissTimer !== null) {
+        window.clearTimeout(navAutoDismissTimer);
+        navAutoDismissTimer = null;
+      }
+    };
+
+    const resetLoader = () => {
+      clearNavTimers();
+      setSlowReason(null);
     };
 
     if (prevPathnameRef.current !== pathname) {
       prevPathnameRef.current = pathname;
       settleRaf = window.requestAnimationFrame(() => {
         settleRaf = null;
-        setSlowReason(null);
+        resetLoader();
       });
     }
 
@@ -266,9 +276,16 @@ export function SlowConnectionLoader() {
       navVerySlowTimer = window.setTimeout(() => {
         setSlowReason("Still loading — slow connection");
       }, 3500);
+      navAutoDismissTimer = window.setTimeout(() => {
+        setSlowReason(null);
+      }, 10000);
     };
 
     document.addEventListener("click", handleLinkClick);
+    window.addEventListener("pageshow", resetLoader);
+    window.addEventListener("pagehide", resetLoader);
+    window.addEventListener("popstate", resetLoader);
+    window.addEventListener("beforeunload", resetLoader);
 
     return () => {
       if (settleRaf !== null) {
@@ -276,6 +293,10 @@ export function SlowConnectionLoader() {
       }
       clearNavTimers();
       document.removeEventListener("click", handleLinkClick);
+      window.removeEventListener("pageshow", resetLoader);
+      window.removeEventListener("pagehide", resetLoader);
+      window.removeEventListener("popstate", resetLoader);
+      window.removeEventListener("beforeunload", resetLoader);
     };
   }, [pathname]);
 

@@ -2,6 +2,7 @@
 
 import { type ReactNode } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   motion,
   type Variants,
@@ -233,13 +234,13 @@ export function Footer9({
                 className="flex flex-wrap items-center gap-5 sm:gap-6 md:gap-8"
               >
                 {navLinks.map((link) => (
-                  <a
+                  <Link
                     key={link.label}
                     href={link.href}
                     className="text-sm font-medium text-white/90 transition-colors duration-200 hover:text-white"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 ))}
               </motion.nav>
             )}
@@ -265,12 +266,12 @@ export function Footer9({
               <div className="flex flex-wrap items-center gap-1 text-xs text-balance text-white/90 sm:text-sm">
                 {legalLinks.map((link, index) => (
                   <span key={link.label} className="inline-flex items-center">
-                    <a
+                    <Link
                       href={link.href}
                       className="hover:text-primary-foreground/80 transition-colors duration-200"
                     >
                       {link.label}
-                    </a>
+                    </Link>
                     {index < legalLinks.length - 1 && (
                       <span className="px-1">,</span>
                     )}
