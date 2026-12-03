@@ -29,9 +29,8 @@ export function FloatingActions() {
       const y = window.scrollY;
       // Reveal desktop Go-to-Top button after 320px
       setIsVisible(y > 320);
-      // Reveal mobile bottom navbar after scrolling past the first screen (Hero)
-      const mobileThreshold = Math.max(480, window.innerHeight * 0.8);
-      setShowMobileNav(y > mobileThreshold);
+      // Reveal mobile bottom navbar as soon as the user scrolls past the Hero top (one scroll)
+      setShowMobileNav(y > 120);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
