@@ -3,18 +3,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
-  HardDrive,
-  Lock,
   MapPin,
-  PhoneCall,
   ShieldCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import {
   getGlassPillStyle,
   PASTEL_ENVIRONMENTS,
-  SceneAppWindow,
   ServiceSceneStage,
 } from "../ServiceCardScenes";
 
@@ -169,192 +164,359 @@ export function MultiBranchLinksScene() {
 }
 
 /* ============================================================================
- * 2. IsolatedVlanSecurityScene ("Isolated VLAN & Security" — Untouched)
+ * 2. IsolatedVlanSecurityScene ("Isolated VLAN & Security")
  * ========================================================================== */
-
-const VLAN_SEGMENTS = [
-  { id: "VLAN 10", name: "Finance" },
-  { id: "VLAN 20", name: "Operations" },
-  { id: "VLAN 30", name: "CCTV" },
-];
 
 export function IsolatedVlanSecurityScene() {
   const lavenderEnv = PASTEL_ENVIRONMENTS.lavender;
 
   return (
     <ServiceSceneStage
-      ariaLabel="L2 and L3 VLAN Segmentation table showing isolated VLAN 10 Finance, VLAN 20 Operations, and VLAN 30 CCTV on Private Optical Core"
+      ariaLabel="Isolated VLAN and security visual featuring a luminous 3D hexagon security vault floating over a soft lavender honeycomb background"
       env={lavenderEnv}
       patternType="dot"
       gradientAngle={150}
-      glowPos="top-right"
+      glowPos="center"
     >
-      <SceneAppWindow domain="vlan.sashbroadband.com" env={lavenderEnv}>
-        <div className="flex flex-col gap-2">
-          {/* Header */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <div
-                className="flex size-7 shrink-0 items-center justify-center rounded-lg border"
-                style={{
-                  backgroundColor: lavenderEnv.secondaryFill,
-                  borderColor: lavenderEnv.border,
-                  color: lavenderEnv.accentDark,
-                }}
-              >
-                <ShieldCheck aria-hidden="true" className="size-4" />
-              </div>
-              <span className="truncate text-xs font-bold tracking-tight text-[#1C1416] sm:text-sm">
-                L2/L3 VLAN Segmentation
-              </span>
-            </div>
-            <Badge
-              variant="outline"
-              className="sash-glass-pill h-auto shrink-0 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold opacity-100"
-              style={getGlassPillStyle(lavenderEnv)}
+      <div className="relative -mx-4 -mt-12 -mb-5 flex min-h-[290px] w-[calc(100%+2rem)] flex-1 self-stretch items-center justify-center overflow-hidden px-4 pt-12 pb-8 sm:-mx-5 sm:min-h-[330px] sm:w-[calc(100%+2.5rem)] sm:px-5">
+        {/* Soft Center Ambient Lavender Glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-[44%] size-[230px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl sm:size-[260px]"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(167, 139, 250, 0.34) 0%, rgba(196, 181, 253, 0.18) 45%, rgba(255, 255, 255, 0) 70%)",
+          }}
+        />
+
+        {/* Medium-Size Light Honeycomb Background (Blends Gently Into Lavender & White) */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 size-full"
+          style={{
+            maskImage:
+              "radial-gradient(ellipse 72% 54% at 50% 44%, rgba(0,0,0,0.92) 18%, rgba(0,0,0,0.28) 56%, transparent 88%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 72% 54% at 50% 44%, rgba(0,0,0,0.92) 18%, rgba(0,0,0,0.28) 56%, transparent 88%)",
+          }}
+        >
+          <defs>
+            <pattern
+              id="vlan-honeycomb-medium"
+              width="48"
+              height="84"
+              patternUnits="userSpaceOnUse"
             >
-              802.1Q
-            </Badge>
-          </div>
+              <path
+                d="M24 0 L48 14 L48 42 L24 56 L0 42 L0 14 Z"
+                fill="rgba(255, 255, 255, 0.16)"
+                stroke="rgba(124, 58, 237, 0.16)"
+                strokeWidth="1.1"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M24 56 L24 84"
+                fill="none"
+                stroke="rgba(124, 58, 237, 0.16)"
+                strokeWidth="1.1"
+              />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#vlan-honeycomb-medium)" />
+        </svg>
 
-          <Separator style={{ backgroundColor: lavenderEnv.border }} />
+        {/* Smooth Bottom White Fade Melting Media Seamlessly Into Card Title Area */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 sm:h-28"
+          style={{
+            background:
+              "linear-gradient(to bottom, transparent 0%, rgba(255,255,255,0.88) 52%, #FFFFFF 86%, #FFFFFF 100%)",
+          }}
+        />
 
-          {/* VLAN Rows */}
-          <div className="flex flex-col gap-1.5">
-            {VLAN_SEGMENTS.map((vlan) => (
-              <div
-                key={vlan.id}
-                className="flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5"
-                style={{
-                  backgroundColor: lavenderEnv.bgStart,
-                  borderColor: lavenderEnv.border,
-                }}
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <span
-                    className="shrink-0 font-mono text-[11px] font-bold tabular-nums sm:text-xs"
-                    style={{ color: lavenderEnv.accentDark }}
-                  >
-                    {vlan.id}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="text-[11px]"
-                    style={{ color: lavenderEnv.accent }}
-                  >
-                    •
-                  </span>
-                  <span
-                    className="truncate text-[11px] font-semibold sm:text-xs"
-                    style={{ color: lavenderEnv.accentDark }}
-                  >
-                    {vlan.name}
-                  </span>
-                </div>
-                <Badge
-                  variant="outline"
-                  className="sash-glass-pill h-auto shrink-0 px-2.5 py-0.5 text-[10px] font-semibold opacity-100"
-                  style={getGlassPillStyle(lavenderEnv)}
-                >
-                  Isolated
-                </Badge>
-              </div>
-            ))}
-          </div>
-
-          {/* Private Optical Core Footer */}
+        {/* Center 3D Hexagon Security Box */}
+        <div className="relative z-20 flex flex-col items-center justify-center select-none">
+          {/* Diffused Floating Ground Shadow */}
           <div
-            className="flex items-center justify-between gap-2 rounded-xl px-3 py-1.5"
-            style={{
-              backgroundColor: lavenderEnv.accentDark,
-              color: "#FFFFFF",
-            }}
-          >
-            <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-semibold">
-              <Lock aria-hidden="true" className="size-3.5 shrink-0" />
-              <span className="truncate">Private Optical Core</span>
-            </span>
-            <span className="shrink-0 font-mono text-[10.5px] font-semibold tabular-nums">
-              0 Public Hops
-            </span>
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-1 h-7 w-36 rounded-full blur-xl sm:w-40"
+            style={{ background: "rgba(109, 40, 217, 0.24)" }}
+          />
+
+          <div className="relative flex size-[228px] items-center justify-center sm:size-[254px]">
+            <svg
+              viewBox="0 0 220 220"
+              className="size-full drop-shadow-[0_18px_28px_rgba(91,33,182,0.18)]"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                {/* 3D Isometric Cube Faces (Perfect Hexagon Silhouette) */}
+                <linearGradient
+                  id="vlan-hex-top"
+                  x1="110"
+                  y1="44"
+                  x2="110"
+                  y2="108"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stopColor="#FFFFFF" />
+                  <stop offset="100%" stopColor="#EFE8FD" />
+                </linearGradient>
+                <linearGradient
+                  id="vlan-hex-left"
+                  x1="54"
+                  y1="76"
+                  x2="110"
+                  y2="172"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stopColor="#E4D9FB" />
+                  <stop offset="100%" stopColor="#C8B4F5" />
+                </linearGradient>
+                <linearGradient
+                  id="vlan-hex-right"
+                  x1="166"
+                  y1="76"
+                  x2="110"
+                  y2="172"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stopColor="#C2ACF4" />
+                  <stop offset="100%" stopColor="#9A7CE8" />
+                </linearGradient>
+                <linearGradient
+                  id="vlan-hex-rim"
+                  x1="110"
+                  y1="26"
+                  x2="110"
+                  y2="190"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.68)" />
+                  <stop offset="100%" stopColor="rgba(255,255,255,0.18)" />
+                </linearGradient>
+              </defs>
+
+              {/* Outer Frosted Glass Hexagon Rim */}
+              <polygon
+                points="110,26 181,67 181,149 110,190 39,149 39,67"
+                fill="rgba(255, 255, 255, 0.26)"
+                stroke="url(#vlan-hex-rim)"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+
+              {/* Top Isometric Face */}
+              <polygon
+                points="110,44 165.4,76 110,108 54.6,76"
+                fill="url(#vlan-hex-top)"
+                stroke="rgba(255, 255, 255, 0.9)"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+              />
+
+              {/* Left Isometric Face */}
+              <polygon
+                points="54.6,76 110,108 110,172 54.6,140"
+                fill="url(#vlan-hex-left)"
+                stroke="rgba(255, 255, 255, 0.65)"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+              />
+
+              {/* Right Isometric Face */}
+              <polygon
+                points="110,108 165.4,76 165.4,140 110,172"
+                fill="url(#vlan-hex-right)"
+                stroke="rgba(255, 255, 255, 0.55)"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+              />
+
+              {/* Specular Inner Bevel Highlight Along 3D Ridges */}
+              <path
+                d="M54.6 76 L110 108 L165.4 76 M110 108 L110 172"
+                stroke="rgba(255, 255, 255, 0.85)"
+                strokeWidth="1.35"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+
+            {/* Center Security Shield Medallion */}
+            <div
+              className="absolute flex size-12 items-center justify-center rounded-2xl border border-white/80 bg-white/85 shadow-[0_8px_20px_rgba(91,33,182,0.18)] backdrop-blur-md sm:size-[52px]"
+              style={{ color: lavenderEnv.accentDark }}
+            >
+              <ShieldCheck aria-hidden="true" className="size-6" />
+            </div>
           </div>
         </div>
-      </SceneAppWindow>
+      </div>
     </ServiceSceneStage>
   );
 }
 
 /* ============================================================================
- * 3. LocalFileVoiceSharingScene ("High-Speed Local File & Voice Sharing" — Restored HEAD)
+ * 3. LocalFileVoiceSharingScene ("High-Speed Local File & Voice Sharing")
  * ========================================================================== */
 
-export function LocalFileVoiceSharingScene() {
-  const eqHeights = [45, 85, 60, 100, 70, 40];
+const LOCAL_TRANSFER_ITEMS = [
+  {
+    name: "Q4_CAD_Archive.pdf",
+    meta: "3 GB · Document",
+    status: "Done",
+    alignClass: "w-[96%] sm:w-[90%] self-end",
+    shadowClass:
+      "shadow-[0_10px_28px_-10px_rgba(120,20,30,0.12),0_1px_3px_rgba(120,20,30,0.05)]",
+  },
+  {
+    name: "VoIP_Call_Log.wav",
+    meta: "100 MB · Audio",
+    status: "Done",
+    alignClass: "w-[96%] sm:w-[92%] self-start",
+    shadowClass:
+      "shadow-[0_16px_36px_-12px_rgba(120,20,30,0.18),0_2px_6px_rgba(120,20,30,0.06)]",
+  },
+  {
+    name: "Site_Briefing.mp4",
+    meta: "500 MB · Video",
+    status: "Done",
+    alignClass: "w-[94%] sm:w-[88%] self-end",
+    shadowClass:
+      "shadow-[0_10px_28px_-10px_rgba(120,20,30,0.12),0_1px_3px_rgba(120,20,30,0.05)]",
+  },
+] as const;
 
+function RoundedCursorTag({
+  name,
+  cursorFill,
+  className,
+}: {
+  name: string;
+  cursorFill: string;
+  className: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute z-20 flex items-start ${className}`}
+    >
+      {/* Slightly larger rounded-edge pointer cursor */}
+      <svg
+        viewBox="0 0 32 32"
+        className="size-7 shrink-0 drop-shadow-[0_4px_10px_rgba(120,20,30,0.22)]"
+        fill="none"
+      >
+        <path
+          d="M6.4 5.2C5.5 4.8 4.6 5.6 4.9 6.6L10.3 25.1C10.6 26.2 12.1 26.4 12.7 25.4L16.3 19.3C16.6 18.8 17.1 18.5 17.7 18.4L24.8 17.4C25.9 17.2 26.3 15.8 25.4 15.1L6.4 5.2Z"
+          fill={cursorFill}
+          stroke="#FFFFFF"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      {/* Name badge matched to the Blush pastel background */}
+      <span
+        className="sash-glass-pill -ml-1.5 mt-4 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold leading-tight tracking-tight whitespace-nowrap"
+        style={getGlassPillStyle(PASTEL_ENVIRONMENTS.blush)}
+      >
+        {name}
+      </span>
+    </div>
+  );
+}
+
+export function LocalFileVoiceSharingScene() {
   return (
     <ServiceSceneStage
-      ariaLabel="High-speed local file and voice sharing showing Shared NAS transfer of Plant_CAD_v4.dwg 4.2 GB at 10 Gbps 94 percent and VoIP call Ext 204 to Ext 108 with DSCP 46 and 0.4 ms jitter"
+      ariaLabel="High-speed local file and voice sharing showing three 100 percent completed local transfers: Q4_CAD_Archive.pdf 3 GB document, VoIP_Call_Log.wav 100 MB audio, and Site_Briefing.mp4 500 MB video"
       env={PASTEL_ENVIRONMENTS.blush}
       patternType="grid"
       gradientAngle={140}
       glowPos="bottom-left"
     >
-      <div className="flex flex-1 items-center justify-center px-4 pt-12 pb-8 sm:px-5">
-        <div className="mx-auto flex w-full max-w-[332px] select-none flex-col gap-2.5">
-          {/* Card 1: Shared NAS Transfer */}
-          <div className="flex flex-col gap-2 rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-[0_10px_28px_-10px_rgba(1,13,59,0.12),0_1px_2px_rgba(1,13,59,0.05)]">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <HardDrive
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-[#010D3B]"
-                />
-                <span className="truncate font-mono text-[12px] font-semibold text-[#010D3B]">
-                  Plant_CAD_v4.dwg
-                </span>
-              </div>
-              <span className="shrink-0 whitespace-nowrap font-mono text-[12px] font-bold text-[#010D3B] tabular-nums">
-                94%
-              </span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
-              <div className="h-full w-[94%] rounded-full bg-[#010D3B]" />
-            </div>
-            <p className="truncate font-mono text-[11px] font-medium text-[#4A4F63] tabular-nums">
-              4.2 GB · 10 Gbps LAN NAS
-            </p>
-          </div>
+      <div className="flex flex-1 items-center justify-center px-3 pt-12 pb-8 sm:px-5">
+        <div className="relative mx-auto flex w-full max-w-[368px] select-none flex-col gap-2.5">
+          {/* Two organic rounded cursors positioned near the transfer pills */}
+          <RoundedCursorTag
+            name="Karthik"
+            cursorFill="#E11D48"
+            className="-top-5 left-2 sm:-top-4 sm:-left-5"
+          />
+          <RoundedCursorTag
+            name="Priya"
+            cursorFill="#FB7185"
+            className="-bottom-5 right-2 sm:-bottom-4 sm:-right-5"
+          />
 
-          {/* Card 2: Local VoIP Call */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-black/[0.08] bg-white p-3.5 shadow-[0_10px_28px_-10px_rgba(1,13,59,0.12),0_1px_2px_rgba(1,13,59,0.05)]">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl border border-emerald-200/70 bg-emerald-50 text-emerald-700">
-                <PhoneCall aria-hidden="true" className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate font-mono text-[12px] font-bold text-[#010D3B] tabular-nums">
-                  Ext 204 ↔ Ext 108
-                </p>
-                <p className="truncate font-mono text-[11px] font-medium text-[#4A4F63] tabular-nums">
-                  DSCP 46 · 0.4 ms Jitter
-                </p>
-              </div>
-            </div>
-
-            {/* Navy Equalizer Bars */}
+          {LOCAL_TRANSFER_ITEMS.map((item) => (
             <div
-              aria-hidden="true"
-              className="flex h-6 shrink-0 items-end gap-[3px]"
+              key={item.name}
+              className={`sash-glass-rim ${item.alignClass}`}
+              style={{ borderRadius: 9999, padding: 6 }}
             >
-              {eqHeights.map((pct, idx) => (
-                <span
-                  key={idx}
-                  className="w-[3px] rounded-full bg-[#010D3B]"
-                  style={{ height: `${pct}%` }}
-                />
-              ))}
+              <div
+                className={`flex items-center justify-between gap-2.5 rounded-full border border-black/[0.06] bg-white py-2 pl-2 pr-3.5 ${item.shadowClass}`}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  {/* 100% Completed Circular Ring */}
+                  <div className="relative flex size-[42px] shrink-0 items-center justify-center">
+                    <svg
+                      viewBox="0 0 44 44"
+                      className="size-full -rotate-90"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        cx="22"
+                        cy="22"
+                        r="18"
+                        fill="none"
+                        stroke="#E5E7EB"
+                        strokeWidth="3.2"
+                      />
+                      <circle
+                        cx="22"
+                        cy="22"
+                        r="18"
+                        fill="none"
+                        stroke="#22C55E"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                        strokeDasharray="113.1"
+                        strokeDashoffset="0"
+                      />
+                    </svg>
+                    <span className="absolute text-[10px] font-bold tracking-tight text-[#010D3B] tabular-nums">
+                      100%
+                    </span>
+                  </div>
+
+                  {/* File Name & Size */}
+                  <div className="min-w-0">
+                    <p className="truncate text-[12.5px] font-bold leading-tight tracking-tight text-[#010D3B]">
+                      {item.name}
+                    </p>
+                    <p className="mt-0.5 truncate text-[11px] font-medium leading-tight text-[#64748B] tabular-nums">
+                      {item.meta}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Completed Status Pill */}
+                <Badge
+                  variant="secondary"
+                  className="shrink-0 rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-600 shadow-none hover:bg-emerald-50"
+                >
+                  {item.status}
+                </Badge>
+              </div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </ServiceSceneStage>

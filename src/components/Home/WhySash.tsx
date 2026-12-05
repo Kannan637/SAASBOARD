@@ -29,6 +29,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { StickerMarker } from "@/components/ui/cobe-globe-stickers";
+import whatsappIcon from "thesvg/whatsapp";
+import gmailIcon from "thesvg/gmail";
+import messengerIcon from "thesvg/messenger";
+import instagramIcon from "thesvg/instagram";
 
 const GlobeStickers = dynamic(
   () =>
@@ -42,11 +46,6 @@ const LazyGauge = dynamic(
   () => import("@/components/charts/gauge").then((mod) => mod.Gauge),
   { ssr: false }
 );
-import { OrbitingCircles } from "@/components/ui/orbiting-circles";
-import { HexagonPattern } from "@/components/ui/hexagon-pattern";
-import { DotPattern } from "@/components/ui/dot-pattern";
-import { InteractiveGridPattern } from "@/components/ui/interactive-grid-pattern";
-import { StripedPattern } from "@/components/magicui/striped-pattern";
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -367,13 +366,6 @@ export function FibreSpeedCard() {
             className="relative w-full flex-1 min-h-[260px] min-[360px]:min-h-[285px] sm:min-h-[310px] overflow-hidden pt-3 min-[360px]:pt-4 sm:pt-6 px-3 flex flex-col justify-end items-center"
             style={{ background: theme.mediaGradient }}
           >
-            {/* Magic UI HexagonPattern in Existing Rose-Pink Color */}
-            <HexagonPattern
-              radius={26}
-              gap={2}
-              className="z-0 stroke-rose-500/20 fill-rose-500/10"
-            />
-
             {/* Colored Inner Shadow Overlay */}
             <div
               aria-hidden="true"
@@ -563,14 +555,6 @@ export function RouterSetupCard() {
             className="relative w-full flex-1 min-h-[260px] min-[360px]:min-h-[285px] sm:min-h-[310px] overflow-hidden flex flex-col justify-between p-3 min-[360px]:p-3.5 sm:p-4 select-none group/router"
             style={{ background: theme.mediaGradient }}
           >
-            {/* Magic UI DotPattern in Existing Sky-Blue Color */}
-            <DotPattern
-              width={18}
-              height={18}
-              cr={1.25}
-              className="z-0 text-sky-600/25"
-            />
-
             {/* Colored Inner Shadow Overlay */}
             <div
               aria-hidden="true"
@@ -737,15 +721,6 @@ export function LicensedISPCARD() {
             }`}
             style={{ background: theme.mediaGradient }}
           >
-            {/* Magic UI InteractiveGridPattern in Existing Lavender-Purple Color */}
-            <InteractiveGridPattern
-              width={32}
-              height={32}
-              squares={[24, 14]}
-              className="z-0 text-purple-500/20"
-              squaresClassName="stroke-purple-500/20 hover:fill-purple-500/15"
-            />
-
             {/* Colored Inner Shadow Overlay */}
             <div
               aria-hidden="true"
@@ -868,87 +843,159 @@ export function LicensedISPCARD() {
   );
 }
 
-function WhatsAppOrbitIcon({ className = "w-5 h-5" }: { className?: string }) {
+const WHATSAPP_FIXED_SVG = whatsappIcon.svg.replace(
+  'class="cls-1"',
+  'fill="#25d366"'
+);
+
+const PHONE_BADGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="15" fill="#EA580C"/><path d="M11.65 14.35a11.3 11.3 0 006 6l2-2a.9.9 0 01.92-.22c1.01.34 2.11.52 3.24.52a.91.91 0 01.91.91v3.18a.91.91 0 01-.91.91C14.77 23.65 8.35 17.23 8.35 9.19a.91.91 0 01.91-.91h3.18a.91.91 0 01.91.91c0 1.13.18 2.23.52 3.24a.9.9 0 01-.22.92l-2 2z" fill="#FFFFFF"/></svg>`;
+
+const THESVG_SUPPORT_DATA_URIS = {
+  whatsapp: `data:image/svg+xml;utf8,${encodeURIComponent(WHATSAPP_FIXED_SVG)}`,
+  phone: `data:image/svg+xml;utf8,${encodeURIComponent(PHONE_BADGE_SVG)}`,
+  gmail: `data:image/svg+xml;utf8,${encodeURIComponent(gmailIcon.svg)}`,
+  messenger: `data:image/svg+xml;utf8,${encodeURIComponent(messengerIcon.svg)}`,
+  instagram: `data:image/svg+xml;utf8,${encodeURIComponent(instagramIcon.svg)}`,
+} as const;
+
+const ROUNDED_HEX_PATH =
+  "M36 4.2 C38.5 2.8 41.5 2.8 44 4.2 L73 20.9 C75.5 22.3 77 25 77 27.9 L77 64.1 C77 67 75.5 69.7 73 71.1 L44 87.8 C41.5 89.2 38.5 89.2 36 87.8 L7 71.1 C4.5 69.7 3 67 3 64.1 L3 27.9 C3 25 4.5 22.3 7 20.9 Z";
+
+const SUPPORT_HEX_DX = 92;
+const SUPPORT_HEX_DY = 78;
+
+type SupportIconKind = keyof typeof THESVG_SUPPORT_DATA_URIS;
+
+const SUPPORT_ICON_HEXAGONS: Array<{
+  key: string;
+  x: number;
+  y: number;
+  kind: SupportIconKind;
+  label: string;
+  hero?: boolean;
+}> = [
+  // Row -1 (3 hexagons)
+  { key: "-1,-1", x: -92, y: -78, kind: "phone", label: "24/7 Phone Desk" },
+  { key: "0,-1", x: 0, y: -78, kind: "gmail", label: "Gmail Support" },
+  { key: "1,-1", x: 92, y: -78, kind: "messenger", label: "Messenger Live Chat" },
+  // Row 0 (4 hexagons)
+  { key: "-2,0", x: -138, y: 0, kind: "instagram", label: "Instagram Support" },
+  { key: "-1,0", x: -46, y: 0, kind: "whatsapp", label: "WhatsApp Support", hero: true },
+  { key: "0,0", x: 46, y: 0, kind: "phone", label: "Direct Call Support" },
+  { key: "1,0", x: 138, y: 0, kind: "whatsapp", label: "24/7 WhatsApp Care", hero: true },
+  // Row +1 (3 hexagons)
+  { key: "-1,1", x: -92, y: 78, kind: "messenger", label: "Live Messenger Desk" },
+  { key: "0,1", x: 0, y: 78, kind: "instagram", label: "Instagram DM Desk" },
+  { key: "1,1", x: 92, y: 78, kind: "gmail", label: "Email Ticket Desk" },
+];
+
+const OCCUPIED_HEX_KEYS = new Set(SUPPORT_ICON_HEXAGONS.map((item) => item.key));
+
+const BACKGROUND_HONEYCOMB_CELLS: Array<{
+  key: string;
+  x: number;
+  y: number;
+  opacity: number;
+}> = [];
+
+for (let row = -2; row <= 2; row += 1) {
+  const isEvenRow = Math.abs(row) % 2 === 0;
+  for (let col = -4; col <= 4; col += 1) {
+    const key = `${col},${row}`;
+    if (OCCUPIED_HEX_KEYS.has(key)) continue;
+    const x = (col + (isEvenRow ? 0.5 : 0)) * SUPPORT_HEX_DX;
+    const y = row * SUPPORT_HEX_DY;
+    const dist = Math.hypot(x / SUPPORT_HEX_DX, y / SUPPORT_HEX_DY);
+    if (dist > 3.7) continue;
+    const opacity =
+      dist <= 1.8 ? 0.65 : dist <= 2.6 ? 0.38 : 0.18;
+    BACKGROUND_HONEYCOMB_CELLS.push({ key, x, y, opacity });
+  }
+}
+
+function renderSupportHexIcon(kind: SupportIconKind) {
   return (
-    <svg className={className} viewBox="0 0 32 32" fill="#25D366" aria-hidden="true">
-      <path d="M16.004 3.2c-7.068 0-12.8 5.732-12.8 12.8 0 2.257.589 4.46 1.708 6.404L3.092 28.8l6.556-1.72c1.883 1.028 4.004 1.57 6.356 1.57h.006c7.066 0 12.796-5.732 12.796-12.8 0-3.42-1.332-6.636-3.75-9.054C22.638 4.532 19.422 3.2 16.004 3.2zm0 23.29h-.005c-1.994 0-3.95-.536-5.656-1.548l-.406-.24-4.212 1.105 1.124-4.106-.264-.42c-1.112-1.768-1.7-3.812-1.7-5.914 0-5.876 4.782-10.658 10.664-10.658 2.848 0 5.524 1.11 7.538 3.124 2.012 2.014 3.12 4.692 3.12 7.54 0 5.878-4.782 10.66-10.203 10.66zm5.848-7.984c-.32-.16-1.896-.936-2.19-1.042-.294-.108-.508-.16-.722.16-.214.32-.828 1.042-1.016 1.256-.186.214-.374.24-.694.08-.32-.16-1.352-.498-2.576-1.59-.952-.848-1.594-1.898-1.782-2.218-.186-.32-.02-.494.14-.654.144-.144.32-.374.48-.562.16-.186.214-.32.32-.534.108-.214.054-.4-.026-.56-.08-.16-.722-1.738-.988-2.38-.26-.624-.526-.54-.722-.55-.186-.008-.4-.01-.614-.01-.214 0-.562.08-.856.4-.294.32-1.122 1.096-1.122 2.674s1.15 3.102 1.31 3.316c.16.214 2.262 3.454 5.48 4.844.766.33 1.364.528 1.83.676.768.244 1.468.21 2.02.128.616-.092 1.896-.776 2.164-1.524.268-.748.268-1.39.188-1.524-.08-.134-.294-.214-.614-.374z" />
-    </svg>
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={THESVG_SUPPORT_DATA_URIS[kind]}
+      alt=""
+      aria-hidden="true"
+      className={kind === "whatsapp" ? "h-9 w-9 object-contain" : "h-8 w-8 object-contain"}
+      decoding="async"
+    />
   );
 }
 
-function MessengerOrbitIcon({ className = "w-5 h-5" }: { className?: string }) {
+function SupportHexTile({
+  x,
+  y,
+  label,
+  hero = false,
+  glass = false,
+  opacity,
+  children,
+}: {
+  x: number;
+  y: number;
+  label?: string;
+  hero?: boolean;
+  glass?: boolean;
+  opacity?: number;
+  children?: React.ReactNode;
+}) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.2 5.42 3.15 7.2.16.15.26.36.27.58l.05 1.82c.02.58.62.95 1.15.71l2.03-.9c.17-.08.37-.1.56-.05.88.24 1.82.37 2.79.37 5.64 0 10-4.13 10-9.73C22 6.13 17.64 2 12 2z"
-        fill="#0084FF"
-      />
-      <path
-        d="M6.3 14.55l2.94-4.66c.47-.74 1.47-.93 2.18-.4l2.33 1.75a.6.6 0 00.72 0l3.15-2.39c.42-.32.97.2.69.65l-2.94 4.66c-.47.74-1.47.93-2.18.4l-2.33-1.75a.6.6 0 00-.72 0l-3.15 2.39c-.42.32-.97-.2-.69-.65z"
-        fill="#FFFFFF"
-      />
-    </svg>
-  );
-}
-
-function PhoneOrbitIcon({ className = "w-5 h-5" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.59a1 1 0 01-.25 1.01l-2.2 2.19z"
-        fill="#EA580C"
-      />
-    </svg>
-  );
-}
-
-function GmailOrbitIcon({ className = "w-5 h-5" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M20 4H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z"
-        fill="#FFFFFF"
-        stroke="#E5E7EB"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M22 6l-10 7L2 6V18c0 1.1.9 2 2 2h2V9.8l6 4.2 6-4.2V20h2c1.1 0 2-.9 2-2V6z"
-        fill="#EA4335"
-      />
-      <path d="M2 6l10 7 10-7H2z" fill="#FBBC05" opacity="0.25" />
-      <path
-        d="M4 4h16l-8 5.8L4 4z"
-        fill="#EA4335"
-      />
-    </svg>
-  );
-}
-
-function CenterAvatarIcon({ className = "w-7 h-7" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      {/* Head */}
-      <circle cx="12" cy="7.5" r="3.75" fill="white" />
-      {/* Shoulders */}
-      <path
-        d="M5.5 19.5C5.5 15.91 8.41 13 12 13C15.59 13 18.5 15.91 18.5 19.5V20.5H5.5V19.5Z"
-        fill="white"
-      />
-    </svg>
+    <div
+      role={label ? "img" : undefined}
+      title={label}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={`absolute left-1/2 top-1/2 flex h-[96px] w-[84px] items-center justify-center ${
+        glass ? "pointer-events-none" : "transition-transform duration-300 ease-out hover:scale-105"
+      }`}
+      style={{
+        transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
+        opacity,
+      }}
+    >
+      <svg
+        viewBox="0 0 80 92"
+        className="absolute inset-0 size-full"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d={ROUNDED_HEX_PATH}
+          fill={
+            glass
+              ? "rgba(255, 255, 255, 0.28)"
+              : hero
+                ? "#FFFFFF"
+                : "rgba(255, 255, 255, 0.96)"
+          }
+          stroke={
+            glass
+              ? "rgba(255, 255, 255, 0.68)"
+              : "rgba(255, 255, 255, 0.96)"
+          }
+          strokeWidth="1.5"
+        />
+      </svg>
+      {children ? (
+        <div className="relative z-10 flex items-center justify-center">
+          {children}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
 /**
  * Card 04 — 24/7 Local Support (Bottom-Right: 6 of 12 columns on desktop)
- * Features Magic UI OrbitingCircles with WhatsApp, Messenger, Phone, and Gmail icons
- * orbiting around the central support sphere.
+ * Features a unified honeycomb hexagon lattice with 10 larger icon hexagons
+ * (5 support icons repeated twice) aligned 1:1 with the background honeycomb cells.
  */
 export function SupportCard() {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(stageRef, { once: false, amount: 0.2 });
-  const shouldReduceMotion = useReducedMotion();
   const theme = FEATURE_CARD_THEMES.support;
-  const isOrbitActive = isInView && !shouldReduceMotion;
 
   return (
     <FlippableFeatureCard
@@ -957,17 +1004,19 @@ export function SupportCard() {
       theme={theme}
       frontContent={
         <CardContent className="relative z-10 p-0 flex-1 flex flex-col justify-between overflow-hidden h-full">
-          {/* Top Status Stage with Orbiting Support Channels (Edge-to-Edge) */}
+          {/* Top Status Stage with Unified Honeycomb Support Channels (Edge-to-Edge) */}
           <div
-            ref={stageRef}
             className="relative w-full flex-1 min-h-[260px] min-[360px]:min-h-[285px] sm:min-h-[310px] overflow-hidden flex flex-col justify-between p-3 min-[360px]:p-3.5 sm:p-4 select-none group/support"
             style={{ background: theme.mediaGradient }}
           >
-            {/* Magic UI StripedPattern in Existing Peach-Orange Color */}
-            <StripedPattern
-              width={14}
-              height={14}
-              className="z-0 text-orange-600/20"
+            {/* Subtle Center Warm Peach Glow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-[52%] size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl z-0"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(251, 146, 60, 0.30) 0%, rgba(253, 186, 116, 0.16) 45%, rgba(255, 247, 237, 0) 72%)",
+              }}
             />
 
             {/* Colored Inner Shadow Overlay */}
@@ -992,93 +1041,31 @@ export function SupportCard() {
               </span>
             </div>
 
-            {/* Magic UI OrbitingCircles Stage centered dynamically */}
-            <div className="pointer-events-auto absolute z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] min-[360px]:w-[300px] min-[300px]:h-[300px] sm:w-[320px] sm:h-[320px] flex items-center justify-center">
-              {/* Soft Concentric Background Rings */}
-              <div className="pointer-events-none absolute w-[136px] h-[136px] rounded-full border border-white/40 bg-white/[0.08]" />
-              <div className="pointer-events-none absolute w-[224px] h-[224px] rounded-full border border-white/30 bg-white/[0.04]" />
+            {/* Unified Honeycomb Lattice: 10 Larger Icon Hexagons Locked 1:1 */}
+            <div className="relative z-10 my-auto h-[240px] w-full flex items-center justify-center scale-[0.78] min-[380px]:scale-[0.84] sm:scale-[0.94] lg:scale-100">
+              {/* Matched Background Honeycomb Cells on Exact Same Lattice */}
+              {BACKGROUND_HONEYCOMB_CELLS.map((cell) => (
+                <SupportHexTile
+                  key={cell.key}
+                  x={cell.x}
+                  y={cell.y}
+                  opacity={cell.opacity}
+                  glass
+                />
+              ))}
 
-              {/* Center Glossy 3D Support Sphere */}
-              <div className="relative z-30 flex items-center justify-center">
-                <div className="pointer-events-none absolute -bottom-3 w-16 h-4 rounded-full bg-black/30 blur-md" />
-                <motion.div
-                  animate={
-                    isOrbitActive
-                      ? {
-                          scale: [1, 1.04, 1],
-                        }
-                      : { scale: 1 }
-                  }
-                  transition={
-                    isOrbitActive
-                      ? {
-                          duration: 3.2,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        }
-                      : { duration: 0.2 }
-                  }
-                  className="relative w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-[radial-gradient(circle_at_35%_25%,#FDBA74_0%,#FB923C_35%,#EA580C_70%,#9A3412_100%)] shadow-[0_14px_32px_rgba(154,52,18,0.35),0_0_24px_rgba(234,88,12,0.4),inset_0_3px_5px_rgba(255,255,255,0.75),inset_0_-4px_8px_rgba(67,20,7,0.45)] flex items-center justify-center p-3 select-none"
+              {/* 10 Support Channel Hexagons (5 Icons Repeated Twice) */}
+              {SUPPORT_ICON_HEXAGONS.map((item) => (
+                <SupportHexTile
+                  key={item.key}
+                  x={item.x}
+                  y={item.y}
+                  label={item.label}
+                  hero={item.hero}
                 >
-                  <div className="pointer-events-none absolute top-1.5 left-2 w-7 h-4 rounded-full bg-gradient-to-b from-white/60 to-transparent blur-[1px]" />
-                  <CenterAvatarIcon className="relative z-10 w-8 h-8 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)]" />
-                </motion.div>
-              </div>
-
-              {/* Inner Orbit: WhatsApp & Phone */}
-              <OrbitingCircles
-                iconSize={42}
-                radius={68}
-                duration={18}
-                path={false}
-                paused={!isOrbitActive}
-                className="bg-white shadow-[0_8px_20px_rgba(0,0,0,0.16),0_2px_6px_rgba(0,0,0,0.08)] border border-white/95"
-              >
-                <div
-                  role="img"
-                  title="WhatsApp Support"
-                  aria-label="WhatsApp Support"
-                  className="flex items-center justify-center w-full h-full"
-                >
-                  <WhatsAppOrbitIcon className="w-5.5 h-5.5" />
-                </div>
-                <div
-                  role="img"
-                  title="24/7 Phone Desk"
-                  aria-label="24/7 Phone Desk"
-                  className="flex items-center justify-center w-full h-full"
-                >
-                  <PhoneOrbitIcon className="w-5 h-5" />
-                </div>
-              </OrbitingCircles>
-
-              {/* Outer Orbit (Reverse): Messenger & Gmail */}
-              <OrbitingCircles
-                iconSize={44}
-                radius={112}
-                duration={24}
-                reverse
-                path={false}
-                paused={!isOrbitActive}
-                className="bg-white shadow-[0_8px_20px_rgba(0,0,0,0.16),0_2px_6px_rgba(0,0,0,0.08)] border border-white/95"
-              >
-                <div
-                  role="img"
-                  title="Messenger Live Chat"
-                  aria-label="Messenger Live Chat"
-                  className="flex items-center justify-center w-full h-full"
-                >
-                  <MessengerOrbitIcon className="w-5.5 h-5.5" />
-                </div>
-                <div
-                  role="img"
-                  title="Gmail Support"
-                  aria-label="Gmail Support"
-                  className="flex items-center justify-center w-full h-full"
-                >
-                  <GmailOrbitIcon className="w-5.5 h-5.5" />
-                </div>
-              </OrbitingCircles>
+                  {renderSupportHexIcon(item.kind)}
+                </SupportHexTile>
+              ))}
             </div>
           </div>
 
