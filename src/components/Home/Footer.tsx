@@ -20,7 +20,7 @@ const FOOTER_SOCIAL_LINKS = [
   },
   ...SOCIAL_LINKS,
   {
-    label: `${primaryOffice.city}, TN - ${primaryOffice.postalCode}`,
+    label: `${primaryOffice.street}, ${primaryOffice.city}, TN ${primaryOffice.postalCode}`,
     href: "/contact",
   },
 ];
