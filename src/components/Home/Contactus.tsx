@@ -552,6 +552,7 @@ export default function Contactus({
         <AppleReveal className="max-w-2xl mx-auto text-center flex flex-col items-center mb-8 sm:mb-16 lg:mb-20">
           <p className="eyebrow-label mb-3.5">Contact &amp; Location</p>
           <ScrollTriggerTitle
+            as={isDedicatedContactPage ? "h1" : "h2"}
             id="contact-heading"
             text="Get connected with SASH Broadband"
             highlight="SASH Broadband"
@@ -576,7 +577,8 @@ export default function Contactus({
               alt=""
               fill
               quality={100}
-              sizes="100vw"
+              sizes="(max-width: 1440px) calc(100vw - 32px), 1376px"
+              loading="eager"
               aria-hidden="true"
               className="object-cover select-none opacity-90"
             />
@@ -927,7 +929,19 @@ export default function Contactus({
                         >
                           Plan Options <span className="text-brand-red">*</span>
                         </label>
-                        <div className="relative">
+                        <div
+                          className={`relative flex items-center justify-between gap-2 w-full h-9.5 px-3 rounded-xl bg-white border transition-[border-color,box-shadow] duration-150 focus-within:ring-3 ${errors.selectedPlan
+                              ? "border-brand-red focus-within:border-brand-red focus-within:ring-brand-red/15"
+                              : "border-brand-navy/15 hover:border-brand-navy/30 focus-within:border-brand-red focus-within:ring-brand-red/12"
+                            }`}
+                        >
+                          <span className="min-w-0 flex-1 truncate text-base sm:text-sm font-normal text-brand-navy select-none">
+                            {form.selectedPlan}
+                          </span>
+                          <ChevronDown
+                            className="w-4 h-4 shrink-0 text-brand-navy/55 pointer-events-none"
+                            aria-hidden="true"
+                          />
                           <select
                             id="lead-selectedPlan"
                             name="selectedPlan"
@@ -946,10 +960,7 @@ export default function Contactus({
                                 ? "error-selectedPlan"
                                 : undefined
                             }
-                            className={`w-full h-9.5 pl-3 pr-8 truncate appearance-none rounded-xl bg-white border text-base sm:text-sm font-normal text-brand-navy transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-3 cursor-pointer ${errors.selectedPlan
-                                ? "border-brand-red focus:border-brand-red focus:ring-brand-red/15"
-                                : "border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-brand-red/12"
-                              }`}
+                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base sm:text-sm"
                           >
                             {PLAN_DROPDOWN_OPTIONS.map((planOption) => (
                               <option
@@ -961,10 +972,6 @@ export default function Contactus({
                               </option>
                             ))}
                           </select>
-                          <ChevronDown
-                            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-navy/55"
-                            aria-hidden="true"
-                          />
                         </div>
                         {errors.selectedPlan && (
                           <p
@@ -1346,26 +1353,50 @@ export default function Contactus({
           </div>
         </div>
 
-        {/* Full-Width 12-Column Google Map Row */}
+        {/* Full-Width 12-Column Interactive Map Row */}
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <AppleReveal className="lg:col-span-12">
-            <div
-              ref={mapContainerRef}
-              className="rounded-[32px] overflow-hidden border border-black/[0.06] bg-neutral-100 h-[360px] sm:h-[420px] w-full shadow-[0_4px_24px_rgba(0,0,0,0.04)]"
-            >
-              {shouldLoadMap ? (
-                <iframe
-                  title={`SASH Broadband Private Limited Google Map Location - ${SASH_OFFICE_ADDRESS}`}
-                  src={SASH_GOOGLE_MAPS_EMBED_URL}
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="w-full h-full"
-                />
-              ) : null}
+            <div className="rounded-[32px] overflow-hidden border border-black/[0.06] bg-neutral-100 shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-5 py-3.5 border-b border-black/[0.06]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="inline-flex size-8 items-center justify-center rounded-lg bg-red-10 text-brand-red shrink-0">
+                    <MapPin className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <p className="text-xs sm:text-sm font-medium text-brand-navy truncate">
+                    {SASH_OFFICE_ADDRESS}
+                  </p>
+                </div>
+                <a
+                  href={SASH_GOOGLE_MAPS_SEARCH_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy hover:bg-navy-80 px-3.5 py-1.5 text-xs font-medium text-white transition-colors shrink-0"
+                >
+                  <span>Open in Google Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+              <div
+                ref={mapContainerRef}
+                className="relative h-[320px] sm:h-[380px] w-full bg-neutral-100"
+              >
+                {shouldLoadMap ? (
+                  <iframe
+                    title={`SASH Broadband Private Limited Map Location - ${SASH_OFFICE_ADDRESS}`}
+                    src={SASH_GOOGLE_MAPS_EMBED_URL}
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    allowFullScreen
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="w-full h-full bg-white"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-sm text-neutral-600">
+                    Loading Tiruvallur office map...
+                  </div>
+                )}
+              </div>
             </div>
           </AppleReveal>
         </div>

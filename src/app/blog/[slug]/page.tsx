@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -60,7 +60,25 @@ export async function generateMetadata({
   };
 }
 
-export default async function BlogPostDetailPage({
+function BlogPostSkeleton() {
+  return (
+    <div className="bg-white text-brand-navy pt-10 sm:pt-14 pb-16 sm:pb-24">
+      <div className="container-sash">
+        <div className="max-w-4xl mx-auto space-y-6 animate-pulse">
+          <div className="h-4 w-36 rounded bg-neutral-200" />
+          <div className="h-10 w-3/4 rounded bg-neutral-200" />
+          <div className="aspect-video w-full rounded-[28px] bg-neutral-100" />
+          <div className="space-y-3">
+            <div className="h-4 w-full rounded bg-neutral-200" />
+            <div className="h-4 w-5/6 rounded bg-neutral-200" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function BlogPostContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -251,7 +269,20 @@ export default async function BlogPostDetailPage({
           </div>
         </div>
       </section>
+    </>
+  );
+}
 
+export default function BlogPostDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <>
+      <Suspense fallback={<BlogPostSkeleton />}>
+        <BlogPostContent params={params} />
+      </Suspense>
       <Contactus />
     </>
   );

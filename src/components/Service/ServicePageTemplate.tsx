@@ -48,6 +48,8 @@ import {
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 const TOTAL_CLIENT_LOGOS = 34;
 
@@ -557,8 +559,8 @@ export function FlippableDeliverableCard({
         }}
       >
         {/* Front Face: Coded UI Scene Media Stage + Pastel Inner Shadow & Title Area */}
-        <div
-          className="w-full h-full flex flex-col justify-between bg-white text-[#1C1416] border rounded-[28px] overflow-hidden"
+        <Card
+          className="w-full h-full flex flex-col justify-between gap-0 py-0 bg-white text-[#1C1416] border ring-0 rounded-[28px] overflow-hidden"
           style={{
             borderColor: pastelEnv.border,
             boxShadow: pastelEnv.cardShadow,
@@ -567,27 +569,28 @@ export function FlippableDeliverableCard({
           }}
         >
           <div className="relative z-10 p-0 flex-1 flex flex-col justify-between overflow-hidden h-full">
-            {/* Top Media Stage with Custom Coded UI Scene */}
-            <div
-              className="relative w-full flex-1 min-h-[260px] min-[360px]:min-h-[285px] sm:min-h-[320px] overflow-hidden flex flex-col justify-between p-4 sm:p-5 select-none group/stage"
-              style={{ backgroundColor: pastelEnv.bgStart }}
-            >
-              {/* Top Badges Bar: Step number + Tag */}
+            {/* Top Media Stage with Luminous Top-Left Glow & Inset App Window */}
+            <div className="relative w-full flex-1 min-h-[260px] min-[360px]:min-h-[285px] sm:min-h-[320px] overflow-hidden flex flex-col justify-between p-4 sm:p-5 bg-white select-none group/stage">
+              {/* Top Badges Bar: Step number + Tag (solid 100% opacity shadcn Badge) */}
               <div className="relative z-30 w-full flex items-center justify-between gap-2">
-                <span className="inline-flex min-h-6 items-center gap-1.5 rounded-full bg-[#1C1416] px-2.5 font-mono text-[10px] min-[360px]:text-[11px] font-semibold uppercase tracking-wider text-white shadow-xs border border-white/25">
+                <Badge
+                  variant="outline"
+                  className="inline-flex min-h-6 h-auto items-center gap-1.5 rounded-full bg-[#1C1416] px-2.5 py-0.5 font-mono text-[10px] min-[360px]:text-[11px] font-semibold uppercase tracking-wider text-white shadow-xs border-[#1C1416] opacity-100"
+                >
                   <span>0{idx + 1}</span>
-                </span>
+                </Badge>
 
                 {item.tag && (
-                  <span
-                    className="inline-flex min-h-6 items-center rounded-full backdrop-blur-xs px-2.5 text-[10px] min-[360px]:text-[11px] font-semibold uppercase tracking-wider bg-white/95 text-[#1C1416]"
+                  <Badge
+                    variant="outline"
+                    className="inline-flex min-h-6 h-auto items-center rounded-full px-2.5 py-0.5 text-[10px] min-[360px]:text-[11px] font-semibold uppercase tracking-wider bg-white text-[#1C1416] opacity-100"
                     style={{
-                      border: `1px solid ${pastelEnv.border}`,
+                      borderColor: pastelEnv.border,
                       boxShadow: pastelEnv.chipShadow,
                     }}
                   >
                     {item.tag}
-                  </span>
+                  </Badge>
                 )}
               </div>
 
@@ -595,37 +598,12 @@ export function FlippableDeliverableCard({
               <div className="absolute inset-0 z-10">
                 {renderDeliverableCardScene(item.title)}
               </div>
-
-              {/* Pastel Radial Vignette & Colored Inner Shadow Overlay */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20"
-                style={{
-                  background: pastelEnv.mediaVignette,
-                  boxShadow: pastelEnv.mediaInnerShadow,
-                }}
-              />
-
-              {/* Smooth Pastel Gradient Bridge into Bottom Title Area */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-12 z-20"
-                style={{
-                  background: pastelEnv.bottomBridgeGradient,
-                }}
-              />
             </div>
 
-            {/* Front Bottom: Title Area with Matching Pastel Gradient & Inner Shadow */}
-            <div
-              className="relative z-20 px-5 min-[360px]:px-6 sm:px-7 pt-3.5 pb-5 sm:pb-6 mt-auto w-full flex items-center justify-between"
-              style={{
-                background: pastelEnv.titleAreaGradient,
-                boxShadow: pastelEnv.titleAreaInnerShadow,
-              }}
-            >
+            {/* Front Bottom: Pure #FFFFFF Title Area blending seamlessly from media fade */}
+            <CardContent className="relative z-20 px-5 min-[360px]:px-6 sm:px-7 pt-3.5 pb-5 sm:pb-6 mt-auto w-full bg-white flex items-center justify-between">
               <div className="pr-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider mb-1 text-[#6B7280]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider mb-1 text-[#4A4F63]">
                   {item.tag || `Feature 0${idx + 1}`}
                 </p>
                 <h3 className="text-[#1C1416] !text-lg min-[360px]:!text-xl sm:!text-2xl font-semibold tracking-normal">
@@ -656,13 +634,13 @@ export function FlippableDeliverableCard({
                   mask={`url(#plus-mask-service-${idx})`}
                 />
               </svg>
-            </div>
+            </CardContent>
           </div>
-        </div>
+        </Card>
 
         {/* Back Face: Solid Pastel Surface matching front */}
-        <div
-          className="absolute inset-0 w-full h-full flex flex-col justify-between text-[#1C1416] border rounded-[28px] shadow-none overflow-hidden p-7 sm:p-8 lg:p-9 z-20 cursor-pointer"
+        <Card
+          className="absolute inset-0 w-full h-full flex flex-col justify-between gap-0 text-[#1C1416] border ring-0 rounded-[28px] shadow-none overflow-hidden p-7 sm:p-8 lg:p-9 z-20 cursor-pointer"
           style={{
             backgroundColor: pastelEnv.bgStart,
             borderColor: pastelEnv.border,
@@ -675,7 +653,7 @@ export function FlippableDeliverableCard({
             <div>
               <div className="flex items-center justify-between gap-2 mb-6 sm:mb-7">
                 <div
-                  className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-white/95 text-[#DE0203] flex items-center justify-center shrink-0 shadow-xs"
+                  className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-white text-[#DE0203] flex items-center justify-center shrink-0 shadow-xs"
                   style={{ border: `1px solid ${pastelEnv.border}` }}
                 >
                   {React.createElement(
@@ -683,13 +661,14 @@ export function FlippableDeliverableCard({
                     { className: "size-6 sm:size-7" }
                   )}
                 </div>
-                <span
-                  className="text-[#6B7280] hover:text-[#1C1416] text-xs font-medium inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-white transition-colors"
-                  style={{ border: `1px solid ${pastelEnv.border}` }}
+                <Badge
+                  variant="outline"
+                  className="h-auto text-[#4A4F63] hover:text-[#1C1416] text-xs font-medium inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-white transition-colors"
+                  style={{ borderColor: pastelEnv.border }}
                 >
                   <RotateCcw className="size-3" />
                   <span className="hidden min-[400px]:inline">Flip back</span>
-                </span>
+                </Badge>
               </div>
 
               <h3 className="text-[#1C1416] text-xl sm:text-2xl font-semibold tracking-tight leading-[1.28] mb-5 sm:mb-6">
@@ -711,7 +690,7 @@ export function FlippableDeliverableCard({
               )}
             </div>
           </div>
-        </div>
+        </Card>
       </div>
     </motion.article>
   );

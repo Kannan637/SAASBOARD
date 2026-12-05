@@ -41,7 +41,7 @@ export const BUSINESS = {
       fullFormatted:
         "SASH Broadband Private Limited, 184/12b, Jaya Nagar, Tiruvallur, Tiruvaloor, Tamil Nadu 602001",
       mapsEmbedUrl:
-        "https://maps.google.com/maps?q=SASH%20Broadband%20Private%20Limited%2C%20184%2F12b%2C%20Jaya%20Nagar%2C%20Tiruvallur%2C%20Tiruvaloor%2C%20Tamil%20Nadu%20602001&t=&z=15&ie=UTF8&iwloc=&output=embed",
+        "https://www.openstreetmap.org/export/embed.html?bbox=79.8845%2C13.1323%2C79.9045%2C13.1523&layer=mapnik&marker=13.1423%2C79.8945",
       mapsSearchUrl:
         "https://www.google.com/maps/search/?api=1&query=SASH+Broadband+Private+Limited+184%2F12b+Jaya+Nagar+Tiruvallur+Tiruvaloor+Tamil+Nadu+602001",
       isGoogleBusinessProfile: true,

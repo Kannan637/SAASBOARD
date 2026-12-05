@@ -311,6 +311,156 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    id: "post-06",
+    slug: "100-mbps-vs-200-mbps-broadband-tamil-nadu-guide",
+    category: "Plan Guides",
+    title:
+      "100 Mbps vs 200 Mbps Broadband: Which Fiber Speed Do You Actually Need?",
+    description:
+      "Compare 100 Mbps and 200 Mbps fiber broadband across 4K streaming, work-from-home calls, large downloads, and family usage in Tamil Nadu so you only pay for speed you use.",
+    publisherName: "SASH Network Engineering",
+    publisherRole: "Residential Connectivity Team",
+    publishedDate: "Apr 02, 2026",
+    isoDate: "2026-04-02",
+    readTime: "5 min read",
+    imageSrc: "/Blog/choose-fibre-speed-wfh-gaming.jpg",
+    imageAlt:
+      "Comparison of 100 Mbps and 200 Mbps fiber broadband speeds for home WiFi, 4K TVs, and remote work",
+    relatedService: {
+      href: "/broadband-services",
+      label: "Compare SASH Fiber Broadband Plans",
+    },
+    keyTakeaways: [
+      "100 Mbps symmetrical fiber comfortably runs two 4K streams, two HD video calls, and everyday mobile browsing simultaneously.",
+      "200 Mbps becomes worthwhile when 5+ heavy users download large game updates, transfer video/CAD files, or run multiple 4K TVs at once.",
+      "Router Wi-Fi placement (5 GHz band) often limits real-world room speed more than the gap between 100 Mbps and 200 Mbps.",
+      "Choose an unlimited fiber plan with price-lock protection instead of overpaying for unused speed tiers.",
+    ],
+    sections: [
+      {
+        heading: "Real-World Difference Between 100 Mbps and 200 Mbps",
+        paragraphs: [
+          "On paper, 200 Mbps is twice as fast as 100 Mbps. In daily home life, however, web pages, Instagram reels, and Zoom meetings feel identical on both plans because they depend more on fiber latency than peak download bandwidth.",
+          "Where 200 Mbps pulls ahead is bulk file transfer: a 20 GB software or console game update finishes in roughly 14 minutes on 200 Mbps compared to about 28 minutes on 100 Mbps. For most 2-to-4 member households in Tamil Nadu, a clean symmetrical 100 Mbps FTTH connection already covers peak evening demand without buffering.",
+        ],
+      },
+      {
+        heading: "When 100 Mbps Is the Better Value",
+        paragraphs: [
+          "If your household has 1–4 people streaming on one or two smart TVs, attending online classes, and working remotely on Zoom or Microsoft Teams, 100 Mbps gives generous headroom at a lower monthly bill—such as SASH Broadband's Family Pack (100 Mbps at ₹799/month with unlimited data and a 2-year price lock).",
+          "Make sure your Wi-Fi router is placed centrally on the 5 GHz band so laptops and smart TVs receive full fiber speed without wall attenuation.",
+        ],
+      },
+      {
+        heading: "When to Consider 200 Mbps or Higher",
+        paragraphs: [
+          "Consider stepping up to 200 Mbps or higher if you live in a 5+ member joint family with multiple 4K TVs running at the same time, upload large 4K videos or backups daily, or run a busy home office or small team from the same connection.",
+          "If you are unsure which tier fits your address in Tamil Nadu, contact SASH Broadband via our official Contact page or WhatsApp to check available fiber tiers.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "post-07",
+    slug: "broadband-installation-process-tamil-nadu-ftth-guide",
+    category: "Installation Guide",
+    title:
+      "FTTH Broadband Installation Process: Step-by-Step Guide for Homes in Tamil Nadu",
+    description:
+      "Learn exactly how a new FTTH fiber broadband connection is checked, cabled, spliced, and activated at your home—plus how to prepare your router spot before the technician arrives.",
+    publisherName: "SASH Field Operations",
+    publisherRole: "FTTH Provisioning Team",
+    publishedDate: "Apr 10, 2026",
+    isoDate: "2026-04-10",
+    readTime: "5 min read",
+    imageSrc: "/Blog/ftth-fibre-vs-airfiber.jpg",
+    imageAlt:
+      "Technician completing FTTH fiber broadband drop cable termination and dual-band router setup in a Tamil Nadu home",
+    relatedService: {
+      href: "/contact",
+      label: "Request a New Broadband Connection",
+    },
+    keyTakeaways: [
+      "Step 1 is a quick address and optical feasibility check using your street address and PIN code.",
+      "Technicians route a weatherproof optical drop cable neatly into your home and terminate it cleanly at a wall-mounted ONT router.",
+      "Optical signal strength (dBm) and symmetrical download/upload speeds are verified live on your device before handover.",
+      "Standard FTTH installation is free on your first SASH Broadband connection in serviceable locations.",
+    ],
+    sections: [
+      {
+        heading: "Step 1: Address Feasibility & Plan Selection",
+        paragraphs: [
+          "Every new fiber broadband connection starts with confirming optical distribution availability near your street or apartment. Simply share your address and PIN code on SASH Broadband's Contact page or WhatsApp (+91 90030 09353).",
+          "Once feasibility is confirmed, you choose the plan that matches your household or office—such as Personal Pack (50 Mbps at ₹650/month), Family Pack (100 Mbps at ₹799/month), or Corporate Pack (starting at ₹1,499/month).",
+        ],
+      },
+      {
+        heading: "Step 2: Clean Optical Drop Cable & Router Placement",
+        paragraphs: [
+          "On installation day, our field engineer pulls a single-mode optical fiber drop cable from the nearest distribution box into your home through a tidy entry point.",
+          "Before the technician arrives, pick a central, elevated spot near a power socket—away from thick concrete corners or metal cabinets—so your dual-band Wi-Fi router delivers strong 5 GHz coverage across living rooms and bedrooms.",
+        ],
+      },
+      {
+        heading: "Step 3: Optical Splicing, Activation & Speed Verification",
+        paragraphs: [
+          "The engineer terminates the fiber strand, connects your Optical Network Terminal (ONT), and checks the optical receive power (dBm) to ensure clean light levels that stay stable during heavy rain.",
+          "Finally, your Wi-Fi SSID and password are set up and live symmetrical download, upload, and latency tests are verified on your phone or laptop before the installation is signed off.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "post-08",
+    slug: "best-internet-speed-online-gaming-latency-tamil-nadu",
+    category: "Gaming & Performance",
+    title:
+      "Best Internet Speed for Online Gaming: Why Ping and Fiber Stability Beat Raw Mbps",
+    description:
+      "Find out what internet speed you actually need for Valorant, BGMI, CS2, and console gaming in Tamil Nadu—and why FTTH fiber latency, upload stability, and Ethernet matter most.",
+    publisherName: "SASH Network Engineering",
+    publisherRole: "Peering & Routing Team",
+    publishedDate: "Apr 18, 2026",
+    isoDate: "2026-04-18",
+    readTime: "5 min read",
+    imageSrc: "/Blog/wifi-dead-zones-concrete-home.jpg",
+    imageAlt:
+      "Low-latency FTTH fiber broadband setup for smooth online gaming on PC and console",
+    relatedService: {
+      href: "/broadband-services",
+      label: "Explore Unlimited Symmetrical Fiber Plans",
+    },
+    keyTakeaways: [
+      "Active online gameplay uses only 1–5 Mbps; ping (latency), jitter, and packet loss decide how responsive a match feels.",
+      "A symmetrical 100 Mbps FTTH plan handles competitive gaming plus fast multi-GB patch downloads without choking other family devices.",
+      "Wired Cat6 Ethernet or clean 5 GHz Wi-Fi eliminates wireless interference spikes during ranked matches.",
+      "Pure optical fiber avoids the evening tower congestion and jitter common on wireless 4G/5G AirFiber connections.",
+    ],
+    sections: [
+      {
+        heading: "How Much Speed Do Competitive Games Actually Use?",
+        paragraphs: [
+          "Popular online games like Valorant, Counter-Strike 2, EA FC, Fortnite, and BGMI transmit tiny state packets—typically between 1 Mbps and 5 Mbps while you are in a match. You do not need a 1 Gbps connection just to prevent in-game lag.",
+          "Where higher speed helps is downloading 40–100 GB game updates and keeping latency steady when family members stream 4K YouTube or Netflix on the same home Wi-Fi. A 100 Mbps symmetrical FTTH plan hits the sweet spot for most gamers in Tamil Nadu.",
+        ],
+      },
+      {
+        heading: "Ping, Jitter & Symmetrical Uploads: What Actually Stops Lag",
+        paragraphs: [
+          "High ping (round-trip time in milliseconds) and jitter (fluctuating ping) cause shot registration delays and rubber-banding. On asymmetric connections with weak upload speeds, a single phone backing up photos to the cloud can spike your gaming ping by 100+ ms.",
+          "With pure FTTH symmetrical fiber, upload bandwidth matches download bandwidth, keeping your game packets moving cleanly even during busy evening hours.",
+        ],
+      },
+      {
+        heading: "Quick Home Setup Checklist for Lower Ping",
+        paragraphs: [
+          "Connect your gaming PC, PS5, or Xbox directly to the ONT router using a Cat6 Ethernet cable whenever possible. If you play on mobile or over Wi-Fi, stay on the 5 GHz band in the same room as the router rather than 2.4 GHz.",
+          "Ready to upgrade your home connection for smoother gaming? Check SASH Broadband fiber availability in your area via our Contact page or WhatsApp.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {

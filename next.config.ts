@@ -12,7 +12,7 @@ const cspDirectives = [
   "img-src 'self' data: blob: https://images.unsplash.com https://www.google-analytics.com https://www.googletagmanager.com https://maps.gstatic.com https://maps.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://challenges.cloudflare.com",
-  "frame-src 'self' https://maps.google.com https://www.google.com https://challenges.cloudflare.com",
+  "frame-src 'self' https://maps.google.com https://www.google.com https://www.openstreetmap.org https://challenges.cloudflare.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -89,6 +89,15 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    return [
+      {
+        source: "/coverage/thiruvallur",
+        destination: "/broadband-tiruvallur",
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [

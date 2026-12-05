@@ -68,7 +68,7 @@ export function FloatingActions() {
                   exit={{ opacity: 0, y: 6, scale: 0.95 }}
                   transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
                   aria-label="Scroll to top of page"
-                  className="inline-flex h-6.5 w-16 items-center justify-center rounded-full bg-white/95 hover:bg-brand-red text-brand-navy hover:text-white border border-brand-navy/15 hover:border-brand-red shadow-[0_4px_14px_rgba(1,13,59,0.14)] backdrop-blur-md transition-[background-color,color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-95 cursor-pointer"
+                  className="self-end mr-1 inline-flex h-7 w-11 items-center justify-center rounded-full bg-white/95 hover:bg-brand-red text-brand-navy hover:text-white border border-brand-navy/15 hover:border-brand-red shadow-[0_4px_14px_rgba(1,13,59,0.14)] backdrop-blur-md transition-[background-color,color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-95 cursor-pointer"
                 >
                   <ArrowUp className="size-3.5 stroke-[2.5] shrink-0" aria-hidden="true" />
                 </motion.button>

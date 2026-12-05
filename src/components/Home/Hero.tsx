@@ -41,11 +41,11 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
   {
     id: "broadband",
     serviceLabel: "Home Fibre Broadband",
-    eyebrow: "TRUSTED BY 100+ HOUSES & BUSINESSES",
-    headlinePrefix: "Faster speeds.",
-    headlineHighlight: "Just for you.",
+    eyebrow: "FIBER BROADBAND ACROSS TAMIL NADU",
+    headlinePrefix: "High-Speed Broadband Services",
+    headlineHighlight: "Across Tamil Nadu",
     subtitle:
-      "That's the SASH Fibre Broadband advantage — unlimited data, free installation, and speeds up to 1 Gbps across Thiruvallur & Tamil Nadu.",
+      "Unlimited FTTH fiber broadband plans, free installation, and reliable home & business connectivity across Tamil Nadu. Head office in Tiruvallur.",
     ctaText: "Check Availability",
     ctaHref: "/contact",
     secondaryCtaText: "View All Plans",
@@ -170,7 +170,20 @@ const HERO_SERVICE_SLIDES: ServiceHeroSlide[] = [
   },
 ];
 
-export default function Hero() {
+export interface HeroOverride {
+  eyebrow?: string;
+  headlinePrefix?: string;
+  headlineHighlight?: string;
+  subtitle?: string;
+  ctaText?: string;
+  secondaryCtaText?: string;
+}
+
+export default function Hero({
+  initialSlideOverride,
+}: {
+  initialSlideOverride?: HeroOverride;
+} = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
   const [isInView, setIsInView] = useState(true);
@@ -180,7 +193,11 @@ export default function Hero() {
   const [hasTransitioned, setHasTransitioned] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState(false);
-  const currentSlide = HERO_SERVICE_SLIDES[activeIndex];
+  const baseSlide = HERO_SERVICE_SLIDES[activeIndex];
+  const currentSlide =
+    activeIndex === 0 && initialSlideOverride
+      ? { ...baseSlide, ...initialSlideOverride }
+      : baseSlide;
 
   const prewarmSlide = (idx: number) => {
     setMountedSlides((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
@@ -385,10 +402,10 @@ export default function Hero() {
                   {currentSlide.eyebrow}
                 </div>
 
-                {/* Headline: Clean, Crisp White Typography (wrapped & centered on mobile, single line on xl desktop) */}
+                {/* Headline: Clean, Crisp White Typography */}
                 <h1
                   id="hero-heading"
-                  className="mt-3 sm:mt-4 text-2xl sm:text-3xl lg:text-[40px] xl:text-[44px] leading-[1.02em] font-normal tracking-[-0.035em] text-white text-center lg:text-left text-balance xl:whitespace-nowrap"
+                  className="mt-3 sm:mt-4 text-2xl sm:text-3xl lg:text-[40px] xl:text-[44px] leading-[1.08] font-normal tracking-[-0.035em] text-white text-center lg:text-left text-balance"
                 >
                   <span>{currentSlide.headlinePrefix} </span>
                   <span>{currentSlide.headlineHighlight}</span>

@@ -8,6 +8,7 @@ import {
   SOCIAL_LINKS,
   getPrimaryGbpOffice,
 } from "@/lib/site";
+import { TAMIL_NADU_LOCATIONS } from "@/data/locations";
 
 const primaryOffice = getPrimaryGbpOffice();
 
@@ -36,6 +37,11 @@ const FOOTER_NAV_LINKS = [
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
+
+const FOOTER_LOCATION_LINKS = TAMIL_NADU_LOCATIONS.map((loc) => ({
+  label: loc.shortLabel,
+  href: `/${loc.slug}`,
+}));
 
 const FOOTER_LEGAL_LINKS = [
   { label: "Privacy Policy", href: "/privacy-policy" },
@@ -72,6 +78,8 @@ export default function Footer() {
             </Link>
           }
           navLinks={FOOTER_NAV_LINKS}
+          locationLinks={FOOTER_LOCATION_LINKS}
+          locationDropdownLabel="Locations"
           copyright={`© 2026 ${BUSINESS.legalName}. All rights reserved`}
           legalLinks={FOOTER_LEGAL_LINKS}
         />

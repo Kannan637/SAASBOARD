@@ -7,11 +7,19 @@ import { openLeadPopup } from "@/components/ui/lead-popup-modal";
 import { BUSINESS } from "@/lib/site";
 import { trackPhoneClick } from "@/lib/analytics";
 
+export interface MobileContactCtaProps {
+  heading?: string;
+  subtitle?: string;
+}
+
 /**
  * SASH-branded editorial CTA banner matching the site's exact pill button styles,
  * brand-red/brand-navy palette, and Geist display typography.
  */
-export default function MobileContactCta() {
+export default function MobileContactCta({
+  heading = "Let's Get Your Fibre Connection Moving.",
+  subtitle = "Whether it's home FTTH, SME broadband, or a 1:1 dedicated leased line, SASH Broadband is ready to get you connected across Tiruvallur & Tamil Nadu.",
+}: MobileContactCtaProps = {}) {
   return (
     <section
       aria-labelledby="home-cta-heading"
@@ -29,7 +37,7 @@ export default function MobileContactCta() {
               alt=""
               fill
               quality={100}
-              sizes="100vw"
+              sizes="(max-width: 1440px) calc(100vw - 32px), 1376px"
               className="object-cover object-center select-none"
             />
             <div className="absolute inset-0 bg-black/35" />
@@ -47,16 +55,12 @@ export default function MobileContactCta() {
               id="home-cta-heading"
               className="text-white text-3xl sm:text-4xl lg:text-[48px] font-normal tracking-[-0.035em] leading-[1.04em] max-w-2xl text-balance"
             >
-              Let&apos;s Get Your Fibre
-              <br />
-              Connection Moving.
+              {heading}
             </h2>
 
             {/* Subtitle */}
             <p className="mt-4 max-w-md sm:max-w-lg text-sm sm:text-base font-normal leading-relaxed text-white/85">
-              Whether it&apos;s home FTTH, SME broadband, or a 1:1 dedicated
-              leased line, SASH Broadband is ready to get you connected across
-              Thiruvallur &amp; Tamil Nadu.
+              {subtitle}
             </p>
 
             {/* Site-Consistent Pill CTA Buttons */}

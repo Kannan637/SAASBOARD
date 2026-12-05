@@ -46,7 +46,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Fibre Broadband & Leased Line ISP in Thiruvallur | SASH Broadband",
+    default: "Broadband in Tamil Nadu | SASH Broadband",
     template: "%s | SASH Broadband",
   },
   icons: {
@@ -55,15 +55,18 @@ export const metadata: Metadata = {
     apple: "/Logo/Favicon.png",
   },
   description:
-    "Fast FTTH fibre broadband up to 1 Gbps, leased lines, SME internet & CCTV in Thiruvallur and Tamil Nadu. Unlimited data, free setup—check availability today!",
+    "High-speed FTTH fiber broadband plans across Tamil Nadu with unlimited data, free installation, leased lines, SME internet & CCTV. Head office in Tiruvallur.",
   keywords: [
-    "internet service provider Tamil Nadu",
-    "fibre broadband Thiruvallur",
+    "broadband in Tamil Nadu",
+    "broadband connection",
+    "fiber broadband",
+    "broadband plans",
+    "high-speed internet",
+    "internet connection Tamil Nadu",
+    "broadband in Tiruvallur",
     "unlimited broadband plans",
     "leased line Tamil Nadu",
-    "CCTV installation Tamil Nadu",
-    "SME internet",
-    "business broadband",
+    "SME business broadband",
     "SASH Broadband",
   ],
   alternates: {
@@ -77,23 +80,23 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: SITE_URL,
     siteName: BUSINESS.name,
-    title: "Fibre Broadband & Leased Line ISP in Thiruvallur | SASH Broadband",
+    title: "Broadband in Tamil Nadu | SASH Broadband",
     description:
-      "Fast FTTH fibre broadband up to 1 Gbps, leased lines, SME internet & CCTV in Thiruvallur and Tamil Nadu. Unlimited data & free setup.",
+      "High-speed FTTH fiber broadband plans across Tamil Nadu with unlimited data, free installation, and reliable home & business connectivity.",
     images: [
       {
         url: "/og-sash-broadband.png",
         width: 1200,
         height: 630,
-        alt: "SASH Broadband: Fibre Internet up to 1 Gbps in Thiruvallur, Tamil Nadu",
+        alt: "SASH Broadband: High-Speed Fiber Broadband Services Across Tamil Nadu",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Fibre Broadband & Leased Line ISP in Thiruvallur | SASH Broadband",
+    title: "Broadband in Tamil Nadu | SASH Broadband",
     description:
-      "Fast FTTH fibre broadband up to 1 Gbps, leased lines, SME internet & CCTV in Thiruvallur and Tamil Nadu. Check availability today!",
+      "High-speed FTTH fiber broadband plans across Tamil Nadu with unlimited data and free installation. Check broadband availability today.",
     images: ["/og-sash-broadband.png"],
   },
   robots: {
@@ -129,15 +132,27 @@ const ispJsonLd = {
       ...(SOCIAL_LINKS.length > 0
         ? { sameAs: SOCIAL_LINKS.map((s) => s.href) }
         : {}),
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          telephone: BUSINESS.phone,
+          email: BUSINESS.email,
+          contactType: "customer service",
+          areaServed: "IN-TN",
+          availableLanguage: ["English", "Tamil"],
+        },
+      ],
       areaServed: [
-        {
-          "@type": "AdministrativeArea",
-          name: "Thiruvallur",
-        },
-        {
-          "@type": "State",
-          name: "Tamil Nadu",
-        },
+        { "@type": "State", name: "Tamil Nadu" },
+        { "@type": "AdministrativeArea", name: "Tiruvallur" },
+        { "@type": "City", name: "Chennai" },
+        { "@type": "City", name: "Coimbatore" },
+        { "@type": "City", name: "Tiruppur" },
+        { "@type": "City", name: "Erode" },
+        { "@type": "City", name: "Salem" },
+        { "@type": "City", name: "Madurai" },
+        { "@type": "City", name: "Trichy" },
+        { "@type": "City", name: "Vellore" },
       ],
       openingHoursSpecification: [
         {

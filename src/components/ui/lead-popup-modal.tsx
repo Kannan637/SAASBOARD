@@ -599,14 +599,21 @@ export function LeadPopupModal() {
                 >
                   Plan / Service
                 </label>
-                <div className="relative">
+                <div className="relative flex items-center justify-between gap-2 w-full h-9.5 px-3 rounded-xl bg-white border border-brand-navy/15 hover:border-brand-navy/30 focus-within:border-brand-red focus-within:ring-3 focus-within:ring-brand-red/12 transition-[border-color,box-shadow] duration-150">
+                  <span className="min-w-0 flex-1 truncate text-base sm:text-sm text-brand-navy select-none">
+                    {form.selectedPlan}
+                  </span>
+                  <ChevronDown
+                    className="w-4 h-4 shrink-0 text-brand-navy/55 pointer-events-none"
+                    aria-hidden="true"
+                  />
                   <select
                     id="popup-plan"
                     value={form.selectedPlan}
                     onChange={(e) =>
                       setForm({ ...form, selectedPlan: e.target.value })
                     }
-                    className="w-full h-9.5 pl-3 pr-8 appearance-none rounded-xl bg-white border border-brand-navy/15 hover:border-brand-navy/30 focus:border-brand-red focus:ring-3 focus:ring-brand-red/12 focus:outline-none text-sm text-brand-navy cursor-pointer"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base sm:text-sm"
                   >
                     {PLAN_DROPDOWN_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>
@@ -614,10 +621,6 @@ export function LeadPopupModal() {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-navy/55"
-                    aria-hidden="true"
-                  />
                 </div>
               </div>
 

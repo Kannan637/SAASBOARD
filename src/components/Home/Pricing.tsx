@@ -84,7 +84,15 @@ export const BROADBAND_PLANS: BroadbandPlan[] = [
   },
 ];
 
-export default function Pricing() {
+export interface PricingProps {
+  heading?: string;
+  subtitle?: string;
+}
+
+export default function Pricing({
+  heading = "Choose your broadband plan",
+  subtitle = "Simple monthly pricing with zero data caps, free setup, and guaranteed price protection across Tiruvallur and Tamil Nadu.",
+}: PricingProps = {}) {
   const handleSelectPlan = (plan: BroadbandPlan) => {
     openLeadPopup({
       customerType: plan.id === "corporate-pack" ? "company" : "home",
@@ -107,12 +115,11 @@ export default function Pricing() {
           </p>
           <ScrollTriggerTitle
             id="pricing-heading"
-            text="Choose your broadband plan"
+            text={heading}
             className="text-brand-navy text-3xl sm:text-4xl lg:text-[44px] mb-3.5"
           />
           <p className="text-neutral-600 text-sm sm:text-base font-normal leading-relaxed">
-            Simple monthly pricing with zero data caps, free setup, and guaranteed
-            price protection across Thiruvallur and Tamil Nadu.
+            {subtitle}
           </p>
         </AppleReveal>
 

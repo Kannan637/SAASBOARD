@@ -25,3 +25,11 @@ export const trackWhatsAppClick = () => {
   if (!isGaConfigured()) return;
   sendGAEvent("event", "contact_click", { method: "whatsapp" });
 };
+
+export const trackContactClick = (source?: string) => {
+  if (!isGaConfigured()) return;
+  sendGAEvent("event", "contact_click", {
+    method: "contact_page",
+    source: source ?? "general",
+  });
+};

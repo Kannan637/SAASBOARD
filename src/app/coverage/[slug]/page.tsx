@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, ChevronRight, Clock, MapPin } from "lucide-react";
@@ -39,7 +39,22 @@ export async function generateMetadata({
   };
 }
 
-export default async function CoverageAreaPage({
+function CoverageAreaSkeleton() {
+  return (
+    <div className="bg-white text-brand-navy pt-12 sm:pt-16 pb-16 sm:pb-20">
+      <div className="container-sash">
+        <div className="max-w-3xl space-y-4 animate-pulse mb-12">
+          <div className="h-4 w-32 rounded bg-neutral-200" />
+          <div className="h-10 w-4/5 rounded bg-neutral-200" />
+          <div className="h-5 w-full rounded bg-neutral-200" />
+          <div className="h-5 w-2/3 rounded bg-neutral-200" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function CoverageAreaContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -160,7 +175,20 @@ export default async function CoverageAreaPage({
           </div>
         </div>
       </section>
+    </>
+  );
+}
 
+export default function CoverageAreaPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <>
+      <Suspense fallback={<CoverageAreaSkeleton />}>
+        <CoverageAreaContent params={params} />
+      </Suspense>
       <Contactus />
     </>
   );

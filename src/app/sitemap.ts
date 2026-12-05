@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 import { BLOG_POSTS } from "@/data/blog-posts";
 import { COVERAGE_AREAS } from "@/data/coverage";
+import { TAMIL_NADU_LOCATIONS } from "@/data/locations";
 import { SITE_URL } from "@/lib/site";
 
 // Fixed non-future W3C ISO dates representing the last meaningful content update per route (never new Date())
-const SITE_LAST_MODIFIED = "2026-03-20";
+const SITE_LAST_MODIFIED = "2026-12-05";
 
 const STATIC_ROUTES: {
   path: string;
@@ -54,15 +55,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 
-  const coverageEntries: MetadataRoute.Sitemap = COVERAGE_AREAS.map((area) => ({
+  const locationEntries: MetadataRoute.Sitemap = TAMIL_NADU_LOCATIONS.map(
+    (loc) => ({
+      url: `${SITE_URL}/${loc.slug}`,
+      lastModified: SITE_LAST_MODIFIED,
+      changeFrequency: "monthly" as const,
+      priority: loc.isStatewide ? 0.9 : 0.8,
+    })
+  );
+
+  // Exclude /coverage/thiruvallur since it permanently 301-redirects to /broadband-tiruvallur
+  const coverageEntries: MetadataRoute.Sitemap = COVERAGE_AREAS.filter(
+    (area) => area.slug !== "thiruvallur"
+  ).map((area) => ({
     url: `${SITE_URL}/coverage/${area.slug}`,
     lastModified: SITE_LAST_MODIFIED,
     changeFrequency: "monthly" as const,
-    priority: 0.75,
+    priority: 0.7,
   }));
 
   const deduped = new Map<string, MetadataRoute.Sitemap[number]>();
-  for (const entry of [...staticEntries, ...blogEntries, ...coverageEntries]) {
+  for (const entry of [
+    ...staticEntries,
+    ...locationEntries,
+    ...blogEntries,
+    ...coverageEntries,
+  ]) {
     if (!deduped.has(entry.url)) {
       deduped.set(entry.url, entry);
     }

@@ -1,12 +1,13 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
   motion,
   type Variants,
 } from 'framer-motion';
+import { ChevronDown, MapPin } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { FaArrowUpRightFromSquare } from 'react-icons/fa6';
 
@@ -42,6 +43,10 @@ export interface Footer9Props {
   brandLogo?: ReactNode;
   /** Navigation links shown in the bottom bar */
   navLinks?: Footer9NavLink[];
+  /** City/location dropdown links shown inside footer navigation */
+  locationLinks?: Footer9NavLink[];
+  /** Label for the footer locations dropdown */
+  locationDropdownLabel?: string;
   /** Copyright text */
   copyright?: string;
   /** Legal/policy links shown at the very bottom */
@@ -131,6 +136,7 @@ function StaticFooterBackground({
             fill
             quality={100}
             sizes="100vw"
+            loading="eager"
             aria-hidden="true"
             className="object-cover select-none opacity-90"
           />
@@ -155,9 +161,34 @@ export function Footer9({
   socialLinks = [],
   brandLogo,
   navLinks = [],
+  locationLinks = [],
+  locationDropdownLabel = 'Locations',
   copyright = '© 2026 SASH Broadband Private Limited. All rights reserved',
   legalLinks = [],
 }: Footer9Props) {
+  const [locationsOpen, setLocationsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!locationsOpen) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
+        setLocationsOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLocationsOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [locationsOpen]);
   return (
     <footer
       className="relative w-full overflow-hidden bg-brand-navy pt-12 pb-28 md:py-12 selection:bg-brand-red selection:text-white"
@@ -242,6 +273,57 @@ export function Footer9({
                     {link.label}
                   </Link>
                 ))}
+
+                {locationLinks.length > 0 && (
+                  <div ref={dropdownRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setLocationsOpen((prev) => !prev)}
+                      aria-expanded={locationsOpen}
+                      aria-haspopup="menu"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-white/90 transition-colors duration-200 hover:text-white cursor-pointer"
+                    >
+                      <span>{locationDropdownLabel}</span>
+                      <ChevronDown
+                        className={`size-3.5 transition-transform duration-200 ${
+                          locationsOpen ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <div
+                      role="menu"
+                      aria-label="Tamil Nadu broadband locations"
+                      className={`absolute bottom-full left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 mb-2.5 z-30 w-64 sm:w-72 rounded-2xl bg-[#010D3B]/95 backdrop-blur-md border border-white/15 p-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.45)] transition-all duration-150 ${
+                        locationsOpen
+                          ? 'opacity-100 translate-y-0 pointer-events-auto visible'
+                          : 'opacity-0 translate-y-1 pointer-events-none invisible'
+                      }`}
+                    >
+                      <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/60">
+                        Tamil Nadu Coverage
+                      </p>
+                      <div className="grid grid-cols-2 gap-1">
+                        {locationLinks.map((loc) => (
+                          <Link
+                            key={loc.href}
+                            href={loc.href}
+                            role="menuitem"
+                            onClick={() => setLocationsOpen(false)}
+                            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                          >
+                            <MapPin
+                              className="size-3 text-brand-red shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{loc.label}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </motion.nav>
             )}
           </div>
@@ -263,7 +345,7 @@ export function Footer9({
             )}
 
             {legalLinks.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1 text-xs text-balance text-white/90 sm:text-sm">
+              <div className="flex flex-wrap items-center text-xs text-balance text-white/90 sm:text-sm">
                 {legalLinks.map((link, index) => (
                   <span key={link.label} className="inline-flex items-center">
                     <Link
@@ -273,7 +355,7 @@ export function Footer9({
                       {link.label}
                     </Link>
                     {index < legalLinks.length - 1 && (
-                      <span className="px-1">,</span>
+                      <span className="pr-1.5">,</span>
                     )}
                   </span>
                 ))}

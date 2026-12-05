@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import React from "react";
 import Hero from "@/components/Home/Hero";
 import Pricing from "@/components/Home/Pricing";
@@ -9,15 +10,28 @@ import Testimonial from "@/components/Home/Testimonial";
 import Faq from "@/components/Home/Faq";
 import MobileContactCta from "@/components/Home/MobileContactCta";
 import JsonLd from "@/components/seo/JsonLd";
+import { broadbandOffersSchema } from "@/lib/schema";
 import { BUSINESS, SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "Broadband in Tamil Nadu | SASH Broadband",
+  },
+  description:
+    "High-speed FTTH fiber broadband plans across Tamil Nadu with unlimited data, free installation, leased lines, SME internet & CCTV. Head office in Tiruvallur.",
+  alternates: {
+    canonical: "/",
+    languages: { "en-IN": "/" },
+  },
+};
 
 const homepageServiceSchema = {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: "Fibre Broadband and Leased Line Internet",
+  name: "Fiber Broadband and Leased Line Internet Across Tamil Nadu",
   serviceType: "Internet service provider",
   description:
-    "Unlimited FTTH fibre broadband plans, 1:1 dedicated internet leased lines, SME business fibre, private multi-branch intranet, and HD IP CCTV installation in Thiruvallur and Tamil Nadu.",
+    "Unlimited FTTH fiber broadband plans, 1:1 dedicated internet leased lines, SME business fiber, private multi-branch intranet, and HD IP CCTV installation across Tamil Nadu.",
   provider: {
     "@type": "Organization",
     "@id": `${SITE_URL}/#isp`,
@@ -25,40 +39,24 @@ const homepageServiceSchema = {
     url: SITE_URL,
   },
   areaServed: [
-    { "@type": "AdministrativeArea", name: "Thiruvallur" },
     { "@type": "State", name: "Tamil Nadu" },
+    { "@type": "AdministrativeArea", name: "Tiruvallur" },
   ],
 };
 
 export default function Home() {
   return (
     <>
-      <JsonLd data={homepageServiceSchema} />
+      <JsonLd data={[homepageServiceSchema, broadbandOffersSchema("Tamil Nadu")]} />
       <Hero />
-      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
-        <Pricing />
-      </div>
-      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
-        <WhySash />
-      </div>
-      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
-        <Aboutus />
-      </div>
-      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
-        <Service />
-      </div>
-      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
-        <Business />
-      </div>
-      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
-        <Testimonial />
-      </div>
-      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_700px]">
-        <Faq />
-      </div>
-      <div className="[content-visibility:auto] [contain-intrinsic-size:auto_480px]">
-        <MobileContactCta />
-      </div>
+      <Pricing />
+      <WhySash />
+      <Aboutus />
+      <Service />
+      <Business />
+      <Testimonial />
+      <Faq />
+      <MobileContactCta />
     </>
   );
 }
