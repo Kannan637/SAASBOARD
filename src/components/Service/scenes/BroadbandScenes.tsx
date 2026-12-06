@@ -39,8 +39,17 @@ export function AddressFeasibilityScene(): React.ReactNode {
     >
       <div className="relative w-full h-full flex-1 flex items-end justify-center px-3 pt-11">
         <div className="relative w-full max-w-[340px] sm:max-w-[380px] h-[222px] sm:h-[250px] flex items-end justify-center">
-          {/* Flush-bottom obsidian iPhone frame with frosted glass halo */}
-          <div className="sash-glass-rim rounded-t-[38px] rounded-b-none pb-0 p-1.5 sm:p-2 relative z-10">
+          {/* Flush-bottom obsidian iPhone frame with rounded frosted glass halo */}
+          <div
+            className="sash-glass-rim relative z-10"
+            style={{
+              borderTopLeftRadius: 38,
+              borderTopRightRadius: 38,
+              borderBottomLeftRadius: 0,
+              borderBottomRightRadius: 0,
+              padding: "6px 6px 0 6px",
+            }}
+          >
             <div
               className="w-[225px] sm:w-[255px] h-[220px] sm:h-[245px] rounded-t-[32px] p-[6px] pb-0 overflow-hidden"
               style={{
@@ -101,54 +110,59 @@ export function AddressFeasibilityScene(): React.ReactNode {
             </div>
           </div>
 
-          {/* Floating #F5F6FA bottom availability sheet overlapping lower half of iPhone */}
+          {/* Floating #F5F6FA bottom availability sheet wrapped in rounded frosted glass border */}
           <div
-            className="absolute left-1/2 -translate-x-1/2 bottom-3 z-20 w-[256px] sm:w-[294px] rounded-[16px] bg-[#F5F6FA] p-3 sm:p-3.5 border flex flex-col gap-2"
-            style={{
-              borderColor: env.border,
-              boxShadow: `0 8px 24px ${env.shadowTint}`,
-            }}
+            className="sash-glass-rim absolute left-1/2 -translate-x-1/2 bottom-2.5 z-20 w-[268px] sm:w-[306px]"
+            style={{ borderRadius: 22, padding: 6 }}
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p
-                  className="text-xs sm:text-[13px] font-bold leading-tight truncate"
-                  style={{ color: env.accentDark }}
+            <div
+              className="w-full rounded-[16px] bg-[#F5F6FA] p-3 sm:p-3.5 border flex flex-col gap-2"
+              style={{
+                borderColor: env.border,
+                boxShadow: `0 8px 24px ${env.shadowTint}`,
+              }}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p
+                    className="text-xs sm:text-[13px] font-bold leading-tight truncate"
+                    style={{ color: env.accentDark }}
+                  >
+                    Jaya Nagar, Tiruvallur
+                  </p>
+                  <p
+                    className="text-[10px] sm:text-[11px] font-medium mt-0.5 leading-tight"
+                    style={{ color: env.accent }}
+                  >
+                    602001 • GPON OLT 42m
+                  </p>
+                </div>
+                <Badge
+                  variant="secondary"
+                  className="sash-glass-pill h-auto shrink-0 px-2 py-0.5 text-[9.5px] font-bold"
+                  style={getGlassPillStyle(env)}
                 >
-                  Jaya Nagar, Tiruvallur
-                </p>
-                <p
-                  className="text-[10px] sm:text-[11px] font-medium mt-0.5 leading-tight"
-                  style={{ color: env.accent }}
-                >
-                  602001 • GPON OLT 42m
-                </p>
+                  602001 • Ready
+                </Badge>
               </div>
-              <Badge
+              <Button
+                type="button"
                 variant="secondary"
-                className="sash-glass-pill h-auto shrink-0 px-2 py-0.5 text-[9.5px] font-bold"
+                size="xs"
+                tabIndex={-1}
+                aria-hidden="true"
+                data-flip-trigger="true"
+                className="sash-glass-pill pointer-events-none h-7 min-h-0 w-full px-3 text-[11px] font-semibold gap-1.5"
                 style={getGlassPillStyle(env)}
               >
-                602001 • Ready
-              </Badge>
+                <CheckCircle2
+                  className="w-3.5 h-3.5 shrink-0"
+                  style={{ color: env.accent }}
+                  aria-hidden="true"
+                />
+                <span>Fibre Ready</span>
+              </Button>
             </div>
-            <Button
-              type="button"
-              variant="secondary"
-              size="xs"
-              tabIndex={-1}
-              aria-hidden="true"
-              data-flip-trigger="true"
-              className="sash-glass-pill pointer-events-none h-7 min-h-0 w-full px-3 text-[11px] font-semibold gap-1.5"
-              style={getGlassPillStyle(env)}
-            >
-              <CheckCircle2
-                className="w-3.5 h-3.5 shrink-0"
-                style={{ color: env.accent }}
-                aria-hidden="true"
-              />
-              <span>Fibre Ready</span>
-            </Button>
           </div>
         </div>
       </div>
@@ -171,38 +185,43 @@ export function SelectFibrePlanScene(): React.ReactNode {
       ariaLabel="Select Your Fibre Plan up to 1 Gbps"
       env={env}
     >
-      <div className="w-full h-full flex-1 flex items-end justify-center px-3 sm:px-5 pt-11 pb-6 sm:pb-7">
-        <div className="flex items-end justify-center gap-2.5 sm:gap-4 w-full max-w-[390px] sm:max-w-[430px] pt-2 pb-1">
+      <div className="w-full h-full flex-1 flex items-end justify-center px-1.5 sm:px-5 pt-11 pb-6 sm:pb-7">
+        <div className="flex items-end justify-center gap-1.5 sm:gap-4 w-full max-w-[390px] sm:max-w-[430px] pt-2 pb-1">
           {/* Left 3D Beam — Personal 50 Mbps */}
           <div className="flex-1 min-w-0 flex flex-col items-center relative">
             <div
-              className="w-full h-[132px] sm:h-[146px] rounded-[18px] sm:rounded-[20px] bg-white border border-b-[5px] flex flex-col items-center justify-between py-3 px-2 text-center relative z-10"
-              style={{
-                borderColor: env.border,
-                borderBottomColor: env.bgEnd,
-                boxShadow:
-                  "inset 0 2px 0 rgba(255,255,255,0.95), 0 18px 28px -8px rgba(120,20,30,0.18), 0 6px 12px -4px rgba(1,13,59,0.08)",
-              }}
+              className="sash-glass-rim w-full relative z-10"
+              style={{ borderRadius: 24, padding: 5 }}
             >
-              <Badge
-                variant="secondary"
-                className="sash-glass-pill h-auto px-2.5 py-0.5 text-[10px] font-semibold"
-                style={getGlassPillStyle(env)}
+              <div
+                className="w-full h-[126px] sm:h-[140px] rounded-[19px] bg-white border border-b-[5px] flex flex-col items-center justify-between py-3 px-1.5 sm:px-2 text-center"
+                style={{
+                  borderColor: env.border,
+                  borderBottomColor: env.bgEnd,
+                  boxShadow:
+                    "inset 0 2px 0 rgba(255,255,255,0.95), 0 18px 28px -8px rgba(120,20,30,0.18), 0 6px 12px -4px rgba(1,13,59,0.08)",
+                }}
               >
-                Personal
-              </Badge>
-              <p
-                className="text-base sm:text-lg font-extrabold tracking-tight leading-none whitespace-nowrap"
-                style={{ color: env.accentDark }}
-              >
-                50 Mbps
-              </p>
-              <p
-                className="text-[11px] sm:text-xs font-bold tabular-nums leading-none"
-                style={{ color: env.accent }}
-              >
-                ₹650/mo
-              </p>
+                <Badge
+                  variant="secondary"
+                  className="sash-glass-pill h-auto px-2 sm:px-2.5 py-0.5 text-[9.5px] sm:text-[10px] font-semibold"
+                  style={getGlassPillStyle(env)}
+                >
+                  Personal
+                </Badge>
+                <p
+                  className="text-[13px] sm:text-lg font-extrabold tracking-tight leading-none whitespace-nowrap"
+                  style={{ color: env.accentDark }}
+                >
+                  50 Mbps
+                </p>
+                <p
+                  className="text-[10.5px] sm:text-xs font-bold tabular-nums leading-none"
+                  style={{ color: env.accent }}
+                >
+                  ₹650/mo
+                </p>
+              </div>
             </div>
             {/* Grounded elliptical floor contact shadow */}
             <div
@@ -215,14 +234,18 @@ export function SelectFibrePlanScene(): React.ReactNode {
           {/* Center Hero 3D Beam — Family 100 Mbps with Gold Gradient Star */}
           <div className="flex-[1.18] min-w-0 flex flex-col items-center relative">
             <div
-              className="w-full h-[172px] sm:h-[190px] rounded-[20px] sm:rounded-[22px] bg-white border-2 border-b-[6px] flex flex-col items-center justify-between py-3 sm:py-3.5 px-2.5 text-center relative z-10"
-              style={{
-                borderColor: env.accent,
-                borderBottomColor: env.accent,
-                boxShadow:
-                  "inset 0 2px 0 rgba(255,255,255,0.98), 0 24px 40px -10px rgba(222,2,3,0.28), 0 10px 18px -6px rgba(120,20,30,0.18)",
-              }}
+              className="sash-glass-rim w-full relative z-10"
+              style={{ borderRadius: 26, padding: 5 }}
             >
+              <div
+                className="w-full h-[166px] sm:h-[184px] rounded-[21px] bg-white border-2 border-b-[6px] flex flex-col items-center justify-between py-3 sm:py-3.5 px-1.5 sm:px-2.5 text-center"
+                style={{
+                  borderColor: env.accent,
+                  borderBottomColor: env.accent,
+                  boxShadow:
+                    "inset 0 2px 0 rgba(255,255,255,0.98), 0 24px 40px -10px rgba(222,2,3,0.28), 0 10px 18px -6px rgba(120,20,30,0.18)",
+                }}
+              >
               <Badge
                 variant="secondary"
                 className="sash-glass-pill h-auto px-2.5 py-0.5 text-[10px] font-bold"
@@ -338,7 +361,7 @@ export function SelectFibrePlanScene(): React.ReactNode {
                 </svg>
 
                 <p
-                  className="text-lg sm:text-xl font-extrabold tracking-tight leading-none whitespace-nowrap"
+                  className="text-[15px] sm:text-xl font-extrabold tracking-tight leading-none whitespace-nowrap"
                   style={{ color: env.accentDark }}
                 >
                   100 Mbps
@@ -359,6 +382,7 @@ export function SelectFibrePlanScene(): React.ReactNode {
                   ₹799/mo
                 </span>
               </div>
+              </div>
             </div>
             {/* Elevated elliptical floor contact shadow */}
             <div
@@ -371,33 +395,38 @@ export function SelectFibrePlanScene(): React.ReactNode {
           {/* Right 3D Beam — Corporate 300 Mbps */}
           <div className="flex-1 min-w-0 flex flex-col items-center relative">
             <div
-              className="w-full h-[132px] sm:h-[146px] rounded-[18px] sm:rounded-[20px] bg-white border border-b-[5px] flex flex-col items-center justify-between py-3 px-2 text-center relative z-10"
-              style={{
-                borderColor: env.border,
-                borderBottomColor: env.bgEnd,
-                boxShadow:
-                  "inset 0 2px 0 rgba(255,255,255,0.95), 0 18px 28px -8px rgba(120,20,30,0.18), 0 6px 12px -4px rgba(1,13,59,0.08)",
-              }}
+              className="sash-glass-rim w-full relative z-10"
+              style={{ borderRadius: 24, padding: 5 }}
             >
-              <Badge
-                variant="secondary"
-                className="sash-glass-pill h-auto px-2.5 py-0.5 text-[10px] font-semibold"
-                style={getGlassPillStyle(env)}
+              <div
+                className="w-full h-[126px] sm:h-[140px] rounded-[19px] bg-white border border-b-[5px] flex flex-col items-center justify-between py-3 px-1.5 sm:px-2 text-center"
+                style={{
+                  borderColor: env.border,
+                  borderBottomColor: env.bgEnd,
+                  boxShadow:
+                    "inset 0 2px 0 rgba(255,255,255,0.95), 0 18px 28px -8px rgba(120,20,30,0.18), 0 6px 12px -4px rgba(1,13,59,0.08)",
+                }}
               >
-                Corporate
-              </Badge>
-              <p
-                className="text-base sm:text-lg font-extrabold tracking-tight leading-none whitespace-nowrap"
-                style={{ color: env.accentDark }}
-              >
-                300 Mbps
-              </p>
-              <p
-                className="text-[11px] sm:text-xs font-bold tabular-nums leading-none"
-                style={{ color: env.accent }}
-              >
-                ₹1,499/mo
-              </p>
+                <Badge
+                  variant="secondary"
+                  className="sash-glass-pill h-auto px-2 sm:px-2.5 py-0.5 text-[9.5px] sm:text-[10px] font-semibold"
+                  style={getGlassPillStyle(env)}
+                >
+                  Corporate
+                </Badge>
+                <p
+                  className="text-[13px] sm:text-lg font-extrabold tracking-tight leading-none whitespace-nowrap"
+                  style={{ color: env.accentDark }}
+                >
+                  300 Mbps
+                </p>
+                <p
+                  className="text-[10.5px] sm:text-xs font-bold tabular-nums leading-none"
+                  style={{ color: env.accent }}
+                >
+                  ₹1,499/mo
+                </p>
+              </div>
             </div>
             {/* Grounded elliptical floor contact shadow */}
             <div

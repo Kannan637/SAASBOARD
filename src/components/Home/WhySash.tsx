@@ -16,9 +16,11 @@ import {
   BatteryFull,
   Globe,
   Headphones,
+  Phone,
   RotateCcw,
   Router,
   Signal,
+  UserCog,
   Wifi,
   Zap,
 } from "lucide-react";
@@ -32,7 +34,6 @@ import type { StickerMarker } from "@/components/ui/cobe-globe-stickers";
 import whatsappIcon from "thesvg/whatsapp";
 import gmailIcon from "thesvg/gmail";
 import messengerIcon from "thesvg/messenger";
-import instagramIcon from "thesvg/instagram";
 
 const GlobeStickers = dynamic(
   () =>
@@ -848,14 +849,10 @@ const WHATSAPP_FIXED_SVG = whatsappIcon.svg.replace(
   'fill="#25d366"'
 );
 
-const PHONE_BADGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="15" fill="#EA580C"/><path d="M11.65 14.35a11.3 11.3 0 006 6l2-2a.9.9 0 01.92-.22c1.01.34 2.11.52 3.24.52a.91.91 0 01.91.91v3.18a.91.91 0 01-.91.91C14.77 23.65 8.35 17.23 8.35 9.19a.91.91 0 01.91-.91h3.18a.91.91 0 01.91.91c0 1.13.18 2.23.52 3.24a.9.9 0 01-.22.92l-2 2z" fill="#FFFFFF"/></svg>`;
-
 const THESVG_SUPPORT_DATA_URIS = {
   whatsapp: `data:image/svg+xml;utf8,${encodeURIComponent(WHATSAPP_FIXED_SVG)}`,
-  phone: `data:image/svg+xml;utf8,${encodeURIComponent(PHONE_BADGE_SVG)}`,
   gmail: `data:image/svg+xml;utf8,${encodeURIComponent(gmailIcon.svg)}`,
   messenger: `data:image/svg+xml;utf8,${encodeURIComponent(messengerIcon.svg)}`,
-  instagram: `data:image/svg+xml;utf8,${encodeURIComponent(instagramIcon.svg)}`,
 } as const;
 
 const ROUNDED_HEX_PATH =
@@ -864,7 +861,10 @@ const ROUNDED_HEX_PATH =
 const SUPPORT_HEX_DX = 92;
 const SUPPORT_HEX_DY = 78;
 
-type SupportIconKind = keyof typeof THESVG_SUPPORT_DATA_URIS;
+type SupportIconKind =
+  | keyof typeof THESVG_SUPPORT_DATA_URIS
+  | "phone"
+  | "serviceman";
 
 const SUPPORT_ICON_HEXAGONS: Array<{
   key: string;
@@ -879,13 +879,13 @@ const SUPPORT_ICON_HEXAGONS: Array<{
   { key: "0,-1", x: 0, y: -78, kind: "gmail", label: "Gmail Support" },
   { key: "1,-1", x: 92, y: -78, kind: "messenger", label: "Messenger Live Chat" },
   // Row 0 (4 hexagons)
-  { key: "-2,0", x: -138, y: 0, kind: "instagram", label: "Instagram Support" },
+  { key: "-2,0", x: -138, y: 0, kind: "serviceman", label: "Local Field Technician" },
   { key: "-1,0", x: -46, y: 0, kind: "whatsapp", label: "WhatsApp Support", hero: true },
   { key: "0,0", x: 46, y: 0, kind: "phone", label: "Direct Call Support" },
   { key: "1,0", x: 138, y: 0, kind: "whatsapp", label: "24/7 WhatsApp Care", hero: true },
   // Row +1 (3 hexagons)
   { key: "-1,1", x: -92, y: 78, kind: "messenger", label: "Live Messenger Desk" },
-  { key: "0,1", x: 0, y: 78, kind: "instagram", label: "Instagram DM Desk" },
+  { key: "0,1", x: 0, y: 78, kind: "serviceman", label: "24/7 Local Service Engineer" },
   { key: "1,1", x: 92, y: 78, kind: "gmail", label: "Email Ticket Desk" },
 ];
 
@@ -914,6 +914,24 @@ for (let row = -2; row <= 2; row += 1) {
 }
 
 function renderSupportHexIcon(kind: SupportIconKind) {
+  if (kind === "phone") {
+    return (
+      <Phone
+        className="h-7 w-7 text-orange-600"
+        strokeWidth={2.2}
+        aria-hidden="true"
+      />
+    );
+  }
+  if (kind === "serviceman") {
+    return (
+      <UserCog
+        className="h-8 w-8 text-brand-navy"
+        strokeWidth={2.1}
+        aria-hidden="true"
+      />
+    );
+  }
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img

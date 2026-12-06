@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import React from "react";
+import Image from "next/image";
 import {
   MapPin,
   ShieldCheck,
@@ -10,151 +10,145 @@ import { Badge } from "@/components/ui/badge";
 import {
   getGlassPillStyle,
   PASTEL_ENVIRONMENTS,
+  SASH_CARD_COLORS,
   ServiceSceneStage,
 } from "../ServiceCardScenes";
 
-const NocTelemetryBklitAreaChart = dynamic(
-  () =>
-    import("../ServiceBklitCharts").then((mod) => ({
-      default: mod.NocTelemetryBklitAreaChart,
-    })),
-  {
-    ssr: false,
-    loading: () => <div className="h-[58px] w-full" aria-hidden="true" />,
-  }
-);
-
-function ChartViewportGate({
-  minHeightClass,
-  children,
-}: {
-  minHeightClass: string;
-  children: React.ReactNode;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || visible) return;
-    if (typeof IntersectionObserver === "undefined") {
-      const raf = requestAnimationFrame(() => setVisible(true));
-      return () => cancelAnimationFrame(raf);
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "140px" }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [visible]);
-
-  return (
-    <div ref={ref} className={`w-full ${minHeightClass}`}>
-      {visible ? children : null}
-    </div>
-  );
-}
-
-const FLOATING_CARD =
-  "w-full max-w-[332px] rounded-2xl border border-black/[0.08] bg-white p-3.5 sm:p-4 shadow-[0_10px_28px_-10px_rgba(1,13,59,0.12),0_1px_2px_rgba(1,13,59,0.05)] select-none";
-
 /* ============================================================================
- * 1. MultiBranchLinksScene ("Multi-Branch Point-to-Point Links" — Restored HEAD)
+ * 1. MultiBranchLinksScene ("Multi-Branch Point-to-Point Links")
  * ========================================================================== */
 
-export function MultiBranchLinksScene() {
-  const branches = [
-    { label: "Factory", leftClass: "left-[16.6667%]" },
-    { label: "Warehouse", leftClass: "left-1/2" },
-    { label: "Branch", leftClass: "left-[83.3333%]" },
-  ];
+const MULTI_BRANCH_LINKS = [
+  { label: "Factory · Standby", active: false },
+  { label: "Warehouse · Linked", active: true },
+  { label: "Branch · Standby", active: false },
+  { label: "Campus · Standby", active: false },
+] as const;
 
+export function MultiBranchLinksScene() {
   return (
     <ServiceSceneStage
-      ariaLabel="Hub-and-spoke L2 MPLS topology connecting HQ Core to Factory, Warehouse, and Branch with 0 public hops"
+      ariaLabel="Multi-branch point-to-point links connecting HQ Core orb to Factory, Warehouse Linked, Branch, and Campus nodes"
       env={PASTEL_ENVIRONMENTS.butter}
       patternType="hexagon"
       gradientAngle={140}
       glowPos="center"
     >
-      <div className="flex flex-1 items-center justify-center px-4 pt-12 pb-8 sm:px-5">
-        <div className={`${FLOATING_CARD} flex flex-col gap-2.5`}>
-          {/* Header */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="min-w-0 truncate text-[12px] font-semibold text-[#010D3B]">
-              L2 MPLS Hub &amp; Spoke
-            </span>
-            <span className="shrink-0 whitespace-nowrap rounded-full border border-sky-200/70 bg-sky-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-sky-700 tabular-nums">
-              0 Public Hops
+      <div className="flex flex-1 items-center justify-center px-3 pt-10 pb-6 sm:px-5">
+        <div className="mx-auto flex w-full max-w-[352px] select-none items-center sm:max-w-[392px]">
+          {/* Left Luminous HQ Core Hub Orb */}
+          <div className="flex shrink-0 flex-col items-center gap-1.5">
+            <div className="rounded-full bg-gradient-to-br from-amber-300/85 via-white/80 to-amber-500/75 p-[1.5px] shadow-[0_10px_26px_-6px_rgba(180,83,9,0.20)]">
+              <div className="rounded-full bg-white/30 p-2 backdrop-blur-sm">
+                <div
+                  className="size-[60px] rounded-full sm:size-[70px]"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 74% 58%, #F59E0B 0%, #FBBF24 28%, #FDE68A 54%, #FFFFFF 82%)",
+                    boxShadow:
+                      "inset 0 2px 8px rgba(255,255,255,0.92), 0 6px 16px rgba(180,83,9,0.14)",
+                  }}
+                />
+              </div>
+            </div>
+            <span className="text-[10px] font-bold tracking-tight text-[#78350F]/80">
+              HQ Core
             </span>
           </div>
 
-          {/* Fixed-Proportion Hub-and-Spoke Topology Canvas */}
-          <div className="relative h-[156px] w-full overflow-hidden rounded-xl border border-black/[0.06] bg-neutral-50">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 300 156"
-              preserveAspectRatio="none"
-              fill="none"
-              className="pointer-events-none absolute inset-0 h-full w-full"
-            >
-              <path
-                d="M150 46 V74 C150 86 50 78 50 110"
-                stroke="#0284C7"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                d="M150 46 V110"
-                stroke="#0284C7"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                d="M150 46 V74 C150 86 250 78 250 110"
-                stroke="#0284C7"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-
-            {/* HQ Core Center Node */}
-            <div className="absolute left-1/2 top-[16px] z-10 inline-flex h-[30px] -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#010D3B]/15 bg-[#010D3B] px-3 text-[11.5px] font-semibold text-white shadow-xs">
-              <ShieldCheck
-                aria-hidden="true"
-                className="size-3.5 shrink-0 text-sky-300"
-              />
-              <span>HQ Core</span>
-            </div>
-
-            {/* Endpoint Anchor Dots */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-[46px] z-20 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-600 ring-2 ring-white"
+          {/* Center 1-to-4 Rounded Branching Tree Connector */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 80 198"
+            fill="none"
+            className="h-[198px] w-[54px] shrink-0 sm:w-[70px]"
+          >
+            {/* Horizontal trunk from HQ Core orb */}
+            <path
+              d="M 6 99 L 40 99"
+              stroke="rgba(217, 119, 6, 0.55)"
+              strokeWidth="1.7"
+              strokeLinecap="round"
             />
-            {branches.map((branch) => (
-              <React.Fragment key={branch.label}>
+            <circle cx="6" cy="99" r="2.8" fill="#D97706" />
+
+            {/* Top branch (Row 1: y = 21) */}
+            <path
+              d="M 40 99 L 40 33 Q 40 21 52 21 L 74 21"
+              stroke="rgba(180, 83, 9, 0.30)"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <circle cx="74" cy="21" r="2.5" fill="rgba(180, 83, 9, 0.45)" />
+
+            {/* Active branch (Row 2: y = 73) */}
+            <path
+              d="M 40 99 L 40 85 Q 40 73 52 73 L 74 73"
+              stroke="rgba(217, 119, 6, 0.72)"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+            />
+            <circle cx="74" cy="73" r="2.8" fill="#D97706" />
+
+            {/* Third branch (Row 3: y = 125) */}
+            <path
+              d="M 40 99 L 40 113 Q 40 125 52 125 L 74 125"
+              stroke="rgba(180, 83, 9, 0.30)"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <circle cx="74" cy="125" r="2.5" fill="rgba(180, 83, 9, 0.45)" />
+
+            {/* Bottom branch (Row 4: y = 177) */}
+            <path
+              d="M 40 99 L 40 165 Q 40 177 52 177 L 74 177"
+              stroke="rgba(180, 83, 9, 0.30)"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <circle cx="74" cy="177" r="2.5" fill="rgba(180, 83, 9, 0.45)" />
+          </svg>
+
+          {/* Right 4 Stacked Frosted Toggle Rows */}
+          <div className="flex min-w-0 flex-1 flex-col gap-[10px]">
+            {MULTI_BRANCH_LINKS.map((branch) => (
+              <div
+                key={branch.label}
+                className={`flex h-[42px] items-center gap-2.5 rounded-[14px] px-3 backdrop-blur-md transition-colors ${
+                  branch.active
+                    ? "border-[1.5px] border-amber-400/90 bg-white/95 shadow-[0_10px_24px_-6px_rgba(180,83,9,0.22)]"
+                    : "border border-amber-300/45 bg-[#FFFBEB]/80"
+                }`}
+              >
+                {/* Toggle Switch */}
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute ${branch.leftClass} top-[110px] z-20 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-600 ring-2 ring-white`}
-                />
-                <div
-                  className={`absolute ${branch.leftClass} top-[110px] z-10 flex h-[30px] w-[30%] -translate-x-1/2 items-center justify-center rounded-lg border border-black/[0.08] bg-white px-1.5 text-center shadow-xs`}
+                  className={`flex h-5 w-9 shrink-0 items-center rounded-full p-[3px] ${
+                    branch.active
+                      ? "justify-end bg-emerald-50 border border-emerald-200/80 shadow-[inset_0_1px_2px_rgba(15,23,42,0.08)]"
+                      : "justify-start bg-amber-200/50"
+                  }`}
                 >
-                  <span className="truncate text-[11px] font-semibold text-[#010D3B]">
-                    {branch.label}
-                  </span>
-                </div>
-              </React.Fragment>
+                  <span
+                    className={`size-3.5 rounded-full ${
+                      branch.active
+                        ? "bg-emerald-500 shadow-[0_1px_4px_rgba(16,185,129,0.45)]"
+                        : "bg-white shadow-xs"
+                    }`}
+                  />
+                </span>
+
+                {/* Branch Label */}
+                <span
+                  className={`truncate text-[11.5px] tracking-tight sm:text-[12.5px] ${
+                    branch.active
+                      ? "font-bold text-[#010D3B]"
+                      : "font-medium text-[#78350F]/65"
+                  }`}
+                >
+                  {branch.label}
+                </span>
+              </div>
             ))}
           </div>
         </div>
@@ -524,56 +518,124 @@ export function LocalFileVoiceSharingScene() {
 }
 
 /* ============================================================================
- * 4. ManagedByEngineersScene ("Managed by Local Network Engineers" — Restored HEAD)
+ * 4. ManagedByEngineersScene ("Managed by Local Network Engineers")
  * ========================================================================== */
 
 export function ManagedByEngineersScene() {
+  const skyEnv = PASTEL_ENVIRONMENTS.sky;
+
   return (
     <ServiceSceneStage
-      ariaLabel="24 hour NOC link telemetry area chart showing 99.98 percent SLA, 0.7 ms latency, and Thiruvallur NOC with under 2 hour MTTR"
-      env={PASTEL_ENVIRONMENTS.sky}
+      ariaLabel="Managed by local network engineers showing a flush-bottom iPhone displaying a SASH Broadband fiber engineer with a compact Thiruvallur NOC 99.98 percent SLA status pill above"
+      env={skyEnv}
       patternType="striped"
       gradientAngle={135}
       glowPos="top-right"
+      flushBottom
     >
-      <div className="flex flex-1 items-center justify-center px-4 pt-12 pb-8 sm:px-5">
-        <div className={`${FLOATING_CARD} flex flex-col gap-2.5`}>
-          {/* Top Metrics */}
-          <div className="flex items-center justify-between gap-2">
+      <div className="relative -mx-4 -mb-5 flex flex-1 flex-col items-center justify-end self-stretch overflow-hidden px-3 pt-5 pb-0 sm:-mx-5 sm:px-5">
+        {/* Compact Sky-Styled NOC Status Pill Floating Above the iPhone Screen */}
+        <div
+          className="sash-glass-rim relative z-30 mb-2 w-full max-w-[272px] sm:max-w-[306px]"
+          style={{ borderRadius: 9999, padding: 5 }}
+        >
+          <div
+            className="flex items-center justify-between gap-2 rounded-full border bg-white/95 py-1.5 pl-3 pr-2"
+            style={{
+              borderColor: skyEnv.border,
+              boxShadow: `0 8px 22px -6px ${skyEnv.shadowTint}`,
+            }}
+          >
             <div className="flex min-w-0 items-center gap-2">
-              <span className="shrink-0 whitespace-nowrap font-mono text-[14px] font-extrabold text-[#010D3B] tabular-nums">
-                99.98% SLA
+              <span className="relative flex size-2 shrink-0">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
               </span>
-              <span className="shrink-0 whitespace-nowrap rounded-full border border-sky-200/70 bg-sky-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-700 tabular-nums">
-                0.7 ms
-              </span>
-            </div>
-            <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-[#4A4F63]">
-              24h NOC
-            </span>
-          </div>
-
-          {/* Light-Mode Bklit AreaChart */}
-          <div className="rounded-xl border border-black/[0.06] bg-neutral-50/70 px-2 py-1.5">
-            <ChartViewportGate minHeightClass="h-[58px]">
-              <NocTelemetryBklitAreaChart />
-            </ChartViewportGate>
-          </div>
-
-          {/* Local NOC Footer */}
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-black/[0.06] bg-neutral-50 px-3 py-2">
-            <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] font-semibold text-[#010D3B]">
               <MapPin
                 aria-hidden="true"
-                className="size-3.5 shrink-0 text-sky-700"
+                className="size-3.5 shrink-0"
+                style={{ color: skyEnv.accent }}
               />
-              <span className="truncate">Thiruvallur NOC</span>
-            </span>
-            <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-bold text-[#010D3B] tabular-nums">
-              &lt; 2 hr MTTR
-            </span>
+              <span
+                className="truncate text-[11px] font-bold tracking-tight sm:text-xs"
+                style={{ color: skyEnv.accentDark }}
+              >
+                Thiruvallur NOC
+              </span>
+            </div>
+            <Badge
+              variant="secondary"
+              className="sash-glass-pill h-auto shrink-0 px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums"
+              style={getGlassPillStyle(skyEnv)}
+            >
+              99.98% SLA
+            </Badge>
           </div>
         </div>
+
+        {/* Larger Flush-Bottom Obsidian iPhone (~55% Visible, Melting Smoothly Into Bottom) */}
+        <div
+          className="sash-glass-rim relative z-10"
+          style={{
+            borderTopLeftRadius: 42,
+            borderTopRightRadius: 42,
+            borderBottomLeftRadius: 0,
+            borderBottomRightRadius: 0,
+            padding: "7px 7px 0 7px",
+          }}
+        >
+          <div
+            className="h-[222px] w-[248px] overflow-hidden rounded-t-[35px] p-[7px] pb-0 sm:h-[246px] sm:w-[278px]"
+            style={{
+              backgroundColor: SASH_CARD_COLORS.deviceDark,
+              boxShadow: `0 18px 36px -8px ${skyEnv.shadowTint}, 0 6px 14px -4px rgba(1,13,59,0.16)`,
+            }}
+          >
+            {/* Inner iPhone Screen with Local Network Engineer Photo */}
+            <div className="relative size-full overflow-hidden rounded-t-[28px] bg-white">
+              <Image
+                src="/Service/scenes/local-network-engineer.jpg"
+                alt="Local SASH Broadband network engineer inspecting fiber-optic switch rack"
+                fill
+                sizes="280px"
+                className="object-cover object-top"
+              />
+
+              {/* iOS Status Bar + Centered Dynamic Island */}
+              <div className="relative z-20 flex items-center justify-between px-4 pt-2.5 pb-1">
+                <span
+                  className="rounded-full bg-white/90 px-1.5 py-0.5 text-[9.5px] font-bold backdrop-blur-xs"
+                  style={{ color: SASH_CARD_COLORS.deviceDark }}
+                >
+                  9:41
+                </span>
+                <div
+                  className="h-3.5 w-16 rounded-full sm:w-[70px]"
+                  style={{ backgroundColor: SASH_CARD_COLORS.deviceDark }}
+                />
+                <div
+                  className="flex h-2.5 w-5 items-center rounded-[3px] border bg-white/90 p-[1px]"
+                  style={{ borderColor: SASH_CARD_COLORS.deviceDark }}
+                >
+                  <span
+                    className="size-full rounded-[1px]"
+                    style={{ backgroundColor: skyEnv.accent }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Smooth Bottom White Fade Melting iPhone & Sky Stage Seamlessly Into Card Title Area */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 sm:h-16"
+          style={{
+            background:
+              "linear-gradient(to bottom, transparent 0%, rgba(255,255,255,0.72) 55%, #FFFFFF 95%, #FFFFFF 100%)",
+          }}
+        />
       </div>
     </ServiceSceneStage>
   );
