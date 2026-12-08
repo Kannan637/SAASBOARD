@@ -499,11 +499,16 @@ export function getGlassPillStyle(
  */
 export function SceneAppWindow({ env, children }: SceneAppWindowProps) {
   return (
-    <div className="sash-glass-rim mx-auto w-full max-w-[400px] sm:max-w-[436px] p-2 sm:p-2.5 rounded-[24px]">
+    <div
+      className="sash-glass-rim mx-auto w-full max-w-[400px] sm:max-w-[436px]"
+      style={{ borderRadius: 24, padding: 8 }}
+    >
       <div
-        className="sash-glass-window w-full rounded-[16px] bg-[#F5F6FA] p-3.5 sm:p-4 flex flex-col justify-center overflow-hidden"
+        className="w-full rounded-[16px] border p-3.5 sm:p-4 flex flex-col justify-center overflow-hidden"
         style={{
-          boxShadow: `0 8px 24px ${env.shadowTint}`,
+          background: `linear-gradient(145deg, #FFFFFF 0%, ${env.bgStart} 100%)`,
+          borderColor: "rgba(255, 255, 255, 0.95)",
+          boxShadow: `0 16px 36px -8px ${env.shadowTint}, inset 0 2px 3px rgba(255, 255, 255, 0.98)`,
         }}
       >
         <div className="w-full flex flex-col">{children}</div>

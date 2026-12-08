@@ -109,16 +109,21 @@ export function MultiBranchLinksScene() {
             <circle cx="74" cy="177" r="2.5" fill="rgba(180, 83, 9, 0.45)" />
           </svg>
 
-          {/* Right 4 Stacked Frosted Toggle Rows */}
+          {/* Right 4 Stacked Ceramic-White Toggle Rows */}
           <div className="flex min-w-0 flex-1 flex-col gap-[10px]">
             {MULTI_BRANCH_LINKS.map((branch) => (
               <div
                 key={branch.label}
                 className={`flex h-[42px] items-center gap-2.5 rounded-[14px] px-3 backdrop-blur-md transition-colors ${
                   branch.active
-                    ? "border-[1.5px] border-amber-400/90 bg-white/95 shadow-[0_10px_24px_-6px_rgba(180,83,9,0.22)]"
-                    : "border border-amber-300/45 bg-[#FFFBEB]/80"
+                    ? "border border-white/95 shadow-[0_14px_28px_-6px_rgba(180,83,9,0.20),inset_0_2px_3px_rgba(255,255,255,0.98)]"
+                    : "border border-white/85 shadow-[0_8px_18px_-8px_rgba(180,83,9,0.10),inset_0_1px_2px_rgba(255,255,255,0.95)]"
                 }`}
+                style={{
+                  background: branch.active
+                    ? "linear-gradient(145deg, #FFFFFF 0%, #FFFBEB 100%)"
+                    : "linear-gradient(145deg, rgba(255,255,255,0.82) 0%, rgba(255,251,235,0.72) 100%)",
+                }}
               >
                 {/* Toggle Switch */}
                 <span
@@ -455,7 +460,13 @@ export function LocalFileVoiceSharingScene() {
               style={{ borderRadius: 9999, padding: 6 }}
             >
               <div
-                className={`flex items-center justify-between gap-2.5 rounded-full border border-black/[0.06] bg-white py-2 pl-2 pr-3.5 ${item.shadowClass}`}
+                className={`flex items-center justify-between gap-2.5 rounded-full border border-white/95 py-2 pl-2 pr-3.5 ${item.shadowClass}`}
+                style={{
+                  background:
+                    "linear-gradient(145deg, #FFFFFF 0%, #FFF5F6 100%)",
+                  boxShadow:
+                    "inset 0 2px 3px rgba(255,255,255,0.98), 0 12px 28px -10px rgba(120,20,30,0.14)",
+                }}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   {/* 100% Completed Circular Ring */}
@@ -540,10 +551,11 @@ export function ManagedByEngineersScene() {
           style={{ borderRadius: 9999, padding: 5 }}
         >
           <div
-            className="flex items-center justify-between gap-2 rounded-full border bg-white/95 py-1.5 pl-3 pr-2"
+            className="flex items-center justify-between gap-2 rounded-full border py-1.5 pl-3 pr-2"
             style={{
-              borderColor: skyEnv.border,
-              boxShadow: `0 8px 22px -6px ${skyEnv.shadowTint}`,
+              background: `linear-gradient(145deg, #FFFFFF 0%, ${skyEnv.bgStart} 100%)`,
+              borderColor: "rgba(255, 255, 255, 0.96)",
+              boxShadow: `0 12px 26px -6px ${skyEnv.shadowTint}, inset 0 2px 3px rgba(255, 255, 255, 0.98)`,
             }}
           >
             <div className="flex min-w-0 items-center gap-2">

@@ -116,10 +116,11 @@ export function AddressFeasibilityScene(): React.ReactNode {
             style={{ borderRadius: 22, padding: 6 }}
           >
             <div
-              className="w-full rounded-[16px] bg-[#F5F6FA] p-3 sm:p-3.5 border flex flex-col gap-2"
+              className="w-full rounded-[16px] p-3 sm:p-3.5 border flex flex-col gap-2"
               style={{
-                borderColor: env.border,
-                boxShadow: `0 8px 24px ${env.shadowTint}`,
+                background: `linear-gradient(145deg, #FFFFFF 0%, ${env.bgStart} 100%)`,
+                borderColor: "rgba(255, 255, 255, 0.95)",
+                boxShadow: `0 14px 32px -8px ${env.shadowTint}, inset 0 2px 3px rgba(255, 255, 255, 0.98)`,
               }}
             >
               <div className="flex items-start justify-between gap-2">
@@ -194,12 +195,13 @@ export function SelectFibrePlanScene(): React.ReactNode {
               style={{ borderRadius: 24, padding: 5 }}
             >
               <div
-                className="w-full h-[126px] sm:h-[140px] rounded-[19px] bg-white border border-b-[5px] flex flex-col items-center justify-between py-3 px-1.5 sm:px-2 text-center"
+                className="w-full h-[126px] sm:h-[140px] rounded-[19px] border border-b-[5px] flex flex-col items-center justify-between py-3 px-1.5 sm:px-2 text-center"
                 style={{
-                  borderColor: env.border,
+                  background: `linear-gradient(145deg, #FFFFFF 0%, ${env.bgStart} 100%)`,
+                  borderColor: "rgba(255, 255, 255, 0.96)",
                   borderBottomColor: env.bgEnd,
                   boxShadow:
-                    "inset 0 2px 0 rgba(255,255,255,0.95), 0 18px 28px -8px rgba(120,20,30,0.18), 0 6px 12px -4px rgba(1,13,59,0.08)",
+                    "inset 0 2px 3px rgba(255,255,255,0.98), 0 18px 30px -8px rgba(120,20,30,0.16), 0 6px 12px -4px rgba(120,20,30,0.06)",
                 }}
               >
                 <Badge
@@ -238,12 +240,13 @@ export function SelectFibrePlanScene(): React.ReactNode {
               style={{ borderRadius: 26, padding: 5 }}
             >
               <div
-                className="w-full h-[166px] sm:h-[184px] rounded-[21px] bg-white border-2 border-b-[6px] flex flex-col items-center justify-between py-3 sm:py-3.5 px-1.5 sm:px-2.5 text-center"
+                className="w-full h-[166px] sm:h-[184px] rounded-[21px] border-[1.5px] border-b-[6px] flex flex-col items-center justify-between py-3 sm:py-3.5 px-1.5 sm:px-2.5 text-center"
                 style={{
-                  borderColor: env.accent,
-                  borderBottomColor: env.accent,
+                  background: `linear-gradient(145deg, #FFFFFF 0%, ${env.bgStart} 100%)`,
+                  borderColor: "rgba(255, 255, 255, 0.98)",
+                  borderBottomColor: "rgba(222, 2, 3, 0.35)",
                   boxShadow:
-                    "inset 0 2px 0 rgba(255,255,255,0.98), 0 24px 40px -10px rgba(222,2,3,0.28), 0 10px 18px -6px rgba(120,20,30,0.18)",
+                    "inset 0 2px 3px rgba(255,255,255,0.98), 0 22px 42px -10px rgba(222,2,3,0.22), 0 8px 18px -6px rgba(120,20,30,0.12)",
                 }}
               >
               <Badge
@@ -399,12 +402,13 @@ export function SelectFibrePlanScene(): React.ReactNode {
               style={{ borderRadius: 24, padding: 5 }}
             >
               <div
-                className="w-full h-[126px] sm:h-[140px] rounded-[19px] bg-white border border-b-[5px] flex flex-col items-center justify-between py-3 px-1.5 sm:px-2 text-center"
+                className="w-full h-[126px] sm:h-[140px] rounded-[19px] border border-b-[5px] flex flex-col items-center justify-between py-3 px-1.5 sm:px-2 text-center"
                 style={{
-                  borderColor: env.border,
+                  background: `linear-gradient(145deg, #FFFFFF 0%, ${env.bgStart} 100%)`,
+                  borderColor: "rgba(255, 255, 255, 0.96)",
                   borderBottomColor: env.bgEnd,
                   boxShadow:
-                    "inset 0 2px 0 rgba(255,255,255,0.95), 0 18px 28px -8px rgba(120,20,30,0.18), 0 6px 12px -4px rgba(1,13,59,0.08)",
+                    "inset 0 2px 3px rgba(255,255,255,0.98), 0 18px 30px -8px rgba(120,20,30,0.16), 0 6px 12px -4px rgba(120,20,30,0.06)",
                 }}
               >
                 <Badge
