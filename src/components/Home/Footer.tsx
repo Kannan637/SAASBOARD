@@ -6,6 +6,7 @@ import { FloatingActions } from "@/components/ui/floating-actions";
 import {
   BUSINESS,
   SOCIAL_LINKS,
+  SOCIAL_PROFILES,
   getPrimaryGbpOffice,
 } from "@/lib/site";
 import { TAMIL_NADU_LOCATIONS } from "@/data/locations";
@@ -57,6 +58,7 @@ export default function Footer() {
           email={BUSINESS.email}
           emailHref={`mailto:${BUSINESS.email}`}
           socialLinks={FOOTER_SOCIAL_LINKS}
+          socialIcons={SOCIAL_PROFILES}
           brandLogo={
             <Link
               href="/"

@@ -9,9 +9,20 @@ import {
 } from 'framer-motion';
 import { ChevronDown, MapPin } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import { FaArrowUpRightFromSquare } from 'react-icons/fa6';
+import {
+  FaArrowUpRightFromSquare,
+  FaFacebookF,
+  FaInstagram,
+  FaLinkedinIn,
+} from 'react-icons/fa6';
 
 export interface Footer9SocialLink {
+  label: string;
+  href: string;
+}
+
+export interface Footer9SocialIconLink {
+  id: 'instagram' | 'linkedin' | 'facebook';
   label: string;
   href: string;
 }
@@ -39,6 +50,8 @@ export interface Footer9Props {
   backgroundImage?: string;
   /** Social media links displayed on the right */
   socialLinks?: Footer9SocialLink[];
+  /** Social media icon buttons (Instagram, LinkedIn, Facebook) */
+  socialIcons?: Footer9SocialIconLink[];
   /** Brand logo or name element */
   brandLogo?: ReactNode;
   /** Navigation links shown in the bottom bar */
@@ -51,6 +64,8 @@ export interface Footer9Props {
   copyright?: string;
   /** Legal/policy links shown at the very bottom */
   legalLinks?: Footer9LegalLink[];
+  /** Bottom credit line shown beneath copyright & legal links */
+  credit?: string;
   /** Enable dynamic scroll-reactive background gradient (defaults to true) */
   enableScrollGradient?: boolean;
 }
@@ -159,12 +174,14 @@ export function Footer9({
   emailIcon,
   backgroundImage = '/Footer/footer-9-sash-bg.svg',
   socialLinks = [],
+  socialIcons = [],
   brandLogo,
   navLinks = [],
   locationLinks = [],
   locationDropdownLabel = 'Locations',
   copyright = '© 2026 SASH Broadband Private Limited. All rights reserved',
   legalLinks = [],
+  credit = 'Design and developed by 💗',
 }: Footer9Props) {
   const [locationsOpen, setLocationsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -229,23 +246,53 @@ export function Footer9({
             </motion.a>
           </div>
 
-          {socialLinks.length > 0 && (
+          {(socialLinks.length > 0 || socialIcons.length > 0) && (
             <motion.nav
               variants={fadeLeftVariants}
-              aria-label="Social media links"
-              className="flex flex-row flex-wrap gap-4 lg:flex-col lg:items-end lg:gap-2.5 lg:pt-2"
+              aria-label="Social media and contact links"
+              className="flex flex-col gap-4 lg:items-end lg:pt-2"
             >
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target={link.href.startsWith('http') ? '_blank' : undefined}
-                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="text-primary-foreground/70 hover:text-primary-foreground text-sm font-medium transition-colors duration-200"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {socialLinks.length > 0 && (
+                <div className="flex flex-row flex-wrap gap-4 lg:flex-col lg:items-end lg:gap-2.5">
+                  {socialLinks.map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target={link.href.startsWith('http') ? '_blank' : undefined}
+                      rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                      className="text-primary-foreground/70 hover:text-primary-foreground text-sm font-medium transition-colors duration-200"
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              {socialIcons.length > 0 && (
+                <div className="flex items-center gap-2.5 pt-1">
+                  {socialIcons.map((item) => {
+                    const Icon =
+                      item.id === 'instagram'
+                        ? FaInstagram
+                        : item.id === 'linkedin'
+                          ? FaLinkedinIn
+                          : FaFacebookF;
+                    return (
+                      <a
+                        key={item.id}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`SASH Broadband on ${item.label}`}
+                        title={item.label}
+                        className="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/85 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/20 hover:text-white"
+                      >
+                        <Icon className="size-4" aria-hidden="true" />
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
             </motion.nav>
           )}
         </div>
@@ -295,13 +342,13 @@ export function Footer9({
                     <div
                       role="menu"
                       aria-label="Tamil Nadu broadband locations"
-                      className={`absolute bottom-full left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 mb-2.5 z-30 w-64 sm:w-72 rounded-2xl bg-[#010D3B]/95 backdrop-blur-md border border-white/15 p-2.5 shadow-[0_16px_40px_rgba(0,0,0,0.45)] transition-all duration-150 ${
+                      className={`absolute bottom-full left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 mb-2.5 z-30 w-64 sm:w-72 rounded-2xl bg-white border border-black/10 p-2.5 shadow-[0_18px_44px_rgba(0,0,0,0.32)] transition-all duration-150 ${
                         locationsOpen
                           ? 'opacity-100 translate-y-0 pointer-events-auto visible'
                           : 'opacity-0 translate-y-1 pointer-events-none invisible'
                       }`}
                     >
-                      <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/60">
+                      <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                         Tamil Nadu Coverage
                       </p>
                       <div className="grid grid-cols-2 gap-1">
@@ -311,7 +358,7 @@ export function Footer9({
                             href={loc.href}
                             role="menuitem"
                             onClick={() => setLocationsOpen(false)}
-                            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#010D3B] hover:bg-neutral-100 hover:text-[#DE0302] transition-colors"
                           >
                             <MapPin
                               className="size-3 text-brand-red shrink-0"
@@ -362,6 +409,15 @@ export function Footer9({
               </div>
             )}
           </motion.div>
+
+          {credit && (
+            <motion.p
+              variants={fadeVariants}
+              className="mx-auto text-center text-xs font-medium text-white/75 sm:text-sm"
+            >
+              {credit}
+            </motion.p>
+          )}
         </div>
       </motion.div>
     </footer>

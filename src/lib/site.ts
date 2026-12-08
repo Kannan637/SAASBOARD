@@ -43,7 +43,7 @@ export const BUSINESS = {
       fullFormatted:
         "SASH Broadband Private Limited, 184/12b, Jaya Nagar, Tiruvallur, Tiruvaloor, Tamil Nadu 602001",
       mapsEmbedUrl:
-        "https://www.openstreetmap.org/export/embed.html?bbox=79.8845%2C13.1323%2C79.9045%2C13.1523&layer=mapnik&marker=13.1423%2C79.8945",
+        "https://maps.google.com/maps?q=SASH+Broadband+Private+Limited,+184/12b,+Jaya+Nagar,+Tiruvallur,+Tamil+Nadu+602001&t=k&z=18&ie=UTF8&iwloc=B&output=embed",
       mapsSearchUrl:
         "https://www.google.com/maps/search/?api=1&query=SASH+Broadband+Private+Limited+184%2F12b+Jaya+Nagar+Tiruvallur+Tiruvaloor+Tamil+Nadu+602001",
       isGoogleBusinessProfile: true,
@@ -64,3 +64,27 @@ export function getPrimaryGbpOffice(): OfficeLocation {
  * Kept empty until real profile URLs are provided so the footer never links to generic facebook.com / x.com root domains.
  */
 export const SOCIAL_LINKS: { label: string; href: string }[] = [];
+
+export const SOCIAL_PROFILES = [
+  {
+    id: "instagram" as const,
+    label: "Instagram",
+    href:
+      process.env.NEXT_PUBLIC_INSTAGRAM_URL?.trim() ||
+      "https://www.instagram.com/",
+  },
+  {
+    id: "linkedin" as const,
+    label: "LinkedIn",
+    href:
+      process.env.NEXT_PUBLIC_LINKEDIN_URL?.trim() ||
+      "https://www.linkedin.com/",
+  },
+  {
+    id: "facebook" as const,
+    label: "Facebook",
+    href:
+      process.env.NEXT_PUBLIC_FACEBOOK_URL?.trim() ||
+      "https://www.facebook.com/",
+  },
+];
