@@ -27,22 +27,28 @@ export function CAvatar10({ size = "sm", className }: CAvatar10Props) {
     >
       <Avatar size={size}>
         <AvatarImage
-          src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=48&h=48&fit=crop&auto=format&dpr=2&q=80"
+          src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=32&h=32&fit=crop&auto=format&q=75"
           alt="SASH Broadband customer 1"
+          width={24}
+          height={24}
         />
         <AvatarFallback>CN</AvatarFallback>
       </Avatar>
       <Avatar size={size}>
         <AvatarImage
-          src="https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=48&h=48&fit=crop&auto=format&dpr=2&q=80"
+          src="https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=32&h=32&fit=crop&auto=format&q=75"
           alt="SASH Broadband customer 2"
+          width={24}
+          height={24}
         />
         <AvatarFallback>ML</AvatarFallback>
       </Avatar>
       <Avatar size={size}>
         <AvatarImage
-          src="https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=48&h=48&fit=crop&auto=format&dpr=2&q=80"
+          src="https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=32&h=32&fit=crop&auto=format&q=75"
           alt="SASH Broadband customer 3"
+          width={24}
+          height={24}
         />
         <AvatarFallback>ER</AvatarFallback>
       </Avatar>

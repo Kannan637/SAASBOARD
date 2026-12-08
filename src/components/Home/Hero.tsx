@@ -351,10 +351,10 @@ export default function Hero({
                     src={slide.backgroundImageSrc}
                     alt=""
                     fill
-                    quality={100}
+                    quality={75}
                     priority={idx === 0}
                     fetchPriority={idx === 0 ? "high" : "auto"}
-                    sizes="100vw"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1440px) 1280px, 1600px"
                     decoding={idx === 0 ? "sync" : "async"}
                     className={`object-cover select-none opacity-75 lg:opacity-100 ${slide.backgroundImageClassName ?? "object-center"}`}
                   />
