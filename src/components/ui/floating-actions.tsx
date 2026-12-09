@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { ArrowUp, Phone, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { openLeadPopup } from "@/components/ui/lead-popup-modal";
+import { LeadChatLauncherButton } from "@/components/LeadChat";
 import { BUSINESS } from "@/lib/site";
 import { trackPhoneClick, trackWhatsAppClick } from "@/lib/analytics";
 
@@ -151,6 +152,9 @@ export function FloatingActions() {
         >
           <WhatsAppIcon className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
         </a>
+
+        {/* Floating LeadChat Gradient Launcher Button directly below WhatsApp */}
+        <LeadChatLauncherButton />
       </aside>
     </>
   );

@@ -6,6 +6,10 @@ import {
   syncLeadToGoogleSheet,
   verifyTurnstileToken,
 } from "../../../lib/google-sheets";
+import {
+  appendUnifiedLeadRow,
+  inferServiceFromPlan,
+} from "@/lib/leads-sheet-writer";
 
 interface LeadRequestPayload {
   fullName: string;
@@ -565,15 +569,51 @@ export async function POST(request: Request) {
       })
     );
 
-    const syncResult = await syncLeadToGoogleSheet(record);
+    const unifiedNotesParts: string[] = [];
+    if (customerType === "company" && companyName) {
+      unifiedNotesParts.push(`Company: ${companyName}`);
+    }
+    if (customerType === "home" && livesInApartment) {
+      unifiedNotesParts.push(
+        `Apartment: ${livesInApartment === "yes" ? "Yes" : "No"}`
+      );
+    }
+    if (message) {
+      unifiedNotesParts.push(message);
+    }
+
+    const unifiedResult = await appendUnifiedLeadRow({
+      name: fullName,
+      service: inferServiceFromPlan(selectedPlan, customerType || undefined),
+      city: city || "",
+      plan: selectedPlan,
+      area: address || "",
+      phone: mobileNormalized,
+      email: email || "",
+      time: "Any time",
+      notes: unifiedNotesParts.join(" | "),
+      consent: "Yes",
+      sourceUrl: sourcePage || "/contact",
+      status: "New",
+      now,
+    });
+
+    let sheetSynced = unifiedResult.synced;
+    let sheetProvider = unifiedResult.configured ? "sheets-api" : "none";
+
+    if (!unifiedResult.synced) {
+      const syncResult = await syncLeadToGoogleSheet(record);
+      sheetSynced = syncResult.synced;
+      sheetProvider = syncResult.provider;
+    }
 
     return createJsonResponse(
       {
         ok: true,
         message: THANK_YOU_MESSAGE,
         leadId: record.leadId,
-        sheetSynced: syncResult.synced,
-        sheetProvider: syncResult.provider,
+        sheetSynced,
+        sheetProvider,
       },
       200,
       matchedOrigin

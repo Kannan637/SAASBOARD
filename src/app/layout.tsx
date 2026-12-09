@@ -7,6 +7,7 @@ import Footer from "@/components/Home/Footer";
 import { AppleSmoothScrollProvider } from "@/components/ui/apple-scroll";
 import { SlowConnectionLoader } from "@/components/ui/loading-state";
 import { LeadPopupModal } from "@/components/ui/lead-popup-modal";
+import LeadChat from "@/components/LeadChat";
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
 import JsonLd from "@/components/seo/JsonLd";
 import {
@@ -215,6 +216,7 @@ export default function RootLayout({
         <AppleSmoothScrollProvider>{null}</AppleSmoothScrollProvider>
         <SlowConnectionLoader />
         <LeadPopupModal />
+        <LeadChat />
         {process.env.NEXT_PUBLIC_GA_ID && (
           <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
         )}

@@ -438,9 +438,9 @@ export function LeadPopupModal() {
               >
                 <input
                   type="text"
-                  name="website"
+                  name="sash_hp_check"
                   tabIndex={-1}
-                  autoComplete="off"
+                  autoComplete="new-password"
                   value={form.website}
                   onChange={(e) =>
                     setForm({ ...form, website: e.target.value })

@@ -33,3 +33,25 @@ export const trackContactClick = (source?: string) => {
     source: source ?? "general",
   });
 };
+
+export const trackChatOpen = (source?: string) => {
+  if (!isGaConfigured()) return;
+  sendGAEvent("event", "lead_chat_open", {
+    source: source ?? "floating_launcher",
+  });
+};
+
+export const trackChatStep = (stepId: string, stepIndex: number) => {
+  if (!isGaConfigured()) return;
+  sendGAEvent("event", "lead_chat_step", {
+    step_id: stepId,
+    step_number: stepIndex + 1,
+  });
+};
+
+export const trackChatSubmit = (service?: string) => {
+  if (!isGaConfigured()) return;
+  sendGAEvent("event", "lead_chat_submit", {
+    service: service ?? "general_enquiry",
+  });
+};

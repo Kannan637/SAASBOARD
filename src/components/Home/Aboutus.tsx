@@ -2,9 +2,9 @@
 
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ScrollTriggerTitle } from "@/components/ui/scroll-trigger-title";
+import { openLeadChat } from "@/lib/lead-chat-config";
 
 interface ClientMapIcon {
   id: string;
@@ -137,14 +137,14 @@ export default function Aboutus() {
               </div>
 
               {/* CTA Button: Official SASH Brand Red Pill Button */}
-              <Link
-                href="/contact"
-                prefetch={false}
-                className="group/cta inline-flex h-11 min-h-[44px] sm:h-12 sm:min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-6 sm:px-8 text-sm sm:text-base font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
+              <button
+                type="button"
+                onClick={() => openLeadChat()}
+                className="group/cta inline-flex h-11 min-h-[44px] sm:h-12 sm:min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-6 sm:px-8 text-sm sm:text-base font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none cursor-pointer"
               >
                 <span>Schedule a feasibility call</span>
                 <ChevronRight className="size-4 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
-              </Link>
+              </button>
             </div>
 
             {/* Right Column (6 of 12 grid): Tamil Nadu Halftone Silhouette Map with Static Client Icons */}

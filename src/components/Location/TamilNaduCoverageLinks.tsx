@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPin, ArrowUpRight } from "lucide-react";
 import { TAMIL_NADU_LOCATIONS } from "@/data/locations";
 import { BUSINESS } from "@/lib/site";
+import { LeadChatTriggerButton } from "@/components/LeadChat";
 
 export interface TamilNaduCoverageLinksProps {
   currentSlug?: string;
@@ -41,13 +42,10 @@ export default function TamilNaduCoverageLinks({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <Link
-                href="/contact"
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 text-xs sm:text-sm font-medium text-white transition-colors"
-              >
+              <LeadChatTriggerButton className="inline-flex h-11 min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer">
                 <span>Check Availability</span>
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </Link>
+              </LeadChatTriggerButton>
               <a
                 href={BUSINESS.whatsappUrl}
                 target="_blank"

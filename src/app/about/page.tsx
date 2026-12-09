@@ -22,6 +22,7 @@ import {
 import { BUSINESS, SITE_URL, getPrimaryGbpOffice } from "@/lib/site";
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
 import JsonLd from "@/components/seo/JsonLd";
+import { LeadChatTriggerButton } from "@/components/LeadChat";
 
 const primaryOffice = getPrimaryGbpOffice();
 
@@ -226,13 +227,10 @@ export default function AboutPage() {
 
             {/* CTA Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full">
-              <Link
-                href="/contact"
-                className="group/cta inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"
-              >
+              <LeadChatTriggerButton className="group/cta inline-flex h-11 min-h-[44px] items-center justify-center gap-2 rounded-full bg-brand-red hover:bg-brand-red-hover px-5 sm:px-6 text-sm font-medium text-white outline-2 -outline-offset-2 outline-white/20 transition-[background-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none cursor-pointer">
                 <span>Check availability</span>
                 <ChevronRight className="size-3.5 stroke-[2.5] transition-transform duration-150 ease-[var(--ease-out)] group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
-              </Link>
+              </LeadChatTriggerButton>
               <Link
                 href="/#plans"
                 className="group/sec inline-flex h-10 min-h-[40px] items-center justify-center gap-1.5 px-2 text-sm font-medium text-white hover:text-white/80 transition-[color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:transition-none"

@@ -44,21 +44,35 @@ Current verified details:
 
 ---
 
-## 4. How to Connect the Lead Form to Your CRM / Email Service
+## 4. Lead-Capture Chatbot & Google Sheets Setup (`POST /api/leads`)
 
-Form submissions are sent via `POST /api/lead` handled in:
+The site includes a guided lead-capture assistant (`src/components/LeadChat.tsx`) that saves leads server-side to Google Sheets via `src/app/api/leads/route.ts` (Node.js runtime, `valueInputOption: "RAW"`, Zod validation, formula-injection sanitization, honeypot, 5-second minimum submit check, and per-IP rate limiting).
 
-- **`src/app/api/lead/route.ts`**
+### Step-by-step Google Sheets Configuration
 
-The endpoint validates:
-- Full name (required)
-- 10-digit Indian mobile number with optional `+91` (required)
-- Optional email format
-- Street area / 6-digit pincode (required)
-- Service interest (`Home broadband`, `Business or SME`, `Leased line`, `CCTV`, `Intranet`)
-- Explicit consent boolean + ISO 8601 `consentTimestamp`
+1. **Create a Google Cloud Service Account**
+   - Open [Google Cloud Console](https://console.cloud.google.com/) and create or select a project.
+   - Go to **APIs & Services → Library**, search for **Google Sheets API**, and click **Enable**.
+   - Go to **IAM & Admin → Service Accounts → Create Service Account**, give it a name (e.g. `sash-leads-writer`), and finish creating it.
+   - Open the created service account → **Keys → Add Key → Create new key → JSON**. Download the JSON file.
+   - Copy `client_email` (for `GOOGLE_SERVICE_ACCOUNT_EMAIL`) and `private_key` (for `GOOGLE_PRIVATE_KEY`).
 
-To forward leads to an email service (Resend/Nodemailer), Google Sheets, or CRM webhook, add your webhook `fetch()` call inside `src/app/api/lead/route.ts` right after the `record` object is constructed.
+2. **Create & Prepare the Google Sheet**
+   - Create a new Google Sheet and rename the first worksheet tab to **`Leads`**.
+   - Add the following **13-column header row** in Row 1 (bold and frozen — the API route also auto-creates this header row if Row 1 is empty):
+     ```
+     Timestamp (IST) | Name | Service | City | Plan | Area or pincode | Mobile | Email | Best time | Notes | Consent | Source page URL | Status
+     ```
+   - Click **Share** on the Google Sheet, paste your service account email (`client_email`), grant **Editor** access, and uncheck "Notify people".
+   - Copy the spreadsheet ID from the sheet URL (`https://docs.google.com/spreadsheets/d/<GOOGLE_SHEET_ID>/edit`).
+
+3. **Configure Environment Variables (Local & Vercel)**
+   - Copy `.env.example` to `.env.local` for local development (never commit `.env.local`).
+   - In **Vercel → Project Settings → Environment Variables**, add:
+     - `GOOGLE_SERVICE_ACCOUNT_EMAIL` — the service account `client_email`
+     - `GOOGLE_PRIVATE_KEY` — the full PEM key (escaped `\n` newlines are handled automatically)
+     - `GOOGLE_SHEET_ID` — the target spreadsheet ID
+   - Redeploy on Vercel after saving the variables.
 
 ---
 
