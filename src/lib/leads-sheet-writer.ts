@@ -27,18 +27,40 @@ export interface UnifiedLeadRowInput {
   now?: Date;
 }
 
-export function getUnifiedSheetsClient() {
-  const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim();
-  const rawPrivateKey = process.env.GOOGLE_PRIVATE_KEY;
-  const spreadsheetId =
-    process.env.GOOGLE_SHEET_ID?.trim() ||
-    process.env.GOOGLE_SHEETS_SPREADSHEET_ID?.trim();
+function normalizeEnvValue(value?: string): string {
+  if (!value) return "";
+  return value.trim().replace(/^["']|["']$/g, "").trim();
+}
 
-  if (!clientEmail || !rawPrivateKey || !spreadsheetId) {
+function normalizeSpreadsheetId(raw?: string): string {
+  const cleaned = normalizeEnvValue(raw);
+  if (!cleaned) return "";
+  const urlMatch = cleaned.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  return urlMatch?.[1] ?? cleaned;
+}
+
+function normalizePrivateKey(raw?: string): string {
+  const cleaned = normalizeEnvValue(raw);
+  if (!cleaned) return "";
+  return cleaned
+    .replace(/\\r\\n/g, "\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\r\n/g, "\n");
+}
+
+export function getUnifiedSheetsClient() {
+  const clientEmail = normalizeEnvValue(
+    process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL
+  );
+  const privateKey = normalizePrivateKey(process.env.GOOGLE_PRIVATE_KEY);
+  const spreadsheetId = normalizeSpreadsheetId(
+    process.env.GOOGLE_SHEET_ID || process.env.GOOGLE_SHEETS_SPREADSHEET_ID
+  );
+
+  if (!clientEmail || !privateKey || !spreadsheetId) {
     return null;
   }
 
-  const privateKey = rawPrivateKey.replace(/\\n/g, "\n");
   const auth = new googleAuth.JWT({
     email: clientEmail,
     key: privateKey,
@@ -174,7 +196,11 @@ export async function appendUnifiedLeadRow(
     const errorCode =
       err && typeof err === "object" && "code" in err
         ? String((err as { code?: unknown }).code)
-        : "UNKNOWN";
+        : err && typeof err === "object" && "status" in err
+          ? String((err as { status?: unknown }).status)
+          : err instanceof Error
+            ? err.name
+            : "UNKNOWN";
     return { synced: false, configured: true, errorCode };
   }
 }

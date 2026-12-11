@@ -567,12 +567,7 @@ export function useChartStable(): ChartStableContextValue {
 export function useChartPortalContainer<T extends HTMLElement>(
   containerRef: RefObject<T | null> | undefined
 ): T | null {
-  // Seed from the ref when it is already attached (charts render after their
-  // container measured, so it usually is) — saves a mount re-render of every
-  // portalled axis / tooltip. The effects below stay as the fallback.
-  const [container, setContainer] = useState<T | null>(
-    () => containerRef?.current ?? null
-  );
+  const [container, setContainer] = useState<T | null>(null);
   useIsomorphicLayoutEffect(() => {
     setContainer(containerRef?.current ?? null);
   }, [containerRef]);

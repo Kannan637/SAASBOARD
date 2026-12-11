@@ -169,7 +169,9 @@ export function SeriesPointMarker({
 }: SeriesPointMarkerProps) {
   const enterRef = useRef<SVGGElement>(null);
   const timingRef = useRef({ enterBlur, revealDelay, enterDuration });
-  timingRef.current = { enterBlur, revealDelay, enterDuration };
+  useLayoutEffect(() => {
+    timingRef.current = { enterBlur, revealDelay, enterDuration };
+  }, [enterBlur, revealDelay, enterDuration]);
 
   // Replays per reveal epoch only; the timing is read when it starts.
   useLayoutEffect(() => {

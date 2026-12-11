@@ -148,7 +148,10 @@ export async function POST(request: Request) {
     });
 
     if (writeResult.synced) {
-      return NextResponse.json({ ok: true }, { status: 200 });
+      return NextResponse.json(
+        { ok: true },
+        { status: 200, headers: { "Cache-Control": "no-store" } }
+      );
     }
 
     if (!writeResult.configured) {
