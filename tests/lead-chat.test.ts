@@ -68,6 +68,28 @@ test("leadSubmissionSchema validates happy path and maps Other town into City co
   assert.equal(row[10], "Yes");
   assert.equal(row[11], "https://sashbroadband.vercel.app/");
   assert.equal(row[12], "New");
+  assert.equal(row[13], "");
+});
+
+test("a chat enquiry accepts an optional in-bounds pin and generates a map link", () => {
+  const enquiry = {
+    name: "Arjun Kumar",
+    service: "Leased line",
+    city: "Chennai",
+    area: "600001",
+    phone: "9876543210",
+    time: "Any time",
+    consent: CONSENT_YES,
+  };
+  const pinned = leadSubmissionSchema.parse({ ...enquiry, locationPin: "13.08,80.27" });
+  assert.equal(
+    buildLeadSheetRow(pinned)[13],
+    "https://www.google.com/maps/search/?api=1&query=13.08%2C80.27"
+  );
+  for (const locationPin of ["91,80.27", "13.08,-181", "NaN,80.27", "https://example.com"]) {
+    const invalid = leadSubmissionSchema.safeParse({ ...enquiry, locationPin });
+    assert.equal(invalid.success, false, locationPin);
+  }
 });
 
 test("leadSubmissionSchema skips plan requirement for Leased line, CCTV, and Intranet", () => {

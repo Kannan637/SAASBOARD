@@ -6,7 +6,9 @@ import {
   LEAD_SHEET_HEADERS,
   formatIndianMobile,
   formatIstTimestamp,
+  getLeadLocationUrl,
   sanitizeSheetCell,
+  type LeadLocationPin,
 } from "@/lib/lead-validation";
 
 export const UNIFIED_LEADS_TAB = "Leads";
@@ -17,6 +19,7 @@ export interface UnifiedLeadRowInput {
   city: string;
   plan: string;
   area: string;
+  locationPin?: LeadLocationPin;
   phone: string;
   email?: string;
   time?: string;
@@ -74,6 +77,7 @@ export function getUnifiedSheetsClient() {
 }
 
 let headerVerifiedForSheetId: string | null = null;
+let locationHeaderVerifiedForSheetId: string | null = null;
 
 async function ensureUnifiedLeadsHeader(
   sheets: ReturnType<typeof googleSheets>,
@@ -97,7 +101,7 @@ async function ensureUnifiedLeadsHeader(
     range: `${UNIFIED_LEADS_TAB}!A1:M1`,
     valueInputOption: "RAW",
     requestBody: {
-      values: [[...LEAD_SHEET_HEADERS]],
+      values: [LEAD_SHEET_HEADERS.slice(0, -1)],
     },
   });
 
@@ -131,7 +135,7 @@ async function ensureUnifiedLeadsHeader(
                 startRowIndex: 0,
                 endRowIndex: 1,
                 startColumnIndex: 0,
-                endColumnIndex: LEAD_SHEET_HEADERS.length,
+                endColumnIndex: LEAD_SHEET_HEADERS.length - 1,
               },
               cell: {
                 userEnteredFormat: {
@@ -150,9 +154,7 @@ async function ensureUnifiedLeadsHeader(
 }
 
 /**
- * Appends a single sanitized 13-column lead row to the unified "Leads" tab
- * using valueInputOption: "RAW" and anchored at Leads!A1 so empty optional
- * cells never shift columns.
+ * Appends a lead at Leads!A1. Pinned enquiries add a map link after the existing columns.
  */
 export async function appendUnifiedLeadRow(
   input: UnifiedLeadRowInput
@@ -165,7 +167,7 @@ export async function appendUnifiedLeadRow(
   try {
     await ensureUnifiedLeadsHeader(client.sheets, client.spreadsheetId);
 
-    const row = [
+    let row = [
       formatIstTimestamp(input.now ?? new Date()),
       sanitizeSheetCell(input.name),
       sanitizeSheetCell(input.service),
@@ -181,10 +183,39 @@ export async function appendUnifiedLeadRow(
       sanitizeSheetCell(input.status ?? "New"),
     ];
 
+    if (input.locationPin) {
+      if (locationHeaderVerifiedForSheetId !== client.spreadsheetId) {
+        const range = `${UNIFIED_LEADS_TAB}!N1`;
+        const header = LEAD_SHEET_HEADERS[LEAD_SHEET_HEADERS.length - 1];
+        const existing = await client.sheets.spreadsheets.values.get({
+          spreadsheetId: client.spreadsheetId,
+          range,
+        });
+        const cell = existing.data.values?.[0]?.[0];
+        if (cell && cell !== header) {
+          return { synced: false, configured: true, errorCode: "LOCATION_COLUMN_IN_USE" };
+        }
+        if (!cell) {
+          await client.sheets.spreadsheets.values.update({
+            spreadsheetId: client.spreadsheetId,
+            range,
+            valueInputOption: "RAW",
+            requestBody: { values: [[header]] },
+          });
+        }
+        locationHeaderVerifiedForSheetId = client.spreadsheetId;
+      }
+
+      // USER_ENTERED activates the generated link. Quote all existing cells to keep them literal.
+      const link = getLeadLocationUrl(input.locationPin);
+      const literalCells = row.map((value) => (value ? "'" + value : ""));
+      row = [...literalCells, `=HYPERLINK("${link}", "Open map")`];
+    }
+
     await client.sheets.spreadsheets.values.append({
       spreadsheetId: client.spreadsheetId,
       range: `${UNIFIED_LEADS_TAB}!A1`,
-      valueInputOption: "RAW",
+      valueInputOption: input.locationPin ? "USER_ENTERED" : "RAW",
       insertDataOption: "INSERT_ROWS",
       requestBody: {
         values: [row],

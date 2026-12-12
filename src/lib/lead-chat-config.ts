@@ -4,9 +4,12 @@ import {
   CONSENT_NO,
   CONSENT_OPTIONS,
   CONSENT_YES,
+  LEAD_NAME_DIGIT_ERROR,
+  LEAD_NAME_DIGIT_PATTERN,
   SERVICE_OPTIONS,
   TIME_OPTIONS,
   formatIndianMobile,
+  leadLocationPinSchema,
   normalizeIndianMobile,
 } from "./lead-validation";
 
@@ -17,6 +20,7 @@ export type LeadAnswerKey =
   | "town"
   | "plan"
   | "area"
+  | "locationPin"
   | "phone"
   | "email"
   | "time"
@@ -25,7 +29,7 @@ export type LeadAnswerKey =
 
 export type LeadAnswers = Partial<Record<LeadAnswerKey, string>>;
 
-export type LeadStepInputType = "text" | "tel" | "email" | "choice";
+export type LeadStepInputType = "text" | "tel" | "email" | "choice" | "map";
 
 export interface LeadChatStep {
   id: LeadAnswerKey;
@@ -130,10 +134,12 @@ export const LEAD_CHAT_STEPS: readonly LeadChatStep[] = [
     inputMode: "text",
     autoComplete: "name",
     maxLength: 120,
-    validate: (value) =>
-      value.trim().length < 2
+    validate: (value) => {
+      if (LEAD_NAME_DIGIT_PATTERN.test(value)) return LEAD_NAME_DIGIT_ERROR;
+      return value.trim().length < 2
         ? "Please enter your name (at least 2 characters)."
-        : null,
+        : null;
+    },
     normalize: (value) => value.trim(),
   },
   {
@@ -200,6 +206,18 @@ export const LEAD_CHAT_STEPS: readonly LeadChatStep[] = [
         ? "Enter your locality or pincode (at least 3 characters)."
         : null,
     normalize: (value) => value.trim(),
+  },
+  {
+    id: "locationPin",
+    label: "Installation location",
+    question: "Would you like to pin your installation location? This is optional.",
+    type: "map",
+    required: false,
+    dependsOn: ["city", "town", "area"],
+    validate: (value) =>
+      !value || leadLocationPinSchema.safeParse(value).success
+        ? null
+        : "Select a location on the map, or skip this step.",
   },
   {
     id: "phone",

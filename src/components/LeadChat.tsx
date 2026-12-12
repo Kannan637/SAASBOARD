@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import LeadLocationPicker from "./LeadLocationPicker";
 import {
   CheckCircle2,
   Edit3,
@@ -23,6 +24,12 @@ import {
   getFirstUnansweredStep,
   resolvePlanPrefill,
 } from "@/lib/lead-chat-config";
+import {
+  getLeadLocationUrl,
+  leadLocationPinSchema,
+  LEAD_NAME_DIGIT_ERROR,
+  LEAD_NAME_DIGIT_PATTERN,
+} from "@/lib/lead-validation";
 import { trackChatOpen, trackChatStep, trackChatSubmit, trackLead } from "@/lib/analytics";
 import { BUSINESS } from "@/lib/site";
 
@@ -73,17 +80,22 @@ function readPersistedState(): PersistedChatState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PersistedChatState>;
     if (!parsed || typeof parsed !== "object" || !parsed.answers) return null;
+    const needsNameCorrection =
+      parsed.phase !== "success" &&
+      parsed.phase !== "declined" &&
+      LEAD_NAME_DIGIT_PATTERN.test(parsed.answers.name ?? "");
     return {
-      answers: parsed.answers,
+      answers: needsNameCorrection ? { ...parsed.answers, name: undefined } : parsed.answers,
       startedAt:
         typeof parsed.startedAt === "number" && Number.isFinite(parsed.startedAt)
           ? parsed.startedAt
           : Date.now(),
       phase:
-        parsed.phase === "summary" ||
-        parsed.phase === "success" ||
-        parsed.phase === "error" ||
-        parsed.phase === "declined"
+        !needsNameCorrection &&
+        (parsed.phase === "summary" ||
+          parsed.phase === "success" ||
+          parsed.phase === "error" ||
+          parsed.phase === "declined")
           ? parsed.phase
           : "asking",
     };
@@ -214,7 +226,7 @@ export default function LeadChat() {
   }, [isOpen, answers, phase, isTyping, currentStep, submitError]);
 
   useEffect(() => {
-    if (!isOpen || isTyping || !currentStep || currentStep.type === "choice") return;
+    if (!isOpen || isTyping || !currentStep || currentStep.type === "choice" || currentStep.type === "map") return;
     const raf = requestAnimationFrame(() => {
       inputRef.current?.focus();
     });
@@ -396,6 +408,7 @@ export default function LeadChat() {
           town: answers.town ?? "",
           plan: answers.plan ?? "",
           area: answers.area ?? "",
+          locationPin: answers.locationPin || undefined,
           phone: answers.phone ?? "",
           email: answers.email ?? "",
           time: answers.time ?? "",
@@ -563,7 +576,9 @@ export default function LeadChat() {
             {transcriptSteps.map((step) => {
               const answerVal = answers[step.id];
               const displayAnswer =
-                answerVal && answerVal.trim().length > 0 ? answerVal : "Skipped";
+                answerVal && answerVal.trim().length > 0
+                  ? step.id === "locationPin" ? "Installation pin selected" : answerVal
+                  : "Skipped";
               return (
                 <div key={step.id} className="space-y-2">
                   {/* Bot Question Bubble */}
@@ -606,6 +621,15 @@ export default function LeadChat() {
                     )}
                   </div>
                 </div>
+
+                {currentStep.type === "map" && (
+                  <LeadLocationPicker
+                    city={answers.city}
+                    initialPin={answers.locationPin}
+                    onConfirm={(pin) => commitAnswer(currentStep, pin)}
+                    onSkip={handleSkipOptional}
+                  />
+                )}
 
                 {/* Quick-Reply Chips for Choice Steps */}
                 {currentStep.type === "choice" && (
@@ -654,6 +678,9 @@ export default function LeadChat() {
                     <dl className="divide-y divide-neutral-100 dark:divide-white/10">
                       {summaryRows.map((step) => {
                         const rawVal = answers[step.id];
+                        const mapPin = step.id === "locationPin"
+                          ? leadLocationPinSchema.safeParse(rawVal)
+                          : null;
                         const displayVal =
                           rawVal && rawVal.trim().length > 0 ? rawVal : "Not provided";
                         return (
@@ -666,7 +693,16 @@ export default function LeadChat() {
                                 {step.label}
                               </dt>
                               <dd className="mt-0.5 break-words text-xs font-semibold text-brand-navy dark:text-white">
-                                {displayVal}
+                                {mapPin?.success ? (
+                                  <a
+                                    href={getLeadLocationUrl(mapPin.data)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="underline"
+                                  >
+                                    View installation pin
+                                  </a>
+                                ) : displayVal}
                               </dd>
                             </div>
                             <button
@@ -784,6 +820,7 @@ export default function LeadChat() {
           {phase === "asking" &&
             currentStep &&
             currentStep.type !== "choice" &&
+            currentStep.type !== "map" &&
             !isTyping && (
               <form
                 onSubmit={handleTextSubmit}
@@ -813,7 +850,12 @@ export default function LeadChat() {
                     placeholder={currentStep.placeholder}
                     value={inputValue}
                     onChange={(e) => {
-                      setInputValue(e.target.value);
+                      const value = e.target.value;
+                      if (currentStep.id === "name" && LEAD_NAME_DIGIT_PATTERN.test(value)) {
+                        setInputError(LEAD_NAME_DIGIT_ERROR);
+                        return;
+                      }
+                      setInputValue(value);
                       if (inputError) setInputError(null);
                     }}
                     aria-invalid={Boolean(inputError)}

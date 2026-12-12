@@ -40,6 +40,8 @@ export const CONSENT_NO = "No, don't save my details" as const;
 export const CONSENT_OPTIONS = [CONSENT_YES, CONSENT_NO] as const;
 
 export const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
+export const LEAD_NAME_DIGIT_PATTERN = /\p{Decimal_Number}/u;
+export const LEAD_NAME_DIGIT_ERROR = "Names can’t contain numbers.";
 
 /**
  * Strips spaces, dashes, parentheses, +91, 91, or a leading 0 and returns
@@ -106,10 +108,30 @@ const trimmedString = (max: number) =>
     .transform((v) => v.trim())
     .pipe(z.string().max(max, `Keep this under ${max} characters.`));
 
+export const leadLocationPinSchema = z
+  .string()
+  .regex(/^-?\d{1,3}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/)
+  .transform((pin) => {
+    const [latitude, longitude] = pin.split(",").map(Number);
+    return { latitude, longitude };
+  })
+  .pipe(z.object({
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+  }));
+
+export type LeadLocationPin = z.output<typeof leadLocationPinSchema>;
+
+export function getLeadLocationUrl({ latitude, longitude }: LeadLocationPin): string {
+  return `https://www.google.com/maps/search/?api=1&query=${latitude}%2C${longitude}`;
+}
+
 export const leadSubmissionSchema = z
   .object({
     name: trimmedString(120).pipe(
-      z.string().min(2, "Please enter your name (at least 2 characters).")
+      z.string()
+        .min(2, "Please enter your name (at least 2 characters).")
+        .refine((name) => !LEAD_NAME_DIGIT_PATTERN.test(name), LEAD_NAME_DIGIT_ERROR)
     ),
     service: z.enum(SERVICE_OPTIONS, {
       error: "Please choose a service.",
@@ -124,6 +146,7 @@ export const leadSubmissionSchema = z
         .string()
         .min(3, "Enter your locality or pincode (at least 3 characters).")
     ),
+    locationPin: leadLocationPinSchema.optional(),
     phone: z
       .string()
       .transform((v) => v.trim())
@@ -191,6 +214,7 @@ export const LEAD_SHEET_HEADERS = [
   "Consent",
   "Source page URL",
   "Status",
+  "Installation map link",
 ] as const;
 
 /**
@@ -222,6 +246,7 @@ export function buildLeadSheetRow(
     "Yes",
     sanitizeSheetCell(lead.sourceUrl),
     "New",
+    lead.locationPin ? getLeadLocationUrl(lead.locationPin) : "",
   ];
 }
 

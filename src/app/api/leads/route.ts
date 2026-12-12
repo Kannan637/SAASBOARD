@@ -138,6 +138,7 @@ export async function POST(request: Request) {
       city: effectiveCity,
       plan: effectivePlan,
       area: data.area,
+      locationPin: data.locationPin,
       phone: data.phone,
       email: data.email,
       time: data.time,
@@ -151,6 +152,16 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { ok: true },
         { status: 200, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
+    if (data.locationPin && (!writeResult.configured || writeResult.errorCode === "LOCATION_COLUMN_IN_USE")) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "We couldn’t save the pin. Edit Installation location and choose Skip to submit using your locality or pincode.",
+        },
+        { status: 503 }
       );
     }
 
