@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
+import { buildResponseHeaders, evaluateRequestOrigin } from "@/lib/lead-cors";
 import {
   defaultLeadRateLimiter,
   formatIstTimestamp,
@@ -25,7 +26,35 @@ function getClientIp(request: Request): string {
   return "unknown";
 }
 
+function forbiddenOrigin() {
+  return NextResponse.json(
+    { ok: false, error: "Forbidden request origin." },
+    { status: 403, headers: buildResponseHeaders(null) }
+  );
+}
+
+export async function OPTIONS(request: Request) {
+  const origin = evaluateRequestOrigin(request);
+  if (!origin.allowed) return forbiddenOrigin();
+
+  return new NextResponse(null, {
+    status: 204,
+    headers: buildResponseHeaders(origin.matchedOrigin, undefined, true),
+  });
+}
+
 export async function POST(request: Request) {
+  const origin = evaluateRequestOrigin(request);
+  if (!origin.allowed) return forbiddenOrigin();
+
+  const response = await processLeadSubmission(request);
+  for (const [header, value] of Object.entries(buildResponseHeaders(origin.matchedOrigin))) {
+    response.headers.set(header, value);
+  }
+  return response;
+}
+
+async function processLeadSubmission(request: Request) {
   try {
     const contentLength = Number(request.headers.get("content-length") ?? "0");
     if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {

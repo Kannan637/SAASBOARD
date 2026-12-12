@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { buildResponseHeaders, evaluateRequestOrigin } from "../src/lib/lead-cors.ts";
 import {
   CONSENT_NO,
   CONSENT_YES,
@@ -12,6 +13,30 @@ import {
   normalizeIndianMobile,
   sanitizeSheetCell,
 } from "../src/lib/lead-validation.ts";
+
+test("the shared enquiry CORS policy permits approved origins and preserves clients without Origin", () => {
+  const site = "https://www.sashbroadband.com";
+  const preview = "https://sashbroadband-example.vercel.app";
+  const endpoint = `${preview}/api/leads`;
+
+  for (const allowed of [site, preview]) {
+    const result = evaluateRequestOrigin(new Request(endpoint, {
+      headers: { Origin: allowed, Host: new URL(preview).host },
+    }));
+    assert.deepEqual(result, { allowed: true, matchedOrigin: allowed });
+    assert.equal(buildResponseHeaders(result.matchedOrigin)["Access-Control-Allow-Origin"], allowed);
+  }
+
+  assert.deepEqual(evaluateRequestOrigin(new Request(endpoint)), { allowed: true, matchedOrigin: null });
+  for (const rejected of ["https://example.invalid", "null"]) {
+    assert.deepEqual(evaluateRequestOrigin(new Request(endpoint, { headers: { Origin: rejected } })), {
+      allowed: false,
+      matchedOrigin: null,
+    });
+  }
+  assert.equal(buildResponseHeaders(site, undefined, true)["Access-Control-Allow-Methods"], "POST, OPTIONS");
+  assert.equal(buildResponseHeaders(null)["Access-Control-Allow-Origin"], undefined);
+});
 
 test("normalizeIndianMobile & formatIndianMobile accept valid Indian mobile formats", () => {
   assert.equal(normalizeIndianMobile("9876543210"), "9876543210");
