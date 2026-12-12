@@ -4,7 +4,7 @@ This document describes the security controls enforced in the SASH Broadband Nex
 
 ## Architecture Summary
 
-SASH Broadband is currently a **stateless Next.js 16 application** with a single public write endpoint (`POST /api/lead`) that forwards validated lead submissions to a Google Sheets Apps Script webhook. There is **no SQL/NoSQL database, no user authentication, and no per-user object store** in production today.
+SASH Broadband is a stateless Next.js 16 application with two public enquiry endpoints. `POST /api/lead` handles the contact form and enquiry popup. `POST /api/leads` handles the enquiry chat and can save an optional installation pin in column N of the restricted Leads sheet. The chat uses the Google Sheets API and can fall back to Apps Script for enquiries without a pin when the Sheets client is unconfigured. Production has no SQL or NoSQL database, user authentication, or per-user object store.
 
 ---
 
@@ -17,7 +17,7 @@ SASH Broadband is currently a **stateless Next.js 16 application** with a single
 | 3 | **Rate limiting** | Enforced | Bounded in-memory sliding-window per-IP limiter (`5` requests / 10 min, `MAX_BUCKETS = 5000` with eviction) returning HTTP `429` and `Retry-After`. |
 | 4 | **Sanitize user input** | Enforced | Control-character/null-byte stripping, HTML tag stripping, whitespace normalization, strict length bounds, and Google Sheets CSV/formula injection neutralization (`=`, `+`, `-`, `@`, `\t`, `\r` prefixed with `'`) in `src/lib/google-sheets.ts`. |
 | 5 | **Parameterized queries** | Enforced (N/A today + guardrail) | Zero raw SQL, NoSQL, or shell string interpolation anywhere in `src/`. Parameterized query policy documented below for future DB adoption. |
-| 6 | **Lockdown CORS** | Enforced | Explicit `OPTIONS` and `POST` origin allowlist in `src/app/api/lead/route.ts` (never `*`), returning `403` for disallowed origins, with `Vary: Origin` and `Cache-Control: no-store`. |
+| 6 | **Lockdown CORS** | Enforced for `/api/lead` only | `src/app/api/lead/route.ts` checks the origin in `OPTIONS` and `POST`, returns `403` for disallowed origins, and sends `Vary: Origin` and `Cache-Control: no-store`. See the chat-specific controls below. |
 | 7 | **HTTPS everywhere** | Enforced | `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`, production `upgrade-insecure-requests` CSP directive (when `VERCEL=1` or `FORCE_HTTPS=true`), HTTPS-only `images.remotePatterns`, and zero insecure `http://` external resource URLs in `src/`. |
 | 8 | **Stop IDOR bugs** | Enforced (N/A today + guardrail) | No user/account IDs or private object endpoints exist (`src/app/api/lead` is write-only; `/blog/[slug]` serves public static content). Ownership-check guardrails defined below. |
 | 9 | **Debug mode off in prod** | Enforced | `productionBrowserSourceMaps: false`, `poweredByHeader: false`, `devIndicators: false` in `next.config.ts`; `/api/lead` returns sanitized error messages without stack traces or internal URLs. |
@@ -26,6 +26,16 @@ SASH Broadband is currently a **stateless Next.js 16 application** with a single
 | 12 | **Security headers** | Enforced | Global `/(.*)` headers in `next.config.ts`: strict `Content-Security-Policy` (including `https://challenges.cloudflare.com`), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `Cross-Origin-Resource-Policy: same-origin`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`. |
 | 13 | **Verify webhook signatures** | Enforced (when secret set) | Outbound HMAC-SHA256 signing (`${timestamp}.${canonicalPayloadJson}`) via `signWebhookPayload` / `verifyWebhookSignature` (`crypto.timingSafeEqual` + ±300s replay window) in `src/lib/google-sheets.ts` and constant-time verification in `scripts/google-sheets-webhook.gs`. |
 | 14 | **Build & TypeScript gate** | Enforced | TypeScript strict typecheck (`tsc --noEmit`) and production `next build` must exit `0` before release. |
+
+### Enquiry chat controls (`POST /api/leads`)
+
+| Control | Status | Evidence |
+| --- | --- | --- |
+| Rate limiting | Enforced | The route checks the shared in-memory per-IP limiter before processing the body. It allows five requests per ten minutes per runtime instance and returns `429` with `Retry-After` when exceeded. See [the route](src/app/api/leads/route.ts#L38) and [the limiter](src/lib/lead-validation.ts#L257). |
+| CORS origin allowlist | Not enforced | The chat route exports `POST` and does not check the `Origin` header or define its own `OPTIONS` handler. See [the route](src/app/api/leads/route.ts#L28). |
+| Formula-injection protection | Enforced by construction for the map link | The server validates coordinate syntax and bounds, builds a fixed Google Maps URL, and inserts it into a server-generated `HYPERLINK` formula. The map cell receives no user-supplied formula text. The writer sanitizes the other lead cells and quotes them as literal text when using `USER_ENTERED` for a pinned enquiry. See [coordinate validation](src/lib/lead-validation.ts#L111) and [the Sheets writer](src/lib/leads-sheet-writer.ts#L209). |
+| Honeypot and minimum fill time | Enforced | The route silently discards a submission with a filled `website` honeypot and rejects submissions started less than five seconds earlier. See [the route](src/app/api/leads/route.ts#L73). |
+| CAPTCHA verification | Not enforced | The chat route performs no CAPTCHA or Turnstile verification. The optional Turnstile configuration below applies to `/api/lead`. |
 
 ---
 
@@ -123,3 +133,5 @@ npm audit --omit=dev
 # 3. Production build
 npm run build
 ```
+
+For changes to enquiry storage, verify that a labeled end-to-end submission succeeds, read back the expected values from the restricted Leads sheet, and remove the test row after verification.
