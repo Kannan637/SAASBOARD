@@ -56,7 +56,7 @@ export function FloatingActions() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="fixed bottom-[calc(0.875rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-45 flex flex-col items-center gap-2 w-[calc(100vw-1.5rem)] max-w-[380px] md:hidden"
+            className="fixed bottom-[calc(0.875rem+env(safe-area-inset-bottom,0px)+var(--cookie-banner-height,0px))] left-1/2 -translate-x-1/2 z-45 flex flex-col items-center gap-2 w-[calc(100vw-1.5rem)] max-w-[380px] md:hidden"
           >
             {/* Go to top button above the left edge of the bottom navbar */}
             <AnimatePresence>
@@ -119,7 +119,7 @@ export function FloatingActions() {
       {/* Desktop Bottom-Right Floating Quick Actions */}
       <aside
         aria-label="Floating quick actions"
-        className="hidden md:flex fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:right-4 2xl:right-6 z-45 flex-col items-center gap-2.5"
+        className="hidden md:flex fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px)+var(--cookie-banner-height,0px))] sm:right-4 2xl:right-6 z-45 flex-col items-center gap-2.5"
       >
         {/* Go To Top Button (Positioned directly near and above WhatsApp button) */}
         <AnimatePresence>

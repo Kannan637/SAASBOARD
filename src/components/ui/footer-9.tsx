@@ -64,6 +64,7 @@ export interface Footer9Props {
   copyright?: string;
   /** Legal/policy links shown at the very bottom */
   legalLinks?: Footer9LegalLink[];
+  legalAction?: ReactNode;
   /** Bottom credit line shown beneath copyright & legal links */
   credit?: string;
   /** Enable dynamic scroll-reactive background gradient (defaults to true) */
@@ -181,6 +182,7 @@ export function Footer9({
   locationDropdownLabel = 'Locations',
   copyright = '© 2026 SASH Broadband Private Limited. All rights reserved',
   legalLinks = [],
+  legalAction,
   credit = 'Design and developed by 💗',
 }: Footer9Props) {
   const [locationsOpen, setLocationsOpen] = useState(false);
@@ -387,11 +389,11 @@ export function Footer9({
               <p className="text-xs text-white sm:text-sm">{copyright}</p>
             )}
 
-            {copyright && legalLinks.length > 0 && (
+            {copyright && (legalLinks.length > 0 || legalAction) && (
               <span className="hidden px-4 text-white/90 sm:inline">|</span>
             )}
 
-            {legalLinks.length > 0 && (
+            {(legalLinks.length > 0 || legalAction) && (
               <div className="flex flex-wrap items-center text-xs text-balance text-white/90 sm:text-sm">
                 {legalLinks.map((link, index) => (
                   <span key={link.label} className="inline-flex items-center">
@@ -401,11 +403,12 @@ export function Footer9({
                     >
                       {link.label}
                     </Link>
-                    {index < legalLinks.length - 1 && (
+                    {(index < legalLinks.length - 1 || legalAction) && (
                       <span className="pr-1.5">,</span>
                     )}
                   </span>
                 ))}
+                {legalAction}
               </div>
             )}
           </motion.div>

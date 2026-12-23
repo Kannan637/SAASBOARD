@@ -106,7 +106,7 @@ export default function PrivacyPolicyPage() {
             </p>
           </div>
 
-          <div>
+          <div id="cookies" className="scroll-mt-24">
             <h2 className="text-brand-navy text-xl sm:text-2xl font-semibold tracking-normal mb-2">
               4. Service Providers, Cookies &amp; Analytics
             </h2>
@@ -115,15 +115,16 @@ export default function PrivacyPolicyPage() {
               securely via Google Workspace (Google Sheets) under restricted,
               role-based access limited to authorized {BUSINESS.name}{" "}
               onboarding and field-engineering personnel. We also use Google
-              Analytics 4 (GA4) to measure aggregated, non-identifying website
-              traffic and page performance so we can improve site reliability
-              and coverage information.
+              Analytics 4 (GA4) after you select Accept on the cookie banner.
+              We use it to measure website traffic and page
+              performance and to improve site reliability and coverage information.
             </p>
             <p>
-              You can restrict, block, or delete analytics cookies at any time
-              through your web browser settings or by installing the official
-              Google Analytics Opt-out Browser Add-on. {BUSINESS.legalName} does
-              not sell, rent, or trade your personal data to third-party
+              Your choices are stored in this browser. Use Manage cookies in
+              the footer to change your choice or turn off Analytics.
+              Your browser settings can also remove cookies already stored on
+              your device. {BUSINESS.legalName}
+              does not sell, rent, or trade your personal data to third-party
               marketers or data brokers.
             </p>
           </div>

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import Topbar from "@/components/Home/Topbar";
 import Footer from "@/components/Home/Footer";
@@ -9,6 +8,7 @@ import { SlowConnectionLoader } from "@/components/ui/loading-state";
 import { LeadPopupModal } from "@/components/ui/lead-popup-modal";
 import LeadChat from "@/components/LeadChat";
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
+import { CookieConsent } from "@/components/ui/cookie-consent";
 import JsonLd from "@/components/seo/JsonLd";
 import {
   BUSINESS,
@@ -193,7 +193,7 @@ export default function RootLayout({
       lang="en-IN"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-transparent text-brand-navy font-normal relative">
+      <body className="min-h-full flex flex-col bg-transparent pb-[var(--cookie-banner-height,0px)] text-brand-navy font-normal relative">
         {/* Dedicated Fixed Viewport Diagonal Pinstripe Background Layer */}
         <div
           aria-hidden="true"
@@ -217,9 +217,7 @@ export default function RootLayout({
         <SlowConnectionLoader />
         <LeadPopupModal />
         <LeadChat />
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
-        )}
+        <CookieConsent measurementId={process.env.NEXT_PUBLIC_GA_ID} />
       </body>
     </html>
   );
