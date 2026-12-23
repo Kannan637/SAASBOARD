@@ -52,6 +52,11 @@ export default function Topbar() {
   const pathname = usePathname();
 
   const isServicePage = SERVICE_LINKS.some((item) => item.href === pathname);
+  const serviceLinks = SERVICE_LINKS.map((item) =>
+    pathname === "/" && item.href === "/broadband-services"
+      ? { ...item, desc: "Unlimited home fibre up to 10 Gbps" }
+      : item
+  );
 
   // Close menus on route change
   useEffect(() => {
@@ -387,7 +392,7 @@ export default function Topbar() {
                     : "invisible opacity-0 -translate-y-1.5 scale-[0.96] pointer-events-none"
                 }`}
               >
-                {SERVICE_LINKS.map((item) => {
+                {serviceLinks.map((item) => {
                   const isActive = pathname === item.href;
                   const showMenuIcon = menuIconsReady || servicesOpen;
                   return (
@@ -627,7 +632,7 @@ export default function Topbar() {
 
                 {mobileServicesOpen && (
                   <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                    {SERVICE_LINKS.map((item) => {
+                    {serviceLinks.map((item) => {
                       const isActive = pathname === item.href;
                       const showMobileIcon = menuIconsReady || mobileMenuOpen;
                       return (

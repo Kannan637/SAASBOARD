@@ -45,17 +45,19 @@ const homepageServiceSchema = {
 };
 
 export default function Home() {
+  const fibreSpeedGbps = 10;
+
   return (
     <>
       <JsonLd data={[homepageServiceSchema, broadbandOffersSchema("Tamil Nadu")]} />
       <Hero />
       <Pricing />
-      <WhySash />
+      <WhySash fibreSpeedGbps={fibreSpeedGbps} />
       <Aboutus />
-      <Service />
+      <Service fibreSpeedGbps={fibreSpeedGbps} />
       <Business />
       <Testimonial />
-      <Faq />
+      <Faq fibreSpeedGbps={fibreSpeedGbps} />
       <MobileContactCta />
     </>
   );

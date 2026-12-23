@@ -88,11 +88,11 @@ const UPGRADE_MARQUEE_COLUMNS = [
   [...BRAND_LOGOS_COL3, ...BRAND_LOGOS_COL3],
 ];
 
-const SERVICES_LIST = [
+const getServices = (fibreSpeedGbps: number) => [
   {
     title: "Broadband",
     description:
-      "High-speed FTTH home internet up to 1 Gbps with unlimited monthly data and free router setup.",
+      `High-speed FTTH home internet up to ${fibreSpeedGbps} Gbps with unlimited monthly data and free router setup.`,
     href: "/broadband-services",
     icon: Wifi,
   },
@@ -179,7 +179,7 @@ function UseCaseCard({
   );
 }
 
-function ServiceCard({ service }: { service: (typeof SERVICES_LIST)[number] }) {
+function ServiceCard({ service }: { service: ReturnType<typeof getServices>[number] }) {
   const IconComponent = service.icon;
 
   return (
@@ -221,7 +221,8 @@ function ServiceCard({ service }: { service: (typeof SERVICES_LIST)[number] }) {
   );
 }
 
-export default function Service() {
+export default function Service({ fibreSpeedGbps = 1 }: { fibreSpeedGbps?: number } = {}) {
+  const services = getServices(fibreSpeedGbps);
   const [lifestyleApi, setLifestyleApi] = useState<CarouselApi>();
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -329,7 +330,7 @@ export default function Service() {
               className="w-full"
             >
               <CarouselContent className="-ml-3.5 pb-2 pt-1">
-                {SERVICES_LIST.map((service) => (
+                {services.map((service) => (
                   <CarouselItem
                     key={service.title}
                     className="pl-3.5 basis-[82%] min-[400px]:basis-[76%] flex"
@@ -345,7 +346,7 @@ export default function Service() {
                 role="group"
                 aria-label="Connectivity service slide indicators"
               >
-                {SERVICES_LIST.map((service, idx) => (
+                {services.map((service, idx) => (
                   <button
                     key={service.title}
                     type="button"
@@ -370,7 +371,7 @@ export default function Service() {
           {/* Desktop & Tablet Grid (>= sm): 5 cols on desktop, 3 on tablet, 2 on small screens */}
           <div className="hidden sm:block">
             <AppleStagger className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-              {SERVICES_LIST.map((service) => (
+              {services.map((service) => (
                 <AppleStaggerItem key={service.title} className="flex">
                   <ServiceCard service={service} />
                 </AppleStaggerItem>

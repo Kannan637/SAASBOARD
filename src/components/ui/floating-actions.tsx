@@ -58,7 +58,7 @@ export function FloatingActions() {
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
             className="fixed bottom-[calc(0.875rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-45 flex flex-col items-center gap-2 w-[calc(100vw-1.5rem)] max-w-[380px] md:hidden"
           >
-            {/* Compact Wide-Pill Go To Top Button centered above bottom navbar */}
+            {/* Go to top button above the left edge of the bottom navbar */}
             <AnimatePresence>
               {isVisible && (
                 <motion.button
@@ -69,7 +69,7 @@ export function FloatingActions() {
                   exit={{ opacity: 0, y: 6, scale: 0.95 }}
                   transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
                   aria-label="Scroll to top of page"
-                  className="self-end mr-1 inline-flex h-7 w-11 items-center justify-center rounded-full bg-white/95 hover:bg-brand-red text-brand-navy hover:text-white border border-brand-navy/15 hover:border-brand-red shadow-[0_4px_14px_rgba(1,13,59,0.14)] backdrop-blur-md transition-[background-color,color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-95 cursor-pointer"
+                  className="self-start ml-1 inline-flex h-7 w-11 items-center justify-center rounded-full bg-white/95 hover:bg-brand-red text-brand-navy hover:text-white border border-brand-navy/15 hover:border-brand-red shadow-[0_4px_14px_rgba(1,13,59,0.14)] backdrop-blur-md transition-[background-color,color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-95 cursor-pointer"
                 >
                   <ArrowUp className="size-3.5 stroke-[2.5] shrink-0" aria-hidden="true" />
                 </motion.button>

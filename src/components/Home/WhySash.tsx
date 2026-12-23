@@ -325,7 +325,7 @@ const SPEED_ANIMATION_STEPS = [
  * Top: 45% Visible iPhone on Gradient Background with Animated Bklit Studio Gauge
  * Below: Title & Description
  */
-export function FibreSpeedCard() {
+export function FibreSpeedCard({ fibreSpeedGbps = 1 }: { fibreSpeedGbps?: number } = {}) {
   const gaugeRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(gaugeRef, { once: false, amount: 0.2 });
   const hasEnteredGauge = useInView(gaugeRef, {
@@ -347,12 +347,13 @@ export function FibreSpeedCard() {
 
   const activeStep = SPEED_ANIMATION_STEPS[stepIndex];
   const gaugeValue = !isInView ? 0 : isHovered ? 100 : activeStep.value;
-  const gaugeCenterValue = !isInView ? 0 : isHovered ? 1000 : activeStep.mbps;
+  const gaugeCenterValue = !isInView ? 0 : (isHovered ? 1000 : activeStep.mbps) * fibreSpeedGbps;
+  const speedLabel = `Up to ${fibreSpeedGbps} Gbps`;
 
   return (
     <FlippableFeatureCard
       autoFlip={false}
-      ariaLabel="100% Optical Fibre — Up to 1 Gbps"
+      ariaLabel={`100% Optical Fibre — ${speedLabel}`}
       className="col-span-12 md:col-span-6"
       theme={theme}
       frontContent={
@@ -429,7 +430,7 @@ export function FibreSpeedCard() {
                         ) : (
                           <div className="flex flex-col items-center justify-center text-center select-none">
                             <span className="text-2xl sm:text-3xl font-semibold tabular-nums text-brand-navy">
-                              780 Mbps
+                              {SPEED_ANIMATION_STEPS[0].mbps * fibreSpeedGbps} Mbps
                             </span>
                             <span className="mt-1 text-xs font-medium text-neutral-600">
                               Peak FTTH Speed
@@ -471,7 +472,7 @@ export function FibreSpeedCard() {
                 100% Optical Fibre
               </p>
               <CardTitle className="text-brand-navy !text-lg min-[360px]:!text-xl sm:!text-2xl font-semibold tracking-normal">
-                Up to 1 Gbps
+                {speedLabel}
               </CardTitle>
             </div>
             <svg
@@ -515,12 +516,12 @@ export function FibreSpeedCard() {
             </div>
 
             <h3 className="text-brand-navy text-xl sm:text-2xl font-semibold tracking-tight leading-[1.28] mb-5 sm:mb-6">
-              Up to 1 Gbps Ultra-Speed FTTH Pure Optical Fibre
+              {speedLabel} Ultra-Speed FTTH Pure Optical Fibre
             </h3>
 
             <ul className="space-y-3 sm:space-y-3.5">
               {[
-                "Symmetrical 1:1 upload & download bandwidth up to 1000 Mbps",
+                `Symmetrical 1:1 upload & download bandwidth up to ${fibreSpeedGbps * 1000} Mbps`,
                 "Ultra-low latency (<5ms) engineered for 4K streaming and pro gaming",
                 "Dedicated GPON optical fiber directly routed to your premise",
                 "True unlimited data with zero peak-time speed throttling",
@@ -1367,7 +1368,7 @@ export function PriceLockCard() {
 /**
  * Main Broadband Features Bento Grid Section (8+4 Top Row / 4+4+4 Bottom Row)
  */
-export function BroadbandFeatures() {
+export function BroadbandFeatures({ fibreSpeedGbps = 1 }: { fibreSpeedGbps?: number } = {}) {
   const gridGateRef = useRef<HTMLDivElement>(null);
   const [mountCards, setMountCards] = useState(false);
 
@@ -1433,7 +1434,7 @@ export function BroadbandFeatures() {
               className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 lg:gap-7 items-stretch"
             >
               {/* Row 1 Left: 6 of 12 cols */}
-              <FibreSpeedCard />
+              <FibreSpeedCard fibreSpeedGbps={fibreSpeedGbps} />
 
               {/* Row 1 Right: 6 of 12 cols */}
               <RouterSetupCard />

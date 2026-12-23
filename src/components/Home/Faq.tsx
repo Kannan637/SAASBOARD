@@ -14,7 +14,7 @@ export interface FaqItem {
   answer: string;
 }
 
-export const HOMEPAGE_FAQS: FaqItem[] = [
+const getDefaultFaqs = (fibreSpeedGbps: number): FaqItem[] => [
   {
     question: "Is installation free?",
     answer:
@@ -23,7 +23,7 @@ export const HOMEPAGE_FAQS: FaqItem[] = [
   {
     question: "What speeds are available?",
     answer:
-      "Our home broadband plans start at 50 Mbps (Personal Pack) and 100 Mbps (Family Pack), with high-speed fibre tiers scaling up to 1 Gbps depending on your requirements and location feasibility.",
+      `Our home broadband plans start at 50 Mbps (Personal Pack) and 100 Mbps (Family Pack), with high-speed fibre tiers scaling up to ${fibreSpeedGbps} Gbps depending on your requirements and location feasibility.`,
   },
   {
     question: "Is the data unlimited?",
@@ -47,15 +47,19 @@ export const HOMEPAGE_FAQS: FaqItem[] = [
   },
 ];
 
+export const HOMEPAGE_FAQS = getDefaultFaqs(1);
+
 export interface FaqProps {
   items?: FaqItem[];
+  fibreSpeedGbps?: number;
   eyebrow?: string;
   heading?: string;
   description?: string;
 }
 
 export default function Faq({
-  items = HOMEPAGE_FAQS,
+  fibreSpeedGbps = 1,
+  items = fibreSpeedGbps === 1 ? HOMEPAGE_FAQS : getDefaultFaqs(fibreSpeedGbps),
   eyebrow = "Common Questions",
   heading = "Frequently asked questions",
   description = "Everything you need to know about SASH Broadband plans, installation, and enterprise services in Tamil Nadu.",
