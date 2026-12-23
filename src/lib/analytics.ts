@@ -1,12 +1,18 @@
 "use client";
 
-import { sendGAEvent } from "@next/third-parties/google";
+import { parseCookiePreferences, readCookiePreferences } from "@/lib/cookie-consent";
 
 function isGaConfigured(): boolean {
   return (
     typeof window !== "undefined" &&
-    Boolean(process.env.NEXT_PUBLIC_GA_ID)
+    Boolean(process.env.NEXT_PUBLIC_GA_ID) &&
+    parseCookiePreferences(readCookiePreferences())?.analytics === true
   );
+}
+
+function sendGAEvent(command: "event", name: string, parameters: Record<string, string | number>) {
+  const gtag: unknown = Reflect.get(window, "gtag");
+  if (typeof gtag === "function") gtag(command, name, parameters);
 }
 
 export const trackLead = (service?: string) => {

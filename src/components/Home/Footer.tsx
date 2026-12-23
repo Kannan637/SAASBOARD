@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Footer9 } from "@/components/ui/footer-9";
 import { FloatingActions } from "@/components/ui/floating-actions";
+import { ManageCookiesButton } from "@/components/ui/cookie-consent";
 import {
   BUSINESS,
   SOCIAL_LINKS,
@@ -84,6 +85,7 @@ export default function Footer() {
           locationDropdownLabel="Locations"
           copyright={`© 2026 ${BUSINESS.legalName}. All rights reserved`}
           legalLinks={FOOTER_LEGAL_LINKS}
+          legalAction={<ManageCookiesButton />}
         />
       </div>
 

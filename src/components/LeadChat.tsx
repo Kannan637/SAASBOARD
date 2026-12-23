@@ -32,10 +32,12 @@ import {
 } from "@/lib/lead-validation";
 import { trackChatOpen, trackChatStep, trackChatSubmit, trackLead } from "@/lib/analytics";
 import { BUSINESS } from "@/lib/site";
+import { openLeadPopup } from "@/components/ui/lead-popup-modal";
 
 const SESSION_STORAGE_KEY = "sash_lead_chat_v1";
 const WHATSAPP_DIRECT_URL = "https://wa.me/919003009353";
 const LEAD_CHAT_STATE_EVENT = "sash:lead-chat-state";
+const CHAT_DESKTOP_VIEWPORT = "(min-width: 768px)";
 
 const CHAT_NOTIFICATION_CHIPS = [
   "Check fibre availability",
@@ -247,6 +249,11 @@ export default function LeadChat() {
 
   const openWithOptions = useCallback(
     (opts?: OpenLeadChatOptions, source?: string) => {
+      if (!window.matchMedia(CHAT_DESKTOP_VIEWPORT).matches) {
+        openLeadPopup(opts);
+        return;
+      }
+
       const prefill = resolvePlanPrefill(opts?.selectedPlan, opts?.customerType);
       const hasPrefill = Object.keys(prefill).length > 0;
 
@@ -280,6 +287,15 @@ export default function LeadChat() {
     },
     [answers, phase, triggerTyping]
   );
+
+  useEffect(() => {
+    const viewport = window.matchMedia(CHAT_DESKTOP_VIEWPORT);
+    const closeOnMobile = (event: MediaQueryListEvent) => {
+      if (!event.matches) setIsOpen(false);
+    };
+    viewport.addEventListener("change", closeOnMobile);
+    return () => viewport.removeEventListener("change", closeOnMobile);
+  }, []);
 
   // Broadcast open/closed state so launcher notification chips hide while chat is open
   useEffect(() => {
@@ -471,33 +487,12 @@ export default function LeadChat() {
           : `Question ${Math.min(currentStepIndex + 1, activeSteps.length)} of ${activeSteps.length}`;
 
   return (
-    <>
-      {/* Mobile-only Floating 5-Color Rotating Gradient Launcher above the bottom bar when chat is closed */}
-      {!isOpen && (
-        <div className="md:hidden fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 z-45">
-          <LeadChatLauncherButton
-            size="mobile"
-            onOpen={() => openWithOptions(undefined, "floating_launcher_mobile")}
-          />
-        </div>
-      )}
-
-      {/* Chat Backdrop (mobile bottom sheet scrim) */}
-      {isOpen && (
-        <div
-          aria-hidden="true"
-          onClick={() => setIsOpen(false)}
-          className="fixed inset-0 z-50 bg-brand-navy/45 backdrop-blur-[2px] md:hidden"
-        />
-      )}
-
-      {/* Responsive Chat Panel: Mobile full-height bottom sheet / Desktop 400px bottom-right panel */}
-      {isOpen && (
+    isOpen && (
         <aside
           role="dialog"
           aria-modal="true"
           aria-label="SASH Broadband availability assistant"
-          className="fixed inset-x-0 bottom-0 z-50 flex h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] border border-brand-navy/15 bg-white text-brand-navy shadow-[0_24px_64px_rgba(1,13,59,0.28)] dark:border-white/15 dark:bg-neutral-950 dark:text-white md:inset-x-auto md:bottom-5 md:right-5 md:h-[min(640px,calc(100vh-2.5rem))] md:w-[404px] md:rounded-[28px]"
+          className="fixed right-5 bottom-5 z-50 hidden h-[min(640px,calc(100vh-2.5rem))] w-[404px] flex-col overflow-hidden rounded-[28px] border border-brand-navy/15 bg-white text-brand-navy shadow-[0_24px_64px_rgba(1,13,59,0.28)] dark:border-white/15 dark:bg-neutral-950 dark:text-white md:flex"
         >
           {/* Header */}
           <header className="shrink-0 bg-brand-navy px-4 pt-4 pb-3 text-white">
@@ -896,24 +891,18 @@ export default function LeadChat() {
               </form>
             )}
         </aside>
-      )}
-    </>
+    )
   );
 }
 
 /**
  * 5-color slowly rotating gradient launcher with transparent glass rim
- * and emerging notification chips, rendered right below WhatsApp on desktop
- * and above the quick bar on mobile.
+ * and emerging notification chips, rendered right below WhatsApp on desktop.
  */
 export function LeadChatLauncherButton({
   className = "",
-  size = "desktop",
-  onOpen,
 }: {
   className?: string;
-  size?: "desktop" | "mobile";
-  onOpen?: () => void;
 }) {
   const [chipIndex, setChipIndex] = useState(0);
   const [chipVisible, setChipVisible] = useState(false);
@@ -947,23 +936,12 @@ export function LeadChatLauncherButton({
 
   const handleOpen = () => {
     setChipVisible(false);
-    if (onOpen) {
-      onOpen();
-      return;
-    }
     window.dispatchEvent(
       new CustomEvent<OpenLeadChatOptions>(OPEN_LEAD_CHAT_EVENT, {
         detail: {},
       })
     );
   };
-
-  const outerSize =
-    size === "mobile"
-      ? "h-[58px] w-[58px]"
-      : "h-[62px] w-[62px] sm:h-[70px] sm:w-[70px]";
-  const iconSize =
-    size === "mobile" ? "size-5.5" : "size-6 sm:size-7";
 
   return (
     <div className={`relative flex items-center justify-center ${className}`}>
@@ -1002,7 +980,7 @@ export function LeadChatLauncherButton({
 
       {/* Transparent Glass Rim + 5-Color Slowly Rotating Gradient Orb */}
       <div
-        className={`inline-flex ${outerSize} items-center justify-center rounded-full p-[4px] bg-white/30 dark:bg-white/15 backdrop-blur-md border border-white/55 dark:border-white/30 shadow-[0_8px_26px_rgba(1,13,59,0.28)] transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:scale-105 active:scale-95`}
+        className="inline-flex h-[62px] w-[62px] sm:h-[70px] sm:w-[70px] items-center justify-center rounded-full p-[4px] bg-white/30 dark:bg-white/15 backdrop-blur-md border border-white/55 dark:border-white/30 shadow-[0_8px_26px_rgba(1,13,59,0.28)] transition-transform duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:scale-105 active:scale-95"
       >
         <button
           type="button"
@@ -1022,7 +1000,7 @@ export function LeadChatLauncherButton({
             className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.32)_0%,rgba(255,255,255,0)_58%)] ring-1 ring-inset ring-white/45"
           />
           <MessageSquare
-            className={`relative z-10 ${iconSize} stroke-[2.2] drop-shadow-[0_1px_3px_rgba(1,13,59,0.28)]`}
+            className="relative z-10 size-6 sm:size-7 stroke-[2.2] drop-shadow-[0_1px_3px_rgba(1,13,59,0.28)]"
             aria-hidden="true"
           />
         </button>
